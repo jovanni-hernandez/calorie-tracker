@@ -146,6 +146,12 @@ def project_weight_kg(
     return _simulate(_make_baseline(inputs), calorie_target_kcal, duration_days)
 
 
+def estimate_maintenance_kcal(inputs: WeightModelInputs) -> float:
+    """Return the model's daily maintenance estimate, including its activity factor."""
+    _validate_inputs(inputs)
+    return _make_baseline(inputs).maintenance_kcal
+
+
 def _validate_inputs(inputs: WeightModelInputs) -> None:
     """Reject values outside the published planner's intended input domain."""
     numbers = (inputs.weight_kg, inputs.height_cm, inputs.activity_level)

@@ -116,6 +116,10 @@ class TargetUpdate(BaseModel):
     protein_target_g: float = Field(gt=0)
     carbs_target_g: float = Field(gt=0)
     fat_target_g: float = Field(gt=0)
+    exercise_adjustment_enabled: bool = False
+    exercise_burn_entity_id: str | None = Field(
+        default=None, pattern=r"^sensor\.[a-z0-9_]+$"
+    )
 
 
 class WeightGoalRequest(BaseModel):
@@ -207,6 +211,7 @@ class CurrentGoalOut(BaseModel):
     check_ins: list[WeightCheckInOut]
     latest_plan: WeightGoalPreviewOut | None
     plan_error: str | None = None
+    baseline_maintenance_kcal: float | None = None
 
 
 class ProfileOut(BaseModel):
@@ -220,6 +225,8 @@ class ProfileOut(BaseModel):
     protein_target_g: float
     carbs_target_g: float
     fat_target_g: float
+    exercise_adjustment_enabled: bool
+    exercise_burn_entity_id: str | None
 
 
 class MealOut(BaseModel):

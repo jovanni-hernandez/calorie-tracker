@@ -48,9 +48,10 @@ from calorie_tracker.weight_model import (
     WeightModelError,
     WeightModelInputs,
     calculate_weight_loss_plan,
+    estimate_maintenance_kcal,
 )
 
-app = FastAPI(title="HA Calorie Tracker API", version="0.2.1")
+app = FastAPI(title="HA Calorie Tracker API", version="0.2.2")
 SessionDep = Annotated[Session, Depends(get_session)]
 
 
@@ -136,7 +137,7 @@ def update_targets(
 ) -> Profile:
     """Update daily goals for the authenticated profile."""
     profile = get_profile(session, user.user_id, user.display_name, user.timezone)
-    for key, value in payload.model_dump().items():
+    for key, value in payload.model_dump(exclude_unset=True).items():
         setattr(profile, key, value)
     session.commit()
     session.refresh(profile)
@@ -215,7 +216,13 @@ def current_goal(
         select(Goal).where(Goal.profile_id == profile.id, Goal.status == "active")
     )
     if goal is None:
-        return {"goal": None, "check_ins": [], "latest_plan": None, "plan_error": None}
+        return {
+            "goal": None,
+            "check_ins": [],
+            "latest_plan": None,
+            "plan_error": None,
+            "baseline_maintenance_kcal": None,
+        }
 
     check_ins = list(
         session.scalars(
@@ -232,8 +239,13 @@ def current_goal(
     current_weight_kg = (
         check_ins[0].weight_kg if check_ins else float(data["current_weight_kg"])
     )
+    baseline_maintenance_kcal = None
     try:
         latest_plan = _weight_goal_preview(data, current_weight_kg, user.timezone)
+        if data.get("method") == "calculated":
+            baseline_maintenance_kcal = estimate_maintenance_kcal(
+                _weight_model_inputs(data, current_weight_kg)
+            )
         plan_error = None
     except (KeyError, TypeError, ValueError) as err:
         latest_plan = None
@@ -243,6 +255,7 @@ def current_goal(
         "check_ins": check_ins,
         "latest_plan": latest_plan,
         "plan_error": plan_error,
+        "baseline_maintenance_kcal": baseline_maintenance_kcal,
     }
 
 

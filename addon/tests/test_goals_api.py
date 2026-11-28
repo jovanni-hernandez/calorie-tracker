@@ -107,6 +107,11 @@ def test_manual_preview_preserves_user_selected_target(client: TestClient) -> No
     assert "not a model prediction" in response.json()["model_note"]
     assert response.json()["source"] is None
 
+    created = client.post("/api/v1/goals", headers=auth(), json=weight_goal(method="manual"))
+    assert created.status_code == 201
+    current = client.get("/api/v1/goals/current", headers=auth()).json()
+    assert current["baseline_maintenance_kcal"] is None
+
 
 def test_only_one_active_goal_per_profile(client: TestClient) -> None:
     """A profile must cancel its current goal before starting another."""
@@ -147,8 +152,12 @@ def test_checkins_upsert_and_recalculate_for_owner(client: TestClient) -> None:
     assert corrected.json()["weight_kg"] == 88.8
     assert len(current["check_ins"]) == 1
     assert current["latest_plan"]["calorie_target_kcal"] is not None
+    assert current["baseline_maintenance_kcal"] == pytest.approx(
+        (9.99 * 88.8 + 6.25 * 175 - 4.92 * 40 + 5) * 1.6
+    )
     assert another_user["goal"] is None
     assert another_user["check_ins"] == []
+    assert another_user["baseline_maintenance_kcal"] is None
 
 
 def test_goal_can_be_cancelled_before_replacement(client: TestClient) -> None:

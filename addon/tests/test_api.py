@@ -90,6 +90,79 @@ def test_authenticated_user_scoped_meals(client: TestClient) -> None:
     assert other_user_meals.json() == []
 
 
+def test_exercise_adjustment_preferences_default_off_and_persist(
+    client: TestClient,
+) -> None:
+    """The optional feature defaults off and saves only the user's chosen sensor."""
+    initial = client.get("/api/v1/me", headers=auth())
+    assert initial.status_code == 200
+    assert initial.json()["exercise_adjustment_enabled"] is False
+    assert initial.json()["exercise_burn_entity_id"] is None
+
+    updated = client.put(
+        "/api/v1/me/targets",
+        headers=auth(),
+        json={
+            "calorie_target": 2000,
+            "protein_target_g": 100,
+            "carbs_target_g": 250,
+            "fat_target_g": 70,
+            "exercise_adjustment_enabled": True,
+            "exercise_burn_entity_id": "sensor.daily_total_burned",
+        },
+    )
+    assert updated.status_code == 200
+    assert updated.json()["exercise_adjustment_enabled"] is True
+    assert updated.json()["exercise_burn_entity_id"] == "sensor.daily_total_burned"
+
+    # Older clients that omit the new preferences must not silently reset them.
+    legacy_update = client.put(
+        "/api/v1/me/targets",
+        headers=auth(),
+        json={
+            "calorie_target": 2100,
+            "protein_target_g": 110,
+            "carbs_target_g": 260,
+            "fat_target_g": 75,
+        },
+    )
+    assert legacy_update.status_code == 200
+    assert legacy_update.json()["exercise_adjustment_enabled"] is True
+    assert legacy_update.json()["exercise_burn_entity_id"] == "sensor.daily_total_burned"
+
+
+def test_exercise_sensor_must_be_a_sensor_entity(client: TestClient) -> None:
+    """A selected energy source must use a Home Assistant sensor entity ID."""
+    response = client.put(
+        "/api/v1/me/targets",
+        headers=auth(),
+        json={
+            "calorie_target": 2000,
+            "protein_target_g": 100,
+            "carbs_target_g": 250,
+            "fat_target_g": 70,
+            "exercise_burn_entity_id": "binary_sensor.daily_total_burned",
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_exercise_adjustment_flag_rejects_null(client: TestClient) -> None:
+    """The persisted opt-in flag cannot be cleared to a database-invalid null."""
+    response = client.put(
+        "/api/v1/me/targets",
+        headers=auth(),
+        json={
+            "calorie_target": 2000,
+            "protein_target_g": 100,
+            "carbs_target_g": 250,
+            "fat_target_g": 70,
+            "exercise_adjustment_enabled": None,
+        },
+    )
+    assert response.status_code == 422
+
+
 def test_missing_api_token_is_rejected_when_configured(client: TestClient) -> None:
     """A configured token remains mandatory on authenticated API routes."""
     response = client.get(

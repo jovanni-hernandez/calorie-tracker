@@ -6,6 +6,7 @@ from calorie_tracker.weight_model import (
     WeightModelError,
     WeightModelInputs,
     calculate_weight_loss_plan,
+    estimate_maintenance_kcal,
     project_weight_kg,
 )
 
@@ -38,6 +39,21 @@ def test_maintenance_intake_preserves_starting_weight() -> None:
     projected = project_weight_kg(inputs, resting_energy * inputs.activity_level, 180)
 
     assert projected == pytest.approx(inputs.weight_kg, abs=0.01)
+
+
+def test_maintenance_estimate_uses_the_goal_activity_level() -> None:
+    """The exercise adjustment baseline matches the planner's maintenance estimate."""
+    inputs = sample_inputs()
+    resting_energy = (
+        9.99 * inputs.weight_kg
+        + 6.25 * inputs.height_cm
+        - 4.92 * inputs.age_years
+        + 5
+    )
+
+    assert estimate_maintenance_kcal(inputs) == pytest.approx(
+        resting_energy * inputs.activity_level
+    )
 
 
 def test_inverse_calculation_reaches_target_within_tolerance() -> None:

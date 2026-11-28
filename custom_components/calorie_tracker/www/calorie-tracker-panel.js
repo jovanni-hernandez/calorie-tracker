@@ -27788,10 +27788,13 @@ var bo = (e, t) => {
 }, xo = (e) => {
 	let t = bo(/* @__PURE__ */ new Date(), e);
 	return `${t.year}-${t.month}-${t.day}`;
-}, So = (e = /* @__PURE__ */ new Date(), t) => {
+}, So = (e, t) => {
+	let n = bo(e, t);
+	return `${n.year}-${n.month}-${n.day}`;
+}, Co = (e = /* @__PURE__ */ new Date(), t) => {
 	let n = bo(e, t);
 	return `${n.year}-${n.month}-${n.day}T${n.hour}:${n.minute}`;
-}, Co = (e, t) => {
+}, wo = (e, t) => {
 	if (!t) return new Date(e).toISOString();
 	let [n, r] = e.split("T"), [i, a, o] = (n ?? "").split("-").map(Number), [s, c] = (r ?? "").split(":").map(Number), l = Date.UTC(i ?? 0, (a ?? 1) - 1, o ?? 1, s ?? 0, c ?? 0), u = l;
 	for (let e = 0; e < 2; e += 1) {
@@ -27799,15 +27802,36 @@ var bo = (e, t) => {
 		u += l - n;
 	}
 	return new Date(u).toISOString();
-}, wo = (e, t, n, r) => e.callApi(t, `calorie_tracker/api/v1/${n}`, r), To = (e) => Math.round(e).toLocaleString(), Eo = 2.2046226218, Do = (e, t) => `${(t === "lb" ? e * Eo : e).toFixed(1)} ${t}`, Oo = (e, t) => Number(e) / (t === "lb" ? Eo : 1), ko = {
+}, To = (e) => {
+	let t = /* @__PURE__ */ new Date(`${e}T00:00:00Z`);
+	return t.setUTCDate(t.getUTCDate() + 1), t.toISOString().slice(0, 10);
+}, Eo = (e, t) => {
+	let n = new Date(wo(`${e}T00:00`, t)).getTime(), r = new Date(wo(`${To(e)}T00:00`, t)).getTime();
+	return !Number.isFinite(n) || !Number.isFinite(r) || r <= n ? 0 : Math.min(1, Math.max(0, (Date.now() - n) / (r - n)));
+}, Do = (e, t) => {
+	let n = t?.attributes;
+	return e.startsWith("sensor.") && n?.device_class === "energy" && n.unit_of_measurement === "kcal" && (n.state_class === "total" || n.state_class === "total_increasing");
+}, Oo = (e, t) => {
+	let n = [
+		e.attributes?.endTime,
+		e.attributes?.last_reset,
+		e.last_updated
+	];
+	for (let e of n) {
+		if (typeof e != "string") continue;
+		let n = new Date(e);
+		if (Number.isFinite(n.getTime())) return So(n, t);
+	}
+	return null;
+}, ko = (e, t, n, r) => e.callApi(t, `calorie_tracker/api/v1/${n}`, r), Ao = (e) => Math.round(e).toLocaleString(), jo = 2.2046226218, Mo = (e, t) => `${(t === "lb" ? e * jo : e).toFixed(1)} ${t}`, No = (e, t) => Number(e) / (t === "lb" ? jo : 1), Po = {
 	found: "Match found",
 	not_found: "Not found",
 	unavailable: "Unavailable",
 	not_configured: "Key not configured",
 	not_checked: "Not checked"
 };
-function Ao({ product: e }) {
-	let t = (e) => e === null ? "—" : To(e);
+function Fo({ product: e }) {
+	let t = (e) => e === null ? "—" : Ao(e);
 	return /* @__PURE__ */ (0, Z.jsxs)("p", {
 		className: "nutrition-line",
 		children: [
@@ -27823,10 +27847,10 @@ function Ao({ product: e }) {
 		]
 	});
 }
-function jo({ hass: e }) {
-	let [t, n] = (0, l.useState)(() => xo(e.config?.time_zone)), [r, i] = (0, l.useState)(null), [a, o] = (0, l.useState)(null), [s, c] = (0, l.useState)([]), [u, d] = (0, l.useState)([]), [f, p] = (0, l.useState)(null), [m, h] = (0, l.useState)(!1), [g, _] = (0, l.useState)(""), [v, y] = (0, l.useState)("servings"), [b, x] = (0, l.useState)("1"), [S, C] = (0, l.useState)(() => So(/* @__PURE__ */ new Date(), e.config?.time_zone)), [w, T] = (0, l.useState)(""), [E, D] = (0, l.useState)(!1), [ee, O] = (0, l.useState)(""), [te, k] = (0, l.useState)(null), [A, ne] = (0, l.useState)(!1), [re, j] = (0, l.useState)(!1), [ie, M] = (0, l.useState)(!1), [ae, N] = (0, l.useState)(!1), [P, oe] = (0, l.useState)(null), [se, ce] = (0, l.useState)(!1), [F, I] = (0, l.useState)("calculated"), [le, ue] = (0, l.useState)("lb"), [L, de] = (0, l.useState)(null), [fe, pe] = (0, l.useState)(null), [me, he] = (0, l.useState)(""), [ge, _e] = (0, l.useState)(!1), [ve, ye] = (0, l.useState)(""), be = (0, l.useRef)(null), xe = (e) => {
+function Io({ hass: e }) {
+	let [t, n] = (0, l.useState)(() => xo(e.config?.time_zone)), [r, i] = (0, l.useState)(null), [a, o] = (0, l.useState)(null), [s, c] = (0, l.useState)([]), [u, d] = (0, l.useState)([]), [f, p] = (0, l.useState)(null), [m, h] = (0, l.useState)(!1), [g, _] = (0, l.useState)(""), [v, y] = (0, l.useState)("servings"), [b, x] = (0, l.useState)("1"), [S, C] = (0, l.useState)(() => Co(/* @__PURE__ */ new Date(), e.config?.time_zone)), [w, T] = (0, l.useState)(""), [E, D] = (0, l.useState)(!1), [ee, O] = (0, l.useState)(""), [te, k] = (0, l.useState)(null), [A, ne] = (0, l.useState)(!1), [re, j] = (0, l.useState)(!1), [ie, M] = (0, l.useState)(!1), [ae, N] = (0, l.useState)(!1), [P, oe] = (0, l.useState)(null), [se, ce] = (0, l.useState)(!1), [F, I] = (0, l.useState)("calculated"), [le, ue] = (0, l.useState)("lb"), [L, de] = (0, l.useState)(null), [fe, pe] = (0, l.useState)(null), [me, he] = (0, l.useState)(""), [ge, _e] = (0, l.useState)(!1), [ve, ye] = (0, l.useState)(""), be = (0, l.useRef)(null), xe = (e) => {
 		if (e === le) return;
-		let t = (t) => e === "lb" ? t * Eo : t / Eo;
+		let t = (t) => e === "lb" ? t * jo : t / jo;
 		if (be.current) for (let e of [
 			"current_weight",
 			"target_weight",
@@ -27839,14 +27863,14 @@ function jo({ hass: e }) {
 	}, R = (0, l.useCallback)(async () => {
 		try {
 			let [n, r, a, s] = await Promise.all([
-				wo(e, "GET", "me"),
-				wo(e, "GET", `totals?date=${t}`),
-				wo(e, "GET", `meals?date=${t}`),
-				wo(e, "GET", `products?q=${encodeURIComponent(g)}`)
+				ko(e, "GET", "me"),
+				ko(e, "GET", `totals?date=${t}`),
+				ko(e, "GET", `meals?date=${t}`),
+				ko(e, "GET", `products?q=${encodeURIComponent(g)}`)
 			]);
 			i(n), o(r), c(a), d(s);
 			try {
-				oe(await wo(e, "GET", "goals/current"));
+				oe(await ko(e, "GET", "goals/current"));
 			} catch {
 				oe(null);
 			}
@@ -27866,10 +27890,10 @@ function jo({ hass: e }) {
 		try {
 			let i = `products/lookup?upc=${encodeURIComponent(t)}${n ? "&refresh=true" : ""}`, a;
 			try {
-				a = await wo(e, "GET", `products/lookup/details?upc=${encodeURIComponent(t)}${n ? "&refresh=true" : ""}`);
+				a = await ko(e, "GET", `products/lookup/details?upc=${encodeURIComponent(t)}${n ? "&refresh=true" : ""}`);
 			} catch {
 				a = {
-					product: await wo(e, "GET", i),
+					product: await ko(e, "GET", i),
 					providers: null
 				};
 			}
@@ -27899,9 +27923,9 @@ function jo({ hass: e }) {
 		if (f) {
 			D(!0);
 			try {
-				await wo(e, "POST", "meals", {
+				await ko(e, "POST", "meals", {
 					product_id: f.id,
-					consumed_at: Co(S, e.config?.time_zone),
+					consumed_at: wo(S, e.config?.time_zone),
 					amount_mode: v,
 					amount: Number(b)
 				}), p(null), T(""), O("Meal logged."), await R();
@@ -27913,7 +27937,7 @@ function jo({ hass: e }) {
 		}
 	}, z = async (t) => {
 		try {
-			let n = await wo(e, "POST", "products", {
+			let n = await ko(e, "POST", "products", {
 				upc: w || null,
 				name: t.name || `Scanned food ${(/* @__PURE__ */ new Date()).toLocaleDateString()}`,
 				source: "label",
@@ -27932,11 +27956,13 @@ function jo({ hass: e }) {
 		t.preventDefault();
 		let n = new FormData(t.currentTarget);
 		try {
-			let t = await wo(e, "PUT", "me/targets", {
+			let t = await ko(e, "PUT", "me/targets", {
 				calorie_target: Number(n.get("calories")),
 				protein_target_g: Number(n.get("protein")),
 				carbs_target_g: Number(n.get("carbs")),
-				fat_target_g: Number(n.get("fat"))
+				fat_target_g: Number(n.get("fat")),
+				exercise_adjustment_enabled: n.get("exercise_adjustment_enabled") === "on",
+				exercise_burn_entity_id: String(n.get("exercise_burn_entity_id") ?? "") || null
 			});
 			i(t), N(!1), await R();
 		} catch (e) {
@@ -27945,7 +27971,7 @@ function jo({ hass: e }) {
 	}, De = () => {
 		let e = be.current;
 		if (!e || !e.reportValidity()) return null;
-		let t = new FormData(e), n = (e) => Oo(String(t.get(e) ?? ""), le);
+		let t = new FormData(e), n = (e) => No(String(t.get(e) ?? ""), le);
 		return {
 			current_weight_kg: n("current_weight"),
 			target_weight_kg: n("target_weight"),
@@ -27965,7 +27991,7 @@ function jo({ hass: e }) {
 		if (n) {
 			_e(!0), he("");
 			try {
-				let t = await wo(e, "POST", "goals/preview", n);
+				let t = await ko(e, "POST", "goals/preview", n);
 				pe(n), de(t);
 			} catch (e) {
 				de(null), pe(null), he(e instanceof Error ? e.message : "Could not calculate this plan.");
@@ -27977,7 +28003,7 @@ function jo({ hass: e }) {
 		if (fe && L) {
 			_e(!0);
 			try {
-				await wo(e, "POST", "goals", fe), ce(!1), de(null), pe(null), he("Weight-loss goal saved. Review the calorie target before applying it."), await R();
+				await ko(e, "POST", "goals", fe), ce(!1), de(null), pe(null), he("Weight-loss goal saved. Review the calorie target before applying it."), await R();
 			} catch (e) {
 				he(e instanceof Error ? e.message : "Could not save this goal.");
 			} finally {
@@ -27989,7 +28015,7 @@ function jo({ hass: e }) {
 		if (r && t != null) {
 			_e(!0);
 			try {
-				let n = await wo(e, "PUT", "me/targets", {
+				let n = await ko(e, "PUT", "me/targets", {
 					calorie_target: t,
 					protein_target_g: r.protein_target_g,
 					carbs_target_g: r.carbs_target_g,
@@ -28006,9 +28032,9 @@ function jo({ hass: e }) {
 		if (t.preventDefault(), ve.trim()) {
 			_e(!0);
 			try {
-				await wo(e, "PUT", "goals/current/check-ins", {
+				await ko(e, "PUT", "goals/current/check-ins", {
 					measured_on: xo(e.config?.time_zone),
-					weight_kg: Oo(ve, le)
+					weight_kg: No(ve, le)
 				}), ye(""), he("Weekly weight check-in saved. Review any updated suggestion below."), await R();
 			} catch (e) {
 				he(e instanceof Error ? e.message : "Could not save your check-in.");
@@ -28020,7 +28046,7 @@ function jo({ hass: e }) {
 		if (window.confirm("Cancel this goal? Its history and weigh-ins will be kept.")) {
 			_e(!0);
 			try {
-				await wo(e, "DELETE", "goals/current"), he("Goal cancelled. You can create another goal now."), await R();
+				await ko(e, "DELETE", "goals/current"), he("Goal cancelled. You can create another goal now."), await R();
 			} catch (e) {
 				he(e instanceof Error ? e.message : "Could not cancel this goal.");
 			} finally {
@@ -28031,7 +28057,7 @@ function jo({ hass: e }) {
 		if (window.confirm("Mark this goal complete? Its history and weigh-ins will be kept.")) {
 			_e(!0);
 			try {
-				await wo(e, "POST", "goals/current/complete"), he("Goal completed. You can create another goal now."), await R();
+				await ko(e, "POST", "goals/current/complete"), he("Goal completed. You can create another goal now."), await R();
 			} catch (e) {
 				he(e instanceof Error ? e.message : "Could not complete this goal.");
 			} finally {
@@ -28045,7 +28071,7 @@ function jo({ hass: e }) {
 			return t ? Number(t) : null;
 		};
 		try {
-			let t = await wo(e, "PATCH", `products/${f.id}`, {
+			let t = await ko(e, "PATCH", `products/${f.id}`, {
 				name: String(n.get("product_name") ?? f.name).trim(),
 				brand: String(n.get("brand") ?? "").trim() || null,
 				serving_size: String(n.get("serving_size") ?? "").trim() || null,
@@ -28060,28 +28086,56 @@ function jo({ hass: e }) {
 			O(e instanceof Error ? e.message : "Could not update product facts.");
 		}
 	}, Fe = (t) => {
-		p(t), h(!1), T(t.upc ?? ""), x("1"), y("servings"), C(So(/* @__PURE__ */ new Date(), e.config?.time_zone));
+		p(t), h(!1), T(t.upc ?? ""), x("1"), y("servings"), C(Co(/* @__PURE__ */ new Date(), e.config?.time_zone));
 	}, Ie = async (t) => {
 		let n = window.prompt("Amount consumed:", String(t.amount));
 		if (n === null || !Number.isFinite(Number(n)) || Number(n) <= 0) return;
-		let r = window.prompt("Local date and time (YYYY-MM-DDTHH:mm):", So(new Date(t.consumed_at), e.config?.time_zone));
-		r !== null && (await wo(e, "PATCH", `meals/${t.id}`, {
+		let r = window.prompt("Local date and time (YYYY-MM-DDTHH:mm):", Co(new Date(t.consumed_at), e.config?.time_zone));
+		r !== null && (await ko(e, "PATCH", `meals/${t.id}`, {
 			amount: Number(n),
-			consumed_at: Co(r, e.config?.time_zone)
+			consumed_at: wo(r, e.config?.time_zone)
 		}), await R());
 	}, Le = async (t) => {
-		window.confirm(`Delete ${t.product.name} from this day?`) && (await wo(e, "DELETE", `meals/${t.id}`), await R());
-	}, Re = (0, l.useMemo)(() => !a || !r ? [
+		window.confirm(`Delete ${t.product.name} from this day?`) && (await ko(e, "DELETE", `meals/${t.id}`), await R());
+	}, Re = P?.goal?.goal_type === "weight_loss" ? P.goal : null, ze = Re?.goal_data, Be = Object.entries(e.states ?? {}).filter(([e, t]) => Do(e, t)).map(([e, t]) => ({
+		entityId: e,
+		label: typeof t.attributes?.friendly_name == "string" ? t.attributes.friendly_name : e
+	})).sort((e, t) => e.label.localeCompare(t.label)), Ve = r?.exercise_burn_entity_id ?? "", B = Ve ? e.states?.[Ve] : void 0;
+	Ve && !Be.some(({ entityId: e }) => e === Ve) && Be.push({
+		entityId: Ve,
+		label: `${Ve} (not currently a cumulative kcal sensor)`
+	});
+	let He = 0, V = null;
+	if (r?.exercise_adjustment_enabled) {
+		if (t !== xo(e.config?.time_zone)) V = "Exercise adjustment is available for today only.";
+		else if (!Re || ze?.method !== "calculated" || P?.baseline_maintenance_kcal == null) V = "Exercise adjustment needs an active calculated weight-loss goal.";
+		else if (!Ve) V = "Choose a cumulative daily-total sensor in Daily targets.";
+		else if (!Do(Ve, B)) V = "The selected sensor is unavailable or does not report a cumulative kcal total.";
+		else {
+			let n = Number(B?.state);
+			if (!Number.isFinite(n) || n < 0) V = "The selected sensor has no numeric reading.";
+			else if (!B || Oo(B, e.config?.time_zone) !== t) V = "The selected sensor has no current-day reading; using the base budget.";
+			else {
+				let r = P.baseline_maintenance_kcal * Eo(t, e.config?.time_zone);
+				He = Math.min(300, Math.max(0, n - r) * .5);
+			}
+		}
+	}
+	let Ue = (r?.calorie_target ?? 0) + He, We = (0, l.useMemo)(() => !a || !r ? [
 		0,
 		0,
 		0,
 		0
 	] : [
-		a.calories / r.calorie_target * 100,
+		a.calories / Ue * 100,
 		a.protein_g / r.protein_target_g * 100,
 		a.carbs_g / r.carbs_target_g * 100,
 		a.fat_g / r.fat_target_g * 100
-	].map((e) => Math.min(100, Math.max(0, e))), [r, a]), ze = Math.max(0, (r?.calorie_target ?? 0) - (a?.calories ?? 0)), Be = f !== null && f.calories !== null && f.protein_g !== null && f.carbs_g !== null && f.fat_g !== null, Ve = P?.goal?.goal_type === "weight_loss" ? P.goal : null, B = Ve?.goal_data, He = P?.check_ins[0]?.weight_kg ?? B?.current_weight_kg ?? null, V = B && He !== null ? Math.min(100, Math.max(0, (B.current_weight_kg - He) / (B.current_weight_kg - B.target_weight_kg) * 100)) : 0;
+	].map((e) => Math.min(100, Math.max(0, e))), [
+		Ue,
+		r,
+		a
+	]), Ge = Math.max(0, Ue - (a?.calories ?? 0)), Ke = f !== null && f.calories !== null && f.protein_g !== null && f.carbs_g !== null && f.fat_g !== null, qe = P?.check_ins[0]?.weight_kg ?? ze?.current_weight_kg ?? null, Je = ze && qe !== null ? Math.min(100, Math.max(0, (ze.current_weight_kg - qe) / (ze.current_weight_kg - ze.target_weight_kg) * 100)) : 0;
 	return /* @__PURE__ */ (0, Z.jsxs)("main", {
 		className: "tracker",
 		children: [
@@ -28144,7 +28198,7 @@ function jo({ hass: e }) {
 			P && /* @__PURE__ */ (0, Z.jsxs)("section", {
 				className: "goal-card",
 				"aria-label": "Your current goal",
-				children: [Ve && B ? /* @__PURE__ */ (0, Z.jsxs)(Z.Fragment, { children: [
+				children: [Re && ze ? /* @__PURE__ */ (0, Z.jsxs)(Z.Fragment, { children: [
 					/* @__PURE__ */ (0, Z.jsxs)("div", {
 						className: "section-heading",
 						children: [/* @__PURE__ */ (0, Z.jsxs)("div", { children: [
@@ -28156,13 +28210,13 @@ function jo({ hass: e }) {
 							/* @__PURE__ */ (0, Z.jsxs)("p", {
 								className: "muted",
 								children: [
-									Do(B.current_weight_kg, le),
+									Mo(ze.current_weight_kg, le),
 									" to",
 									" ",
-									Do(B.target_weight_kg, le),
+									Mo(ze.target_weight_kg, le),
 									" · about",
 									" ",
-									(B.pace_kg_per_week * (le === "lb" ? Eo : 1)).toFixed(1),
+									(ze.pace_kg_per_week * (le === "lb" ? jo : 1)).toFixed(1),
 									" ",
 									le,
 									"/week"
@@ -28187,14 +28241,14 @@ function jo({ hass: e }) {
 					}),
 					/* @__PURE__ */ (0, Z.jsxs)("div", {
 						className: "goal-progress-label",
-						children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: "Progress toward your target" }), /* @__PURE__ */ (0, Z.jsx)("strong", { children: He === null ? "No check-in yet" : Do(He, le) })]
+						children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: "Progress toward your target" }), /* @__PURE__ */ (0, Z.jsx)("strong", { children: qe === null ? "No check-in yet" : Mo(qe, le) })]
 					}),
 					/* @__PURE__ */ (0, Z.jsx)("div", {
 						className: "goal-progress-track",
-						"aria-label": `${Math.round(V)}% complete`,
+						"aria-label": `${Math.round(Je)}% complete`,
 						children: /* @__PURE__ */ (0, Z.jsx)("div", {
 							className: "goal-progress-fill",
-							style: { width: `${V}%` }
+							style: { width: `${Je}%` }
 						})
 					}),
 					P.plan_error && /* @__PURE__ */ (0, Z.jsx)("p", {
@@ -28212,7 +28266,7 @@ function jo({ hass: e }) {
 								}),
 								P.latest_plan.calorie_target_kcal !== null && /* @__PURE__ */ (0, Z.jsxs)("strong", {
 									className: "goal-calorie-number",
-									children: [To(P.latest_plan.calorie_target_kcal), " kcal/day"]
+									children: [Ao(P.latest_plan.calorie_target_kcal), " kcal/day"]
 								}),
 								/* @__PURE__ */ (0, Z.jsxs)("p", {
 									className: "muted",
@@ -28283,7 +28337,7 @@ function jo({ hass: e }) {
 					P.check_ins.length > 0 && /* @__PURE__ */ (0, Z.jsx)("ul", {
 						className: "checkin-list",
 						"aria-label": "Recent weight check-ins",
-						children: P.check_ins.slice(0, 4).map((e) => /* @__PURE__ */ (0, Z.jsxs)("li", { children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: new Intl.DateTimeFormat(void 0, { dateStyle: "medium" }).format(/* @__PURE__ */ new Date(`${e.measured_on}T12:00:00`)) }), /* @__PURE__ */ (0, Z.jsx)("strong", { children: Do(e.weight_kg, le) })] }, e.id))
+						children: P.check_ins.slice(0, 4).map((e) => /* @__PURE__ */ (0, Z.jsxs)("li", { children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: new Intl.DateTimeFormat(void 0, { dateStyle: "medium" }).format(/* @__PURE__ */ new Date(`${e.measured_on}T12:00:00`)) }), /* @__PURE__ */ (0, Z.jsx)("strong", { children: Mo(e.weight_kg, le) })] }, e.id))
 					})
 				] }) : /* @__PURE__ */ (0, Z.jsxs)(Z.Fragment, { children: [
 					/* @__PURE__ */ (0, Z.jsx)("p", {
@@ -28332,50 +28386,60 @@ function jo({ hass: e }) {
 					}),
 					/* @__PURE__ */ (0, Z.jsxs)("div", {
 						className: "calorie-total",
-						children: [/* @__PURE__ */ (0, Z.jsxs)("strong", { children: [To(a?.calories ?? 0), /* @__PURE__ */ (0, Z.jsx)("span", { children: "kcal" })] }), /* @__PURE__ */ (0, Z.jsxs)("span", {
+						children: [/* @__PURE__ */ (0, Z.jsxs)("strong", { children: [Ao(a?.calories ?? 0), /* @__PURE__ */ (0, Z.jsx)("span", { children: "kcal" })] }), /* @__PURE__ */ (0, Z.jsxs)("span", {
 							className: "goal-copy",
 							children: [
 								"of ",
-								To(r?.calorie_target ?? 0),
-								" kcal goal"
+								Ao(Ue),
+								" kcal budget",
+								He > 0 && /* @__PURE__ */ (0, Z.jsxs)("small", { children: [
+									" (+",
+									Ao(He),
+									" exercise)"
+								] })
 							]
 						})]
 					}),
-					/* @__PURE__ */ (0, Z.jsx)(Mo, {
+					/* @__PURE__ */ (0, Z.jsx)(Lo, {
 						label: "Calories",
 						current: a?.calories ?? 0,
-						target: r?.calorie_target ?? 0,
-						percent: Re[0] ?? 0
+						target: Ue,
+						percent: We[0] ?? 0
 					}),
 					/* @__PURE__ */ (0, Z.jsxs)("div", {
 						className: "macro-grid",
 						children: [
-							/* @__PURE__ */ (0, Z.jsx)(Mo, {
+							/* @__PURE__ */ (0, Z.jsx)(Lo, {
 								label: "Protein",
 								current: a?.protein_g ?? 0,
 								target: r?.protein_target_g ?? 0,
-								percent: Re[1] ?? 0,
+								percent: We[1] ?? 0,
 								unit: "g"
 							}),
-							/* @__PURE__ */ (0, Z.jsx)(Mo, {
+							/* @__PURE__ */ (0, Z.jsx)(Lo, {
 								label: "Carbs",
 								current: a?.carbs_g ?? 0,
 								target: r?.carbs_target_g ?? 0,
-								percent: Re[2] ?? 0,
+								percent: We[2] ?? 0,
 								unit: "g"
 							}),
-							/* @__PURE__ */ (0, Z.jsx)(Mo, {
+							/* @__PURE__ */ (0, Z.jsx)(Lo, {
 								label: "Fat",
 								current: a?.fat_g ?? 0,
 								target: r?.fat_target_g ?? 0,
-								percent: Re[3] ?? 0,
+								percent: We[3] ?? 0,
 								unit: "g"
 							})
 						]
 					}),
 					/* @__PURE__ */ (0, Z.jsxs)("p", {
 						className: "remaining-copy",
-						children: [To(ze), " kcal remaining today"]
+						children: [Ao(Ge), " kcal remaining today"]
+					}),
+					V && /* @__PURE__ */ (0, Z.jsx)("p", {
+						className: "exercise-adjustment-note",
+						role: "status",
+						children: V
 					})
 				]
 			}),
@@ -28450,7 +28514,7 @@ function jo({ hass: e }) {
 					!f && te && /* @__PURE__ */ (0, Z.jsxs)("div", {
 						className: "provider-results",
 						"aria-label": "Barcode lookup results",
-						children: [/* @__PURE__ */ (0, Z.jsxs)("div", { children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: "USDA" }), /* @__PURE__ */ (0, Z.jsx)("strong", { children: ko[te.usda] })] }), /* @__PURE__ */ (0, Z.jsxs)("div", { children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: "Open Food Facts" }), /* @__PURE__ */ (0, Z.jsx)("strong", { children: ko[te.open_food_facts] })] })]
+						children: [/* @__PURE__ */ (0, Z.jsxs)("div", { children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: "USDA" }), /* @__PURE__ */ (0, Z.jsx)("strong", { children: Po[te.usda] })] }), /* @__PURE__ */ (0, Z.jsxs)("div", { children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: "Open Food Facts" }), /* @__PURE__ */ (0, Z.jsx)("strong", { children: Po[te.open_food_facts] })] })]
 					})
 				]
 			}),
@@ -28480,8 +28544,8 @@ function jo({ hass: e }) {
 							children: "×"
 						})]
 					}),
-					/* @__PURE__ */ (0, Z.jsx)(Ao, { product: f }),
-					!Be && /* @__PURE__ */ (0, Z.jsx)("p", {
+					/* @__PURE__ */ (0, Z.jsx)(Fo, { product: f }),
+					!Ke && /* @__PURE__ */ (0, Z.jsx)("p", {
 						className: "error-message",
 						children: "Fill in all four nutrition values before logging this product."
 					}),
@@ -28608,7 +28672,7 @@ function jo({ hass: e }) {
 					/* @__PURE__ */ (0, Z.jsx)("button", {
 						className: "primary-button",
 						onClick: () => void Te(),
-						disabled: E || !Be,
+						disabled: E || !Ke,
 						children: "Add to daily log"
 					})
 				]
@@ -28644,7 +28708,7 @@ function jo({ hass: e }) {
 							onClick: () => Fe(e),
 							children: [
 								/* @__PURE__ */ (0, Z.jsxs)("span", { children: [/* @__PURE__ */ (0, Z.jsx)("strong", { children: e.name }), /* @__PURE__ */ (0, Z.jsx)("small", { children: e.serving_size || "Serving details unavailable" })] }),
-								/* @__PURE__ */ (0, Z.jsx)(Ao, { product: e }),
+								/* @__PURE__ */ (0, Z.jsx)(Fo, { product: e }),
 								/* @__PURE__ */ (0, Z.jsx)("span", {
 									"aria-hidden": "true",
 									children: "›"
@@ -28694,13 +28758,13 @@ function jo({ hass: e }) {
 						}),
 						/* @__PURE__ */ (0, Z.jsxs)("div", {
 							className: "meal-nutrition",
-							children: [/* @__PURE__ */ (0, Z.jsxs)("strong", { children: [To(t.calories), " kcal"] }), /* @__PURE__ */ (0, Z.jsxs)("small", { children: [
+							children: [/* @__PURE__ */ (0, Z.jsxs)("strong", { children: [Ao(t.calories), " kcal"] }), /* @__PURE__ */ (0, Z.jsxs)("small", { children: [
 								"P ",
-								To(t.protein_g),
+								Ao(t.protein_g),
 								" · C ",
-								To(t.carbs_g),
+								Ao(t.carbs_g),
 								" · F ",
-								To(t.fat_g),
+								Ao(t.fat_g),
 								"g"
 							] })]
 						}),
@@ -28719,11 +28783,11 @@ function jo({ hass: e }) {
 					]
 				}, t.id))]
 			}),
-			re && /* @__PURE__ */ (0, Z.jsx)(Lo, {
+			re && /* @__PURE__ */ (0, Z.jsx)(Ho, {
 				onClose: () => j(!1),
 				onScan: we
 			}),
-			ie && /* @__PURE__ */ (0, Z.jsx)(Bo, {
+			ie && /* @__PURE__ */ (0, Z.jsx)(Go, {
 				onClose: () => M(!1),
 				onExtract: (e) => void z(e)
 			}),
@@ -28734,29 +28798,63 @@ function jo({ hass: e }) {
 					onSubmit: (e) => void Ee(e),
 					children: [
 						/* @__PURE__ */ (0, Z.jsx)("h2", { children: "Daily targets" }),
-						/* @__PURE__ */ (0, Z.jsx)(No, {
+						/* @__PURE__ */ (0, Z.jsx)(Ro, {
 							label: "Calories",
 							name: "calories",
 							unit: "kcal",
 							value: r.calorie_target
 						}),
-						/* @__PURE__ */ (0, Z.jsx)(No, {
+						/* @__PURE__ */ (0, Z.jsx)(Ro, {
 							label: "Protein",
 							name: "protein",
 							unit: "g",
 							value: r.protein_target_g
 						}),
-						/* @__PURE__ */ (0, Z.jsx)(No, {
+						/* @__PURE__ */ (0, Z.jsx)(Ro, {
 							label: "Carbs",
 							name: "carbs",
 							unit: "g",
 							value: r.carbs_target_g
 						}),
-						/* @__PURE__ */ (0, Z.jsx)(No, {
+						/* @__PURE__ */ (0, Z.jsx)(Ro, {
 							label: "Fat",
 							name: "fat",
 							unit: "g",
 							value: r.fat_target_g
+						}),
+						/* @__PURE__ */ (0, Z.jsxs)("label", {
+							className: "exercise-adjustment-toggle",
+							children: [/* @__PURE__ */ (0, Z.jsx)("input", {
+								name: "exercise_adjustment_enabled",
+								type: "checkbox",
+								defaultChecked: r.exercise_adjustment_enabled
+							}), /* @__PURE__ */ (0, Z.jsxs)("span", { children: [/* @__PURE__ */ (0, Z.jsx)("strong", { children: "Adjust today’s budget for exercise" }), /* @__PURE__ */ (0, Z.jsx)("small", { children: "Credits 50% of burn above your calculated goal baseline, up to 300 kcal. Off unless enabled." })] })]
+						}),
+						/* @__PURE__ */ (0, Z.jsxs)("label", {
+							className: "target-field",
+							children: [
+								"Daily total-burned sensor",
+								/* @__PURE__ */ (0, Z.jsxs)("select", {
+									name: "exercise_burn_entity_id",
+									defaultValue: r.exercise_burn_entity_id ?? "",
+									children: [/* @__PURE__ */ (0, Z.jsx)("option", {
+										value: "",
+										children: "Select a cumulative kcal sensor"
+									}), Be.map(({ entityId: e, label: t }) => /* @__PURE__ */ (0, Z.jsxs)("option", {
+										value: e,
+										children: [
+											t,
+											" (",
+											e,
+											")"
+										]
+									}, e))]
+								}),
+								/* @__PURE__ */ (0, Z.jsx)("small", {
+									className: "sensor-help",
+									children: "Choose a daily total that includes basal calories. Latest-record active-calorie sensors aren’t supported."
+								})
+							]
 						}),
 						/* @__PURE__ */ (0, Z.jsxs)("div", {
 							className: "modal-actions",
@@ -28991,7 +29089,7 @@ function jo({ hass: e }) {
 									className: "eyebrow",
 									children: L.method === "calculated" ? "MODEL ESTIMATE — REVIEW BEFORE APPLYING" : "MANUAL TARGET — REVIEW BEFORE APPLYING"
 								}),
-								L.calorie_target_kcal !== null && /* @__PURE__ */ (0, Z.jsxs)("strong", { children: [To(L.calorie_target_kcal), " kcal/day"] }),
+								L.calorie_target_kcal !== null && /* @__PURE__ */ (0, Z.jsxs)("strong", { children: [Ao(L.calorie_target_kcal), " kcal/day"] }),
 								/* @__PURE__ */ (0, Z.jsxs)("p", { children: [
 									"Target pace schedule: ",
 									Math.ceil(L.duration_days / 7),
@@ -29052,16 +29150,16 @@ function jo({ hass: e }) {
 		]
 	});
 }
-function Mo({ label: e, current: t, target: n, percent: r, unit: i = "" }) {
+function Lo({ label: e, current: t, target: n, percent: r, unit: i = "" }) {
 	return /* @__PURE__ */ (0, Z.jsxs)("div", {
 		className: "progress-block",
 		children: [/* @__PURE__ */ (0, Z.jsxs)("div", {
 			className: "progress-label",
 			children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: e }), /* @__PURE__ */ (0, Z.jsxs)("strong", { children: [
-				To(t),
+				Ao(t),
 				i,
 				" / ",
-				To(n),
+				Ao(n),
 				i
 			] })]
 		}), /* @__PURE__ */ (0, Z.jsx)("div", {
@@ -29073,7 +29171,7 @@ function Mo({ label: e, current: t, target: n, percent: r, unit: i = "" }) {
 		})]
 	});
 }
-function No({ label: e, name: t, unit: n, value: r }) {
+function Ro({ label: e, name: t, unit: n, value: r }) {
 	return /* @__PURE__ */ (0, Z.jsxs)("label", {
 		className: "target-field",
 		children: [
@@ -29092,13 +29190,13 @@ function No({ label: e, name: t, unit: n, value: r }) {
 		]
 	});
 }
-function Po(e) {
+function zo(e) {
 	return e instanceof DOMException || e instanceof Error ? e.name : "";
 }
-function Fo(e) {
+function Bo(e) {
 	if (!window.isSecureContext) return "Camera access needs a secure Home Assistant connection (HTTPS). You can still enter the barcode below.";
 	if (!navigator.mediaDevices?.getUserMedia) return "This Home Assistant app/browser does not provide camera access to this page. Enter the barcode manually instead.";
-	switch (Po(e)) {
+	switch (zo(e)) {
 		case "NotAllowedError":
 		case "SecurityError": return "Camera access was blocked by the app or browser. Check both the Home Assistant app permission and this site’s camera permission, then reopen the scanner.";
 		case "NotFoundError":
@@ -29110,20 +29208,20 @@ function Fo(e) {
 		default: return "The camera could not start. Check the app and site permissions, or enter the barcode manually.";
 	}
 }
-function Io(e) {
+function Vo(e) {
 	return [
 		"OverconstrainedError",
 		"NotFoundError",
 		"DevicesNotFoundError"
-	].includes(Po(e));
+	].includes(zo(e));
 }
-function Lo({ onScan: e, onClose: t }) {
+function Ho({ onScan: e, onClose: t }) {
 	let n = (0, l.useRef)(null), r = (0, l.useRef)(null), i = (0, l.useRef)(e), a = (0, l.useRef)(!1), [o, s] = (0, l.useState)(""), [c, u] = (0, l.useState)(!1), [d, f] = (0, l.useState)(!1), [p, m] = (0, l.useState)(!1);
 	(0, l.useEffect)(() => {
 		i.current = e;
 	}, [e]), (0, l.useEffect)(() => {
 		let e = new po(), t = !0, o = null, c = n.current;
-		return c ? !window.isSecureContext || !navigator.mediaDevices?.getUserMedia ? (s(Fo(/* @__PURE__ */ Error("Camera API unavailable"))), () => {
+		return c ? !window.isSecureContext || !navigator.mediaDevices?.getUserMedia ? (s(Bo(/* @__PURE__ */ Error("Camera API unavailable"))), () => {
 			t = !1, r.current?.stop();
 		}) : ((async () => {
 			for (let [n, s] of [{
@@ -29147,11 +29245,11 @@ function Lo({ onScan: e, onClose: t }) {
 				}
 				return;
 			} catch (e) {
-				if (n === 0 && Io(e)) continue;
+				if (n === 0 && Vo(e)) continue;
 				throw e;
 			}
 		})().catch((e) => {
-			t && s(Fo(e));
+			t && s(Bo(e));
 		}), () => {
 			t = !1, o?.stop(), r.current = null;
 		}) : void 0;
@@ -29228,7 +29326,7 @@ function Lo({ onScan: e, onClose: t }) {
 		})
 	});
 }
-function Ro(e) {
+function Uo(e) {
 	let t = (t) => {
 		let n = e.match(t);
 		if (!n?.[1]) return null;
@@ -29245,7 +29343,7 @@ function Ro(e) {
 		fat: t(/total fat\s*[:\-]?\s*(\d+(?:[.,]\d+)?)/i)
 	};
 }
-function zo(e, t) {
+function Wo(e, t) {
 	let n = t.getContext("2d", { willReadFrequently: !0 });
 	if (!n || !e.videoWidth) return 0;
 	let r = Math.max(1, Math.round(e.videoHeight / e.videoWidth * 160));
@@ -29258,7 +29356,7 @@ function zo(e, t) {
 	let c = s ? o / s - (a / s) ** 2 : 0;
 	return Math.max(0, Math.min(100, Math.round(c / 18)));
 }
-function Bo({ onExtract: t, onClose: n }) {
+function Go({ onExtract: t, onClose: n }) {
 	let r = (0, l.useRef)(null), i = (0, l.useRef)(null), a = (0, l.useRef)(null), [o, s] = (0, l.useState)(0), [c, u] = (0, l.useState)(""), [d, f] = (0, l.useState)(""), [p, m] = (0, l.useState)(!1), [h, g] = (0, l.useState)("");
 	(0, l.useEffect)(() => {
 		if (c) return;
@@ -29271,7 +29369,7 @@ function Bo({ onExtract: t, onClose: n }) {
 					audio: !1
 				});
 			} catch (e) {
-				if (!Io(e)) throw e;
+				if (!Vo(e)) throw e;
 				return navigator.mediaDevices.getUserMedia({
 					video: !0,
 					audio: !1
@@ -29279,10 +29377,10 @@ function Bo({ onExtract: t, onClose: n }) {
 			}
 		})().then(async (n) => {
 			t ? (a.current = n, r.current && (r.current.srcObject = n, await r.current.play()), e = window.setInterval(() => {
-				r.current && i.current && s(zo(r.current, i.current));
+				r.current && i.current && s(Wo(r.current, i.current));
 			}, 400)) : n.getTracks().forEach((e) => e.stop());
 		}).catch((e) => {
-			a.current?.getTracks().forEach((e) => e.stop()), a.current = null, t && g(Fo(e));
+			a.current?.getTracks().forEach((e) => e.stop()), a.current = null, t && g(Bo(e));
 		}), () => {
 			t = !1, window.clearInterval(e), a.current?.getTracks().forEach((e) => e.stop()), a.current = null;
 		};
@@ -29308,7 +29406,7 @@ function Bo({ onExtract: t, onClose: n }) {
 				m(!1);
 			}
 		}
-	}, v = () => t(Ro(d)), y = o >= 35 && !p;
+	}, v = () => t(Uo(d)), y = o >= 35 && !p;
 	return /* @__PURE__ */ (0, Z.jsx)("div", {
 		className: "modal-backdrop",
 		children: /* @__PURE__ */ (0, Z.jsxs)("section", {
@@ -29383,7 +29481,7 @@ function Bo({ onExtract: t, onClose: n }) {
 	});
 }
 // src/panel.tsx
-var Vo = "/calorie-tracker-assets/ha-calorie-tracker-frontend.css?v=0.2.0", Ho = class extends HTMLElement {
+var Ko = "/calorie-tracker-assets/ha-calorie-tracker-frontend.css?v=0.2.2", qo = class extends HTMLElement {
 	root;
 	appRoot;
 	currentHass;
@@ -29397,12 +29495,12 @@ var Vo = "/calorie-tracker-assets/ha-calorie-tracker-frontend.css?v=0.2.0", Ho =
 		let e = this.shadowRoot ?? this.attachShadow({ mode: "open" });
 		if (!e.querySelector("link[data-calorie-tracker-styles]")) {
 			let t = document.createElement("link");
-			t.rel = "stylesheet", t.href = Vo, t.dataset.calorieTrackerStyles = "true", e.append(t);
+			t.rel = "stylesheet", t.href = Ko, t.dataset.calorieTrackerStyles = "true", e.append(t);
 		}
 		this.appRoot = e.querySelector("[data-calorie-tracker-root]") ?? void 0, this.appRoot || (this.appRoot = document.createElement("div"), this.appRoot.dataset.calorieTrackerRoot = "true", e.append(this.appRoot)), this.renderApp();
 	}
 	renderApp() {
-		this.currentHass && this.isConnected && this.appRoot && (this.root ??= (0, u.createRoot)(this.appRoot), this.root.render(/* @__PURE__ */ (0, Z.jsx)(jo, { hass: this.currentHass })));
+		this.currentHass && this.isConnected && this.appRoot && (this.root ??= (0, u.createRoot)(this.appRoot), this.root.render(/* @__PURE__ */ (0, Z.jsx)(Io, { hass: this.currentHass })));
 	}
 };
-customElements.get("ha-calorie-tracker-panel") || customElements.define("ha-calorie-tracker-panel", Ho);
+customElements.get("ha-calorie-tracker-panel") || customElements.define("ha-calorie-tracker-panel", qo);

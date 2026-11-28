@@ -4,6 +4,13 @@ import { BrowserMultiFormatReader, IScannerControls } from "@zxing/browser";
 export interface HomeAssistant {
   callApi<T>(method: string, path: string, data?: unknown): Promise<T>;
   config?: { time_zone?: string };
+  states?: Record<string, HomeAssistantEntityState>;
+}
+
+interface HomeAssistantEntityState {
+  state: string;
+  last_updated?: string;
+  attributes?: Record<string, unknown>;
 }
 
 interface Product {
@@ -43,6 +50,8 @@ interface Profile {
   protein_target_g: number;
   carbs_target_g: number;
   fat_target_g: number;
+  exercise_adjustment_enabled: boolean;
+  exercise_burn_entity_id: string | null;
 }
 
 type GoalMethod = "calculated" | "manual";
@@ -89,6 +98,7 @@ interface CurrentGoal {
   check_ins: WeightCheckIn[];
   latest_plan: WeightGoalPlan | null;
   plan_error: string | null;
+  baseline_maintenance_kcal: number | null;
 }
 
 interface WeightGoalRequest {
@@ -156,6 +166,11 @@ const todayLocal = (timeZone?: string): string => {
   return `${parts.year}-${parts.month}-${parts.day}`;
 };
 
+const dateInTimeZone = (value: Date, timeZone?: string): string => {
+  const parts = zonedParts(value, timeZone);
+  return `${parts.year}-${parts.month}-${parts.day}`;
+};
+
 const localDateTime = (value = new Date(), timeZone?: string): string => {
   const parts = zonedParts(value, timeZone);
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
@@ -186,6 +201,51 @@ const localDateTimeToIso = (value: string, timeZone?: string): string => {
     guess += expected - observed;
   }
   return new Date(guess).toISOString();
+};
+
+const nextCalendarDate = (date: string): string => {
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString().slice(0, 10);
+};
+
+const fractionOfLocalDayElapsed = (date: string, timeZone?: string): number => {
+  const start = new Date(localDateTimeToIso(`${date}T00:00`, timeZone)).getTime();
+  const end = new Date(
+    localDateTimeToIso(`${nextCalendarDate(date)}T00:00`, timeZone),
+  ).getTime();
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return 0;
+  return Math.min(1, Math.max(0, (Date.now() - start) / (end - start)));
+};
+
+const isCumulativeKcalSensor = (
+  entityId: string,
+  entity: HomeAssistantEntityState | undefined,
+): boolean => {
+  const attributes = entity?.attributes;
+  return (
+    entityId.startsWith("sensor.") &&
+    attributes?.device_class === "energy" &&
+    attributes.unit_of_measurement === "kcal" &&
+    (attributes.state_class === "total" || attributes.state_class === "total_increasing")
+  );
+};
+
+const sensorReadingDate = (
+  entity: HomeAssistantEntityState,
+  timeZone?: string,
+): string | null => {
+  const timestamps = [
+    entity.attributes?.endTime,
+    entity.attributes?.last_reset,
+    entity.last_updated,
+  ];
+  for (const timestamp of timestamps) {
+    if (typeof timestamp !== "string") continue;
+    const instant = new Date(timestamp);
+    if (Number.isFinite(instant.getTime())) return dateInTimeZone(instant, timeZone);
+  }
+  return null;
 };
 
 const api = <T,>(
@@ -430,6 +490,9 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
         protein_target_g: Number(data.get("protein")),
         carbs_target_g: Number(data.get("carbs")),
         fat_target_g: Number(data.get("fat")),
+        exercise_adjustment_enabled: data.get("exercise_adjustment_enabled") === "on",
+        exercise_burn_entity_id:
+          String(data.get("exercise_burn_entity_id") ?? "") || null,
       });
       setProfile(updated);
       setTargetsOpen(false);
@@ -626,18 +689,85 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
     await reload();
   };
 
+  const activeWeightGoal =
+    currentGoal?.goal?.goal_type === "weight_loss" ? currentGoal.goal : null;
+  const activeGoalData = activeWeightGoal?.goal_data;
+  const exerciseBurnSensors = Object.entries(hass.states ?? {})
+    .filter(([entityId, entity]) => isCumulativeKcalSensor(entityId, entity))
+    .map(([entityId, entity]) => ({
+      entityId,
+      label:
+        typeof entity.attributes?.friendly_name === "string"
+          ? entity.attributes.friendly_name
+          : entityId,
+    }))
+    .sort((left, right) => left.label.localeCompare(right.label));
+  const selectedBurnEntityId = profile?.exercise_burn_entity_id ?? "";
+  const selectedBurnEntity = selectedBurnEntityId
+    ? hass.states?.[selectedBurnEntityId]
+    : undefined;
+  if (
+    selectedBurnEntityId &&
+    !exerciseBurnSensors.some(({ entityId }) => entityId === selectedBurnEntityId)
+  ) {
+    exerciseBurnSensors.push({
+      entityId: selectedBurnEntityId,
+      label: `${selectedBurnEntityId} (not currently a cumulative kcal sensor)`,
+    });
+  }
+
+  let exerciseBonusKcal = 0;
+  let exerciseAdjustmentNote: string | null = null;
+  if (profile?.exercise_adjustment_enabled) {
+    if (date !== todayLocal(hass.config?.time_zone)) {
+      exerciseAdjustmentNote = "Exercise adjustment is available for today only.";
+    } else if (
+      !activeWeightGoal ||
+      activeGoalData?.method !== "calculated" ||
+      currentGoal?.baseline_maintenance_kcal == null
+    ) {
+      exerciseAdjustmentNote =
+        "Exercise adjustment needs an active calculated weight-loss goal.";
+    } else if (!selectedBurnEntityId) {
+      exerciseAdjustmentNote = "Choose a cumulative daily-total sensor in Daily targets.";
+    } else if (!isCumulativeKcalSensor(selectedBurnEntityId, selectedBurnEntity)) {
+      exerciseAdjustmentNote =
+        "The selected sensor is unavailable or does not report a cumulative kcal total.";
+    } else {
+      const burnedKcal = Number(selectedBurnEntity?.state);
+      if (!Number.isFinite(burnedKcal) || burnedKcal < 0) {
+        exerciseAdjustmentNote = "The selected sensor has no numeric reading.";
+      } else if (
+        !selectedBurnEntity ||
+        sensorReadingDate(selectedBurnEntity, hass.config?.time_zone) !== date
+      ) {
+        exerciseAdjustmentNote =
+          "The selected sensor has no current-day reading; using the base budget.";
+      } else {
+        const expectedBurnSoFar =
+          currentGoal.baseline_maintenance_kcal *
+          fractionOfLocalDayElapsed(date, hass.config?.time_zone);
+        exerciseBonusKcal = Math.min(
+          300,
+          Math.max(0, burnedKcal - expectedBurnSoFar) * 0.5,
+        );
+      }
+    }
+  }
+  const calorieBudget = (profile?.calorie_target ?? 0) + exerciseBonusKcal;
+
   const progress = useMemo(() => {
     if (!totals || !profile) return [0, 0, 0, 0];
     return [
-      (totals.calories / profile.calorie_target) * 100,
+      (totals.calories / calorieBudget) * 100,
       (totals.protein_g / profile.protein_target_g) * 100,
       (totals.carbs_g / profile.carbs_target_g) * 100,
       (totals.fat_g / profile.fat_target_g) * 100,
     ].map((value) => Math.min(100, Math.max(0, value)));
-  }, [profile, totals]);
+  }, [calorieBudget, profile, totals]);
   const caloriesRemaining = Math.max(
     0,
-    (profile?.calorie_target ?? 0) - (totals?.calories ?? 0),
+    calorieBudget - (totals?.calories ?? 0),
   );
   const nutritionComplete =
     selected !== null &&
@@ -645,9 +775,6 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
     selected.protein_g !== null &&
     selected.carbs_g !== null &&
     selected.fat_g !== null;
-  const activeWeightGoal =
-    currentGoal?.goal?.goal_type === "weight_loss" ? currentGoal.goal : null;
-  const activeGoalData = activeWeightGoal?.goal_data;
   const currentGoalWeightKg =
     currentGoal?.check_ins[0]?.weight_kg ?? activeGoalData?.current_weight_kg ?? null;
   const goalProgress = activeGoalData && currentGoalWeightKg !== null
@@ -867,15 +994,25 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
         </div>
         <div className="calorie-total">
           <strong>{metric(totals?.calories ?? 0)}<span>kcal</span></strong>
-          <span className="goal-copy">of {metric(profile?.calorie_target ?? 0)} kcal goal</span>
+          <span className="goal-copy">
+            of {metric(calorieBudget)} kcal budget
+            {exerciseBonusKcal > 0 && (
+              <small> (+{metric(exerciseBonusKcal)} exercise)</small>
+            )}
+          </span>
         </div>
-        <Progress label="Calories" current={totals?.calories ?? 0} target={profile?.calorie_target ?? 0} percent={progress[0] ?? 0} />
+        <Progress label="Calories" current={totals?.calories ?? 0} target={calorieBudget} percent={progress[0] ?? 0} />
         <div className="macro-grid">
           <Progress label="Protein" current={totals?.protein_g ?? 0} target={profile?.protein_target_g ?? 0} percent={progress[1] ?? 0} unit="g" />
           <Progress label="Carbs" current={totals?.carbs_g ?? 0} target={profile?.carbs_target_g ?? 0} percent={progress[2] ?? 0} unit="g" />
           <Progress label="Fat" current={totals?.fat_g ?? 0} target={profile?.fat_target_g ?? 0} percent={progress[3] ?? 0} unit="g" />
         </div>
         <p className="remaining-copy">{metric(caloriesRemaining)} kcal remaining today</p>
+        {exerciseAdjustmentNote && (
+          <p className="exercise-adjustment-note" role="status">
+            {exerciseAdjustmentNote}
+          </p>
+        )}
       </section>
 
       <section className="scan-card">
@@ -1067,6 +1204,38 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
             <TargetField label="Protein" name="protein" unit="g" value={profile.protein_target_g} />
             <TargetField label="Carbs" name="carbs" unit="g" value={profile.carbs_target_g} />
             <TargetField label="Fat" name="fat" unit="g" value={profile.fat_target_g} />
+            <label className="exercise-adjustment-toggle">
+              <input
+                name="exercise_adjustment_enabled"
+                type="checkbox"
+                defaultChecked={profile.exercise_adjustment_enabled}
+              />
+              <span>
+                <strong>Adjust today’s budget for exercise</strong>
+                <small>
+                  Credits 50% of burn above your calculated goal baseline, up to 300 kcal.
+                  Off unless enabled.
+                </small>
+              </span>
+            </label>
+            <label className="target-field">
+              Daily total-burned sensor
+              <select
+                name="exercise_burn_entity_id"
+                defaultValue={profile.exercise_burn_entity_id ?? ""}
+              >
+                <option value="">Select a cumulative kcal sensor</option>
+                {exerciseBurnSensors.map(({ entityId, label }) => (
+                  <option key={entityId} value={entityId}>
+                    {label} ({entityId})
+                  </option>
+                ))}
+              </select>
+              <small className="sensor-help">
+                Choose a daily total that includes basal calories. Latest-record active-calorie
+                sensors aren’t supported.
+              </small>
+            </label>
             <div className="modal-actions">
               <button type="button" className="secondary-button" onClick={() => setTargetsOpen(false)}>Cancel</button>
               <button className="primary-button" type="submit">Save targets</button>

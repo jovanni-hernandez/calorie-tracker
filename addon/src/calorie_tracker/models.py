@@ -34,6 +34,10 @@ class Profile(Base):
     protein_target_g: Mapped[float] = mapped_column(Float, default=100)
     carbs_target_g: Mapped[float] = mapped_column(Float, default=250)
     fat_target_g: Mapped[float] = mapped_column(Float, default=70)
+    exercise_adjustment_enabled: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=text("false")
+    )
+    exercise_burn_entity_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     meals: Mapped[list["Meal"]] = relationship(back_populates="profile")
 
 
