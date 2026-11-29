@@ -23,7 +23,16 @@ Use this skill only when the user asks to release or deploy this repository. A p
 ## Home Assistant catalog and add-on
 
 - Discover the exact installed app slug and current version through Home Assistant tools; do not infer the prefixed Supervisor slug from `addon/config.yaml`.
-- After pushing, use the supported Home Assistant app-store/catalog refresh mechanism if one is available. Discover command schemas first. If refresh is unavailable, report that rather than using raw APIs or shell credentials.
+- After pushing, force-refresh the **Supervisor app store** with HAB:
+
+  ```sh
+  hab app refresh --plan
+  hab app refresh --timeout 10m
+  ```
+
+  Use `homeassistant_hab_run(args=[...])`, not shell HAB. `--plan` is only a static preview; it does not confirm that the store refreshed.
+- Verify the refreshed catalog with `homeassistant_get_store_audit` or `hab app get <exact-slug> --available --json`, then check `homeassistant_get_available_updates`. Refreshing `update.<app>_update` state alone may be stale.
+- Do not confuse this with `hab marketplace refresh`, which refreshes HACS Marketplace repositories, not Supervisor apps. If `hab app refresh` returns an authorization error, verify the store state, report the permission blocker, and do not bypass it with raw Supervisor APIs or shell credentials.
 - Check the store and available updates before requesting an update. Do not apply an update until the user has approved deployment.
 - Deploy the Calorie Tracker add-on with a backup by default. Monitor the update job, then read back the installed version and running state. Do not blindly retry an uncertain update.
 
