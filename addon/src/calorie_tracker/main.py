@@ -56,7 +56,7 @@ from calorie_tracker.weight_model import (
     estimate_maintenance_kcal,
 )
 
-app = FastAPI(title="HA Calorie Tracker API", version="0.2.4")
+app = FastAPI(title="HA Calorie Tracker API", version="0.2.5")
 SessionDep = Annotated[Session, Depends(get_session)]
 
 

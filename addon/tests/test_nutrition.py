@@ -48,6 +48,7 @@ def test_open_food_facts_accepts_current_success_with_warnings(
     assert result.facts is not None
     assert result.facts["name"] == "Condensed Soup, Chicken Noodle"
     assert result.facts["brand"] == "Campbell's"
+    assert result.facts["serving_weight_g"] == 120
     assert result.facts["calories"] == 60
     assert result.facts["protein_g"] == 3
     assert result.facts["carbs_g"] == 8
@@ -55,6 +56,57 @@ def test_open_food_facts_accepts_current_success_with_warnings(
     assert result.providers == {
         "usda": "not_configured",
         "open_food_facts": "found",
+    }
+
+
+def test_open_food_facts_barcode_uses_database_serving_weight(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The barcode path reads OFF's top-level whole-serving size and facts."""
+    barcode = "1758049804446"
+    request = httpx.Request(
+        "GET", f"https://world.openfoodfacts.org/api/v3/product/{barcode}.json"
+    )
+    response = httpx.Response(
+        200,
+        request=request,
+        json={
+            "status": "success",
+            "product": {
+                "code": barcode,
+                "product_name": "Mc Chicken - Mcdonalds",
+                "brands": "Mcdonalds",
+                "serving_size": "250.0g",
+                "serving_quantity": 250,
+                "serving_quantity_unit": "g",
+                "nutriments": {
+                    "energy-kcal_serving": 343,
+                    "proteins_serving": 11,
+                    "carbohydrates_serving": 38,
+                    "fat_serving": 16,
+                },
+            },
+        },
+    )
+    monkeypatch.setattr(nutrition.httpx, "get", lambda *_args, **_kwargs: response)
+    monkeypatch.setattr(
+        nutrition,
+        "get_settings",
+        lambda: SimpleNamespace(usda_api_key=SecretStr("")),
+    )
+
+    result = nutrition.lookup_barcode(barcode)
+
+    assert result.facts == {
+        "name": "Mc Chicken - Mcdonalds",
+        "brand": "Mcdonalds",
+        "source": "open_food_facts",
+        "serving_size": "250.0g",
+        "serving_weight_g": 250,
+        "calories": 343,
+        "protein_g": 11,
+        "carbs_g": 38,
+        "fat_g": 16,
     }
 
 
@@ -279,10 +331,133 @@ def test_food_search_prefers_complete_usda_records(
     ]
 
 
+def test_food_search_skips_usda_mass_only_servings() -> None:
+    """USDA per-100-g facts need a named, weighted serving for food search."""
+    candidate = nutrition._usda_search_candidate(
+        {
+            "fdcId": 12345,
+            "description": "McDonald's, McChicken",
+            "servingSize": 100,
+            "servingSizeUnit": "G",
+            "foodNutrients": [
+                {"nutrientName": "Energy", "unitName": "kcal", "value": 355},
+                {"nutrientName": "Protein", "unitName": "G", "value": 15},
+                {
+                    "nutrientName": "Carbohydrate, by difference",
+                    "unitName": "G",
+                    "value": 40,
+                },
+                {"nutrientName": "Total lipid (fat)", "unitName": "G", "value": 15},
+            ],
+        }
+    )
+
+    assert candidate is None
+
+
+def test_food_search_uses_usda_fndds_recorded_portion(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """USDA full details provide the McDouble's household portion and weight."""
+    search_url = "https://api.nal.usda.gov/fdc/v1/foods/search"
+    details_url = "https://api.nal.usda.gov/fdc/v1/foods"
+    search_response = httpx.Response(
+        200,
+        request=httpx.Request("POST", search_url),
+        json={
+            "foods": [
+                {
+                    "fdcId": 2706915,
+                    "dataType": "Survey (FNDDS)",
+                    "description": "McDouble (McDonalds)",
+                    "foodNutrients": [
+                        {"nutrientName": "Energy", "unitName": "kcal", "value": 282},
+                        {"nutrientName": "Protein", "unitName": "G", "value": 16.24},
+                        {
+                            "nutrientName": "Carbohydrate, by difference",
+                            "unitName": "G",
+                            "value": 17.97,
+                        },
+                        {
+                            "nutrientName": "Total lipid (fat)",
+                            "unitName": "G",
+                            "value": 16.18,
+                        },
+                    ],
+                }
+            ]
+        },
+    )
+    details_response = httpx.Response(
+        200,
+        request=httpx.Request("GET", details_url),
+        json=[
+            {
+                "fdcId": 2706915,
+                "foodPortions": [
+                    {
+                        "gramWeight": 140,
+                        "portionDescription": "1 double cheeseburger",
+                    }
+                ],
+            }
+        ],
+    )
+    details_calls: list[dict[str, object]] = []
+
+    monkeypatch.setattr(nutrition.httpx, "post", lambda *_args, **_kwargs: search_response)
+
+    def fake_get(url: str, **kwargs: object) -> httpx.Response:
+        assert url == details_url
+        details_calls.append(kwargs)
+        return details_response
+
+    monkeypatch.setattr(nutrition.httpx, "get", fake_get)
+    monkeypatch.setattr(
+        nutrition,
+        "get_settings",
+        lambda: SimpleNamespace(usda_api_key=SecretStr("test-key")),
+    )
+
+    result = nutrition.search_food_databases("McDouble")
+
+    assert result.providers == {"usda": "found", "open_food_facts": "not_checked"}
+    assert details_calls == [
+        {"params": {"api_key": "test-key", "fdcIds": "2706915"}, "timeout": 12}
+    ]
+    assert result.candidates == [
+        {
+            "source_record_id": "2706915",
+            "upc": None,
+            "name": "McDouble (McDonalds)",
+            "brand": None,
+            "source": "usda",
+            "serving_size": "1 double cheeseburger",
+            "serving_weight_g": 140,
+            "calories": pytest.approx(394.8),
+            "protein_g": pytest.approx(22.736),
+            "carbs_g": pytest.approx(25.158),
+            "fat_g": pytest.approx(22.652),
+        }
+    ]
+
+
+def test_usda_mc_product_matching_distinguishes_mcdouble_from_mcchicken() -> None:
+    """Mc-branded search terms cannot resolve to a different menu item."""
+    mcdouble = {"name": "McDouble (McDonalds)", "brand": None}
+    mcchicken = {"name": "Mc Chicken - Mcdonalds", "brand": "McDonald's"}
+
+    assert not nutrition._usda_candidate_matches_query(
+        mcdouble, "McDonald's McChicken"
+    )
+    assert nutrition._usda_candidate_matches_query(mcchicken, "McDonald's McChicken")
+    assert nutrition._usda_candidate_matches_query(mcdouble, "McDouble")
+
+
 def test_food_search_uses_open_food_facts_as_database_fallback(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """OFF's current Search-a-licious response is normalized to its serving."""
+    """OFF per-100-g facts scale to a named sandwich when its weight is recorded."""
     request = httpx.Request("POST", "https://search.openfoodfacts.org/search")
     calls: list[str] = []
 
@@ -290,7 +465,7 @@ def test_food_search_uses_open_food_facts_as_database_fallback(
         calls.append(url)
         if "nal.usda.gov" in url:
             raise AssertionError("USDA must not be called without an API key")
-        assert kwargs["json"]["q"] == "wine"  # type: ignore[index]
+        assert kwargs["json"]["q"] == "McDonald's McChicken"  # type: ignore[index]
         return httpx.Response(
             200,
             request=request,
@@ -298,14 +473,16 @@ def test_food_search_uses_open_food_facts_as_database_fallback(
                 "hits": [
                     {
                         "code": "5012345678900",
-                        "product_name": "Red wine",
-                        "brands": ["Example Winery"],
-                        "serving_size": "100 g",
+                        "product_name": "McDonald's McChicken",
+                        "brands": ["McDonald's"],
+                        "serving_size": "1 sandwich (150 g)",
+                        "serving_quantity": 150,
+                        "serving_quantity_unit": "g",
                         "nutriments": {
-                            "energy-kcal_100g": 83,
-                            "proteins_100g": 0.1,
-                            "carbohydrates_100g": 2.6,
-                            "fat_100g": 0,
+                            "energy-kcal_100g": 355,
+                            "proteins_100g": 15,
+                            "carbohydrates_100g": 40,
+                            "fat_100g": 15,
                         },
                     }
                 ]
@@ -319,23 +496,147 @@ def test_food_search_uses_open_food_facts_as_database_fallback(
         lambda: SimpleNamespace(usda_api_key=SecretStr("")),
     )
 
-    result = nutrition.search_food_databases("small glass of wine")
+    result = nutrition.search_food_databases("McDonald's McChicken")
 
     assert calls == ["https://search.openfoodfacts.org/search"]
     assert result.providers == {"usda": "not_configured", "open_food_facts": "found"}
     assert result.candidates[0] == {
         "source_record_id": "5012345678900",
         "upc": "5012345678900",
-        "name": "Red wine",
-        "brand": "Example Winery",
+        "name": "McDonald's McChicken",
+        "brand": "McDonald's",
         "source": "open_food_facts",
-        "serving_size": "100 g",
-        "serving_weight_g": 100,
-        "calories": pytest.approx(83),
-        "protein_g": pytest.approx(0.1),
-        "carbs_g": pytest.approx(2.6),
-        "fat_g": pytest.approx(0),
+        "serving_size": "1 sandwich (150 g)",
+        "serving_weight_g": 150,
+        "calories": pytest.approx(532.5),
+        "protein_g": pytest.approx(22.5),
+        "carbs_g": pytest.approx(60),
+        "fat_g": pytest.approx(22.5),
     }
+
+
+def test_food_search_finds_open_food_facts_spaced_mchicken_serving(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Search spelling variants find OFF's recorded 250-g Mc Chicken serving."""
+    request = httpx.Request("POST", "https://search.openfoodfacts.org/search")
+    search_queries: list[str] = []
+
+    def fake_post(_url: str, **kwargs: object) -> httpx.Response:
+        query = kwargs["json"]["q"]  # type: ignore[index]
+        assert isinstance(query, str)
+        search_queries.append(query)
+        if query == "McDonalds Mc Chicken":
+            hits = [
+                {
+                    "code": "1758049804446",
+                    "product_name": "Mc Chicken - Mcdonalds",
+                    "brands": ["Mcdonalds"],
+                    "serving_size": "250.0g",
+                    "serving_quantity": 250,
+                    "serving_quantity_unit": "g",
+                    "nutriments": {
+                        "energy-kcal_serving": 343,
+                        "proteins_serving": 11,
+                        "carbohydrates_serving": 38,
+                        "fat_serving": 16,
+                        "energy-kcal_100g": 137.2,
+                        "proteins_100g": 4.4,
+                        "carbohydrates_100g": 15.2,
+                        "fat_100g": 6.4,
+                    },
+                }
+            ]
+        else:
+            hits = [
+                {
+                    "code": "30044986792385739",
+                    "product_name": "McDonald's, McChicken",
+                    "serving_size": "100g",
+                    "serving_quantity": 100,
+                    "serving_quantity_unit": "g",
+                    "nutriments": {
+                        "energy-kcal_100g": 355,
+                        "proteins_100g": 15,
+                        "carbohydrates_100g": 40,
+                        "fat_100g": 15,
+                    },
+                }
+            ]
+        return httpx.Response(200, request=request, json={"hits": hits})
+
+    monkeypatch.setattr(nutrition.httpx, "post", fake_post)
+    monkeypatch.setattr(
+        nutrition,
+        "get_settings",
+        lambda: SimpleNamespace(usda_api_key=SecretStr("")),
+    )
+
+    result = nutrition.search_food_databases("McDonald's McChicken")
+
+    assert search_queries == [
+        "McDonald's McChicken",
+        "McDonalds McChicken",
+        "McDonalds Mc Chicken",
+    ]
+    assert result.providers == {"usda": "not_configured", "open_food_facts": "found"}
+    assert result.candidates == [
+        {
+            "source_record_id": "1758049804446",
+            "upc": "1758049804446",
+            "name": "Mc Chicken - Mcdonalds",
+            "brand": "Mcdonalds",
+            "source": "open_food_facts",
+            "serving_size": "250.0g",
+            "serving_weight_g": 250,
+            "calories": pytest.approx(343),
+            "protein_g": pytest.approx(11),
+            "carbs_g": pytest.approx(38),
+            "fat_g": pytest.approx(16),
+        }
+    ]
+
+
+def test_food_search_skips_open_food_facts_mass_only_servings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A 100-g database record is not presented as one whole item."""
+    request = httpx.Request("POST", "https://search.openfoodfacts.org/search")
+    monkeypatch.setattr(
+        nutrition.httpx,
+        "post",
+        lambda *_args, **_kwargs: httpx.Response(
+            200,
+            request=request,
+            json={
+                "hits": [
+                    {
+                        "code": "30044986792385739",
+                        "product_name": "McDonald's, McChicken",
+                        "serving_size": "100g",
+                        "serving_quantity": 100,
+                        "serving_quantity_unit": "g",
+                        "nutriments": {
+                            "energy-kcal_100g": 355,
+                            "proteins_100g": 15,
+                            "carbohydrates_100g": 40,
+                            "fat_100g": 15,
+                        },
+                    }
+                ]
+            },
+        ),
+    )
+    monkeypatch.setattr(
+        nutrition,
+        "get_settings",
+        lambda: SimpleNamespace(usda_api_key=SecretStr("")),
+    )
+
+    result = nutrition.search_food_databases("McDonald's McChicken")
+
+    assert result.candidates == []
+    assert result.providers["open_food_facts"] == "not_found"
 
 
 def test_food_search_falls_back_when_usda_has_no_complete_record(
@@ -370,11 +671,12 @@ def test_food_search_falls_back_when_usda_has_no_complete_record(
                     {
                         "code": "5012345678900",
                         "product_name": "Red wine",
+                        "serving_size": "1 glass",
                         "nutriments": {
-                            "energy-kcal_100g": 83,
-                            "proteins_100g": 0,
-                            "carbohydrates_100g": 2.6,
-                            "fat_100g": 0,
+                            "energy-kcal_serving": 125,
+                            "proteins_serving": 0,
+                            "carbohydrates_serving": 4,
+                            "fat_serving": 0,
                         },
                     }
                 ]

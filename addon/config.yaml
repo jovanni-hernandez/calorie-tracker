@@ -1,7 +1,7 @@
 name: "HA Calorie Tracker"
 slug: "ha_calorie_tracker"
 description: "Mobile-first calorie tracker with barcode, nutrition-label, and food-name search"
-version: "0.2.4"
+version: "0.2.5"
 startup: application
 boot: auto
 init: false

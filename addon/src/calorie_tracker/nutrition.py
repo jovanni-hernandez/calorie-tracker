@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass
+from math import isclose
 from typing import Any, Literal
 
 import httpx
@@ -38,6 +39,32 @@ def _number(value: object) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
     return float(value) if value >= 0 else None
+
+
+_GRAMS_PER_UNIT = {
+    "g": 1.0,
+    "gm": 1.0,
+    "grm": 1.0,
+    "gram": 1.0,
+    "grams": 1.0,
+    "kg": 1000.0,
+    "mg": 0.001,
+    "oz": 28.349523125,
+    "ounce": 28.349523125,
+    "ounces": 28.349523125,
+    "lb": 453.59237,
+    "lbs": 453.59237,
+    "pound": 453.59237,
+    "pounds": 453.59237,
+}
+
+
+def _quantity_to_grams(quantity: float | None, unit: str) -> float | None:
+    """Convert a database-provided mass quantity to grams."""
+    if quantity is None or quantity <= 0:
+        return None
+    grams_per_unit = _GRAMS_PER_UNIT.get(unit.strip().lower())
+    return quantity * grams_per_unit if grams_per_unit is not None else None
 
 
 def _nutrient_value(nutrients: list[dict[str, Any]], *names: str) -> float | None:
@@ -137,12 +164,20 @@ def _from_open_food_facts(barcode: str) -> dict[str, Any] | None:
     if str(product.get("code", "")).lstrip("0") != barcode.lstrip("0"):
         return None
     nutriments = product.get("nutriments", {})
-    serving_weight = _number(nutriments.get("serving_quantity"))
+    serving_size = str(product.get("serving_size") or "")
+    serving_quantity = _number(product.get("serving_quantity"))
+    serving_unit = str(product.get("serving_quantity_unit") or "").strip().lower()
+    serving_weight = _quantity_to_grams(serving_quantity, serving_unit)
+    if serving_weight is None:
+        serving_weight = _serving_weight_in_grams(serving_size)
+    if serving_weight is None and serving_quantity is None:
+        # Preserve compatibility with older OFF payloads that expose only this field.
+        serving_weight = _number(nutriments.get("serving_quantity"))
     return {
         "name": product.get("product_name") or f"UPC {barcode}",
         "brand": product.get("brands"),
         "source": "open_food_facts",
-        "serving_size": product.get("serving_size"),
+        "serving_size": serving_size or None,
         "serving_weight_g": serving_weight,
         "calories": _number(nutriments.get("energy-kcal_serving")),
         "protein_g": _number(nutriments.get("proteins_serving")),
@@ -210,7 +245,29 @@ _PORTION_PREFIX = re.compile(
     r"\s+(?:of\s+)?",
     re.IGNORECASE,
 )
-_GRAMS_IN_SERVING = re.compile(r"(\d+(?:\.\d+)?)\s*(?:g|grams?)\b", re.IGNORECASE)
+_SERVING_WEIGHT = re.compile(
+    r"(?P<quantity>\d+(?:\.\d+)?)\s*"
+    r"(?P<unit>grams?|g|kg|mg|ounces?|oz|pounds?|lbs?|gm|grm)\b",
+    re.IGNORECASE,
+)
+_MASS_ONLY_SERVING = re.compile(
+    r"\s*(?P<quantity>\d+(?:\.\d+)?)\s*"
+    r"(?P<unit>grams?|g|kg|mg|ounces?|oz|pounds?|lbs?|gm|grm|mlt|ml|liters?|l)\s*",
+    re.IGNORECASE,
+)
+_MC_PRODUCT_PREFIX = re.compile(
+    r"\bMc(?!(?:Donald(?:'s|s)?)\b)(?=[A-Z])",
+    re.IGNORECASE,
+)
+_WORD_APOSTROPHE = re.compile(r"(?<=\w)['’](?=\w)")
+
+
+def _serving_weight_in_grams(serving_size: str) -> float | None:
+    """Extract a database-stated mass from a serving label."""
+    match = _SERVING_WEIGHT.search(serving_size)
+    if match is None:
+        return None
+    return _quantity_to_grams(float(match.group("quantity")), match.group("unit"))
 
 
 def normalize_food_search_query(query: str) -> str:
@@ -223,12 +280,37 @@ def normalize_food_search_query(query: str) -> str:
     return normalized or " ".join(query.split()).strip()
 
 
+def _has_named_serving(serving_size: str | None) -> bool:
+    """Require a household/item serving, not a bare mass or volume basis."""
+    return bool(serving_size and not _MASS_ONLY_SERVING.fullmatch(serving_size))
+
+
+def _open_food_facts_queries(query: str) -> list[str]:
+    """Try spelling variants for common Mc-prefixed product names."""
+    variants = [query]
+    without_apostrophes = _WORD_APOSTROPHE.sub("", query)
+    if without_apostrophes != query:
+        variants.append(without_apostrophes)
+    spaced_mc_names = _MC_PRODUCT_PREFIX.sub("Mc ", without_apostrophes)
+    if spaced_mc_names != without_apostrophes:
+        variants.append(spaced_mc_names)
+    return list(dict.fromkeys(variants))
+
+
 def _usda_search_serving_details(
     food: dict[str, Any],
-) -> tuple[float, float | None, str | None]:
-    """Use USDA's stated serving or first listed household portion."""
-    if food.get("servingSize"):
-        return _usda_serving_details(food)
+) -> tuple[float, float, str] | None:
+    """Use a named USDA serving whose mass is explicitly supplied in the record."""
+    size = _number(food.get("servingSize"))
+    unit = str(food.get("servingSizeUnit", "")).strip().lower()
+    serving_weight_g = _quantity_to_grams(size, unit)
+    if serving_weight_g is not None:
+        serving_size = str(
+            food.get("householdServingFullText") or f"{size:g} {unit}"
+        ).strip()
+        if _has_named_serving(serving_size):
+            return serving_weight_g / 100.0, serving_weight_g, serving_size
+
     portions = food.get("foodPortions", [])
     if not isinstance(portions, list):
         portions = []
@@ -242,10 +324,11 @@ def _usda_search_serving_details(
             portion.get("portionDescription")
             or portion.get("modifier")
             or portion.get("measureUnitName")
-            or f"{grams:g} g"
         )
-        return grams / 100.0, grams, str(description)
-    return 1.0, 100.0, "100 g"
+        if description is None or not _has_named_serving(str(description).strip()):
+            continue
+        return grams / 100.0, grams, str(description).strip()
+    return None
 
 
 def _usda_search_candidate(food: dict[str, Any]) -> dict[str, Any] | None:
@@ -256,7 +339,10 @@ def _usda_search_candidate(food: dict[str, Any]) -> dict[str, Any] | None:
     nutrients = food.get("foodNutrients", [])
     if not isinstance(nutrients, list):
         return None
-    scale, serving_weight_g, serving_size = _usda_search_serving_details(food)
+    serving_details = _usda_search_serving_details(food)
+    if serving_details is None:
+        return None
+    scale, serving_weight_g, serving_size = serving_details
     upc = str(food.get("gtinUpc", "")).strip()
     candidate = {
         "source_record_id": str(fdc_id),
@@ -274,6 +360,142 @@ def _usda_search_candidate(food: dict[str, Any]) -> dict[str, Any] | None:
     return candidate if _has_complete_nutrition(candidate) else None
 
 
+def _usda_has_complete_search_nutrition(food: dict[str, Any]) -> bool:
+    """Check whether a USDA search result has the four macros before detail lookup."""
+    nutrients = food.get("foodNutrients")
+    if not isinstance(nutrients, list):
+        return False
+    return all(
+        _nutrient_value(nutrients, name) is not None
+        for name in ("energy", "protein", "carbohydrate", "total lipid")
+    )
+
+
+def _mc_product_tokens(value: str) -> set[str]:
+    """Find Mc-prefixed product names, joining split forms such as “Mc Chicken”."""
+    normalized = _WORD_APOSTROPHE.sub("", value.casefold())
+    words = re.findall(r"[a-z0-9]+", normalized)
+    tokens = {
+        word
+        for word in words
+        if word.startswith("mc") and word != "mcdonalds"
+    }
+    tokens.update(
+        f"{first}{second}"
+        for first, second in zip(words, words[1:], strict=False)
+        if first == "mc"
+    )
+    return tokens
+
+
+def _usda_candidate_matches_query(candidate: dict[str, Any], query: str) -> bool:
+    """Avoid returning a different McDonald's item for a Mc-prefixed product query."""
+    query_products = _mc_product_tokens(query)
+    if not query_products:
+        return True
+    candidate_text = f"{candidate.get('name', '')} {candidate.get('brand', '')}"
+    return query_products.issubset(_mc_product_tokens(candidate_text))
+
+
+def _usda_search_candidates(
+    foods: list[dict[str, Any]], api_key: str, query: str
+) -> tuple[list[dict[str, Any]], bool]:
+    """Normalize search hits, enriching portionless records with full USDA details."""
+    candidates_by_id: dict[str, dict[str, Any]] = {}
+    needs_details: dict[str, dict[str, Any]] = {}
+    for food in foods:
+        fdc_id = food.get("fdcId")
+        if fdc_id is None:
+            continue
+        if not _usda_candidate_matches_query(
+            {
+                "name": food.get("description"),
+                "brand": food.get("brandOwner") or food.get("brandName"),
+            },
+            query,
+        ):
+            continue
+        record_id = str(fdc_id)
+        candidate = _usda_search_candidate(food)
+        if candidate is not None:
+            candidates_by_id[record_id] = candidate
+        elif (
+            _usda_has_complete_search_nutrition(food)
+            and _usda_search_serving_details(food) is None
+        ):
+            needs_details[record_id] = food
+
+    details_unavailable = False
+    if needs_details:
+        try:
+            response = httpx.get(
+                "https://api.nal.usda.gov/fdc/v1/foods",
+                params={
+                    "api_key": api_key,
+                    "fdcIds": ",".join(needs_details),
+                },
+                timeout=12,
+            )
+            response.raise_for_status()
+            details = response.json()
+            if not isinstance(details, list):
+                raise ValueError("USDA food details response was not a list")
+        except (httpx.HTTPError, ValueError):
+            details_unavailable = True
+        else:
+            for detail in details:
+                if not isinstance(detail, dict) or detail.get("fdcId") is None:
+                    continue
+                record_id = str(detail["fdcId"])
+                search_food = needs_details.get(record_id)
+                if search_food is None:
+                    continue
+                enriched_food = dict(search_food)
+                for field in (
+                    "servingSize",
+                    "servingSizeUnit",
+                    "householdServingFullText",
+                    "foodPortions",
+                ):
+                    if detail.get(field) is not None:
+                        enriched_food[field] = detail[field]
+                candidate = _usda_search_candidate(enriched_food)
+                if candidate is not None:
+                    candidates_by_id[record_id] = candidate
+
+    ordered_candidates = [
+        candidates_by_id[str(food["fdcId"])]
+        for food in foods
+        if food.get("fdcId") is not None
+        and str(food["fdcId"]) in candidates_by_id
+        and _usda_candidate_matches_query(
+            candidates_by_id[str(food["fdcId"])], query
+        )
+    ]
+    return ordered_candidates, details_unavailable
+
+
+def _open_food_facts_serving_is_usable(
+    serving_size: str, serving_weight_g: float | None
+) -> bool:
+    """Accept recorded servings, but not bare 100-g/100-ml nutrition bases."""
+    if _has_named_serving(serving_size):
+        return True
+    match = _MASS_ONLY_SERVING.fullmatch(serving_size)
+    if match is None:
+        return False
+    quantity = float(match.group("quantity"))
+    unit = match.group("unit").lower()
+    weight_g = _quantity_to_grams(quantity, unit)
+    if weight_g is not None:
+        if serving_weight_g is not None and not isclose(
+            serving_weight_g, weight_g, rel_tol=0.01
+        ):
+            return False
+        return weight_g > 0 and not isclose(weight_g, 100.0, abs_tol=0.01)
+    return quantity > 0 and not isclose(quantity, 100.0, abs_tol=0.01)
+
+
 def _open_food_facts_search_candidate(
     hit: dict[str, Any],
 ) -> dict[str, Any] | None:
@@ -287,9 +509,15 @@ def _open_food_facts_search_candidate(
         return None
 
     serving_size = str(product.get("serving_size") or "").strip()
-    serving_weight_g = _number(
+    serving_quantity = _number(
         product.get("serving_quantity", nutriments.get("serving_quantity"))
     )
+    serving_quantity_unit = str(product.get("serving_quantity_unit") or "").strip().lower()
+    serving_weight_g = _quantity_to_grams(serving_quantity, serving_quantity_unit)
+    if serving_weight_g is None:
+        serving_weight_g = _serving_weight_in_grams(serving_size)
+    if not _open_food_facts_serving_is_usable(serving_size, serving_weight_g):
+        return None
     serving_values = {
         "calories": _number(nutriments.get("energy-kcal_serving")),
         "protein_g": _number(nutriments.get("proteins_serving")),
@@ -307,13 +535,9 @@ def _open_food_facts_search_candidate(
         macros = serving_values
     elif all(value is not None for value in per_100g.values()):
         if serving_weight_g is None:
-            match = _GRAMS_IN_SERVING.search(serving_size)
-            serving_weight_g = float(match.group(1)) if match else None
+            serving_weight_g = _serving_weight_in_grams(serving_size)
         if serving_weight_g is None or serving_weight_g <= 0:
-            serving_weight_g = 100.0
-            serving_size = "100 g"
-        else:
-            serving_size = serving_size or f"{serving_weight_g:g} g"
+            return None
         scale = serving_weight_g / 100.0
         macros = {key: value * scale for key, value in per_100g.items() if value is not None}
     else:
@@ -327,7 +551,7 @@ def _open_food_facts_search_candidate(
         "name": product.get("product_name") or f"Open Food Facts item {code}",
         "brand": brand,
         "source": "open_food_facts",
-        "serving_size": serving_size or "Database serving",
+        "serving_size": serving_size,
         "serving_weight_g": serving_weight_g,
         **macros,
     }
@@ -360,13 +584,17 @@ def search_food_databases(query: str) -> FoodSearchResult:
             foods = payload.get("foods", []) if isinstance(payload, dict) else []
             if not isinstance(foods, list):
                 foods = []
-            candidates = [
-                candidate
-                for food in foods
-                if isinstance(food, dict)
-                if (candidate := _usda_search_candidate(food)) is not None
-            ]
-            providers["usda"] = "found" if candidates else "not_found"
+            search_foods = [food for food in foods if isinstance(food, dict)]
+            candidates, details_unavailable = _usda_search_candidates(
+                search_foods, usda_key, search_query
+            )
+            providers["usda"] = (
+                "found"
+                if candidates
+                else "unavailable"
+                if details_unavailable
+                else "not_found"
+            )
         except (httpx.HTTPError, ValueError):
             providers["usda"] = "unavailable"
             candidates = []
@@ -374,41 +602,46 @@ def search_food_databases(query: str) -> FoodSearchResult:
             return FoodSearchResult(candidates=candidates[:8], providers=providers)
 
     try:
-        response = httpx.post(
-            "https://search.openfoodfacts.org/search",
-            headers={
-                "Content-Type": "application/json",
-                "User-Agent": "HA-Calorie-Tracker/0.2.4 (self-hosted Home Assistant app)",
-            },
-            json={
-                "q": search_query,
-                "page": 1,
-                "page_size": 12,
-                "langs": ["en"],
-                "fields": [
-                    "code",
-                    "product_name",
-                    "brands",
-                    "serving_size",
-                    "serving_quantity",
-                    "nutriments",
-                ],
-            },
-            timeout=12,
-        )
-        response.raise_for_status()
-        payload = response.json()
-        hits = payload.get("hits", []) if isinstance(payload, dict) else []
-        if not isinstance(hits, list):
-            hits = []
-        if isinstance(payload, dict) and payload.get("errors"):
-            raise ValueError("Open Food Facts search returned an error")
-        candidates = [
-            candidate
-            for hit in hits
-            if isinstance(hit, dict)
-            if (candidate := _open_food_facts_search_candidate(hit)) is not None
-        ]
+        candidates = []
+        for query_variant in _open_food_facts_queries(search_query):
+            response = httpx.post(
+                "https://search.openfoodfacts.org/search",
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "HA-Calorie-Tracker/0.2.4 (self-hosted Home Assistant app)",
+                },
+                json={
+                    "q": query_variant,
+                    "page": 1,
+                    "page_size": 12,
+                    "langs": ["en"],
+                    "fields": [
+                        "code",
+                        "product_name",
+                        "brands",
+                        "serving_size",
+                        "serving_quantity",
+                        "serving_quantity_unit",
+                        "nutriments",
+                    ],
+                },
+                timeout=12,
+            )
+            response.raise_for_status()
+            payload = response.json()
+            hits = payload.get("hits", []) if isinstance(payload, dict) else []
+            if not isinstance(hits, list):
+                hits = []
+            if isinstance(payload, dict) and payload.get("errors"):
+                raise ValueError("Open Food Facts search returned an error")
+            candidates = [
+                candidate
+                for hit in hits
+                if isinstance(hit, dict)
+                if (candidate := _open_food_facts_search_candidate(hit)) is not None
+            ]
+            if candidates:
+                break
         providers["open_food_facts"] = "found" if candidates else "not_found"
     except (httpx.HTTPError, ValueError):
         providers["open_food_facts"] = "unavailable"
