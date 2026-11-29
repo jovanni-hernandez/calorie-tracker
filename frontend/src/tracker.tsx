@@ -28,6 +28,20 @@ interface Product {
   fat_g: number | null;
 }
 
+interface FoodSearchCandidate {
+  source_record_id: string;
+  upc: string | null;
+  name: string;
+  brand: string | null;
+  source: "usda" | "open_food_facts";
+  serving_size: string | null;
+  serving_weight_g: number | null;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+}
+
 type ProviderStatus =
   | "found"
   | "not_found"
@@ -41,6 +55,14 @@ interface ProductLookupResult {
     usda: ProviderStatus;
     open_food_facts: ProviderStatus;
   } | null;
+}
+
+interface FoodSearchResult {
+  candidates: FoodSearchCandidate[];
+  providers: {
+    usda: ProviderStatus;
+    open_food_facts: ProviderStatus;
+  };
 }
 
 interface Profile {
@@ -272,7 +294,11 @@ const providerStatusLabel: Record<ProviderStatus, string> = {
   not_checked: "Not checked",
 };
 
-function NutritionLine({ product }: { product: Product }): React.ReactElement {
+function NutritionLine({
+  product,
+}: {
+  product: Pick<Product, "calories" | "protein_g" | "carbs_g" | "fat_g">;
+}): React.ReactElement {
   const value = (fact: number | null): string => (fact === null ? "—" : metric(fact));
   return (
     <p className="nutrition-line">
@@ -291,6 +317,12 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
   const [selected, setSelected] = useState<Product | null>(null);
   const [editingProduct, setEditingProduct] = useState(false);
   const [query, setQuery] = useState("");
+  const [foodQuery, setFoodQuery] = useState("");
+  const [foodCandidates, setFoodCandidates] = useState<FoodSearchCandidate[]>([]);
+  const [foodSearchProviders, setFoodSearchProviders] =
+    useState<FoodSearchResult["providers"] | null>(null);
+  const [foodSearchMessage, setFoodSearchMessage] = useState("");
+  const [foodSearchBusy, setFoodSearchBusy] = useState(false);
   const [amountMode, setAmountMode] = useState<"servings" | "grams" | "ounces">("servings");
   const [amount, setAmount] = useState("1");
   const [consumedAt, setConsumedAt] = useState(() =>
@@ -428,6 +460,60 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
     event.preventDefault();
     if (/^\d{8,14}$/.test(upc.trim())) void lookup(upc.trim());
     else setMessage("Enter a UPC with 8–14 digits.");
+  };
+
+  const searchFoods = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    const searchTerm = foodQuery.trim();
+    if (searchTerm.length < 2) {
+      setFoodSearchMessage("Enter at least two characters to search.");
+      return;
+    }
+    setFoodSearchBusy(true);
+    setFoodSearchMessage("");
+    setFoodCandidates([]);
+    setFoodSearchProviders(null);
+    try {
+      const result = await api<FoodSearchResult>(hass, "POST", "products/search", {
+        query: searchTerm,
+      });
+      setFoodCandidates(result.candidates);
+      setFoodSearchProviders(result.providers);
+      setFoodSearchMessage(
+        result.candidates.length
+          ? `${result.candidates.length} database result${result.candidates.length === 1 ? "" : "s"}. Choose one to review its serving.`
+          : "No complete nutrition records found. Try another food name.",
+      );
+    } catch (error) {
+      setFoodSearchMessage(error instanceof Error ? error.message : "Food search failed.");
+    } finally {
+      setFoodSearchBusy(false);
+    }
+  };
+
+  const selectFoodCandidate = async (candidate: FoodSearchCandidate): Promise<void> => {
+    setBusy(true);
+    try {
+      const product = await api<Product>(hass, "POST", "products/search/select", candidate);
+      setSelected(product);
+      setEditingProduct(false);
+      setUpc(product.upc ?? "");
+      setAmount("1");
+      setAmountMode("servings");
+      setFoodCandidates([]);
+      setFoodSearchMessage("");
+      setFoodSearchProviders(null);
+      setMessage(
+        `Selected ${product.source.replaceAll("_", " ")}. Default serving: ${product.serving_size || "1 serving"}. Review the portion before logging.`,
+      );
+      await reload();
+    } catch (error) {
+      setFoodSearchMessage(
+        error instanceof Error ? error.message : "Could not select this database food.",
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   const onBarcodeScan = useCallback(
@@ -1018,7 +1104,7 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
       <section className="scan-card">
         <p className="eyebrow">QUICK ADD</p>
         <h2>Add food to your day</h2>
-        <p className="muted">Scan a barcode or choose something you’ve logged before.</p>
+        <p className="muted">Scan a barcode, search nutrition databases, or choose a previous food.</p>
         <button className="primary-button" onClick={() => setScannerOpen(true)} disabled={busy}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M7 5v14m3-14v14m5-14v14m2-14v14m3-14v14" /><path d="M2 8h2m16 0h2M2 16h2m16 0h2" /></svg>
           Scan a barcode
@@ -1053,6 +1139,64 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
           <div className="provider-results" aria-label="Barcode lookup results">
             <div><span>USDA</span><strong>{providerStatusLabel[lookupProviders.usda]}</strong></div>
             <div><span>Open Food Facts</span><strong>{providerStatusLabel[lookupProviders.open_food_facts]}</strong></div>
+          </div>
+        )}
+      </section>
+
+      <section className="food-search-card">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">DATABASE SEARCH</p>
+            <h2>Find a food by name</h2>
+            <p className="muted">USDA first, then Open Food Facts. Only database nutrition records are shown.</p>
+          </div>
+        </div>
+        <form className="food-search-form" onSubmit={(event) => void searchFoods(event)}>
+          <input
+            value={foodQuery}
+            onChange={(event) => {
+              setFoodQuery(event.target.value);
+              setFoodCandidates([]);
+              setFoodSearchProviders(null);
+              setFoodSearchMessage("");
+            }}
+            placeholder="e.g. McDonald’s McChicken"
+            aria-label="Search foods by name"
+          />
+          <button className="primary-button" type="submit" disabled={busy || foodSearchBusy}>
+            {foodSearchBusy ? "Searching…" : "Search"}
+          </button>
+        </form>
+        {foodSearchMessage && <p className="status-message" role="status">{foodSearchMessage}</p>}
+        {!foodCandidates.length && foodSearchProviders && (
+          <div className="provider-results" aria-label="Food search providers">
+            <div><span>USDA</span><strong>{providerStatusLabel[foodSearchProviders.usda]}</strong></div>
+            <div><span>Open Food Facts</span><strong>{providerStatusLabel[foodSearchProviders.open_food_facts]}</strong></div>
+          </div>
+        )}
+        {foodCandidates.length > 0 && (
+          <div className="food-search-results" aria-label="Database food results">
+            {foodCandidates.map((candidate) => (
+              <button
+                className="food-result"
+                key={`${candidate.source}:${candidate.source_record_id}`}
+                onClick={() => void selectFoodCandidate(candidate)}
+                disabled={busy}
+              >
+                <span className="food-result-details">
+                  <strong>{candidate.name}</strong>
+                  <small>
+                    {candidate.source === "usda" ? "USDA FoodData Central" : "Open Food Facts"}
+                    {candidate.brand ? ` · ${candidate.brand}` : ""}
+                  </small>
+                  <small>{candidate.serving_size || "Database serving not specified"}</small>
+                </span>
+                <span className="food-result-nutrition">
+                  <NutritionLine product={candidate} />
+                  <small>per serving · tap to review</small>
+                </span>
+              </button>
+            ))}
           </div>
         )}
       </section>

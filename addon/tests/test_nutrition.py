@@ -191,3 +191,246 @@ def test_provider_statuses_distinguish_no_key_from_open_food_facts_404(
         "usda": "not_configured",
         "open_food_facts": "not_found",
     }
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("McDonald's McChicken", "McDonald's McChicken"),
+        ("small glass of wine", "wine"),
+        ("a small glass of wine", "wine"),
+        ("two slices of pizza", "pizza"),
+        ("1/2 cup of oatmeal", "oatmeal"),
+    ],
+)
+def test_food_search_removes_portion_hint_only(query: str, expected: str) -> None:
+    """Portion words help the search but do not replace the database serving."""
+    assert nutrition.normalize_food_search_query(query) == expected
+
+
+def test_food_search_prefers_complete_usda_records(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A complete USDA hit is returned without requesting the fallback."""
+    calls: list[str] = []
+    request = httpx.Request(
+        "POST", "https://api.nal.usda.gov/fdc/v1/foods/search"
+    )
+    usda_response = httpx.Response(
+        200,
+        request=request,
+        json={
+            "foods": [
+                {
+                    "fdcId": 12345,
+                    "description": "McDonald's, McChicken",
+                    "brandOwner": "McDonald's",
+                    "servingSize": 150,
+                    "servingSizeUnit": "G",
+                    "householdServingFullText": "1 sandwich",
+                    "foodNutrients": [
+                        {"nutrientName": "Energy", "unitName": "kcal", "value": 230},
+                        {"nutrientName": "Protein", "unitName": "G", "value": 15},
+                        {
+                            "nutrientName": "Carbohydrate, by difference",
+                            "unitName": "G",
+                            "value": 40,
+                        },
+                        {
+                            "nutrientName": "Total lipid (fat)",
+                            "unitName": "G",
+                            "value": 15,
+                        },
+                    ],
+                }
+            ]
+        },
+    )
+
+    def fake_post(url: str, **_kwargs: object) -> httpx.Response:
+        calls.append(url)
+        return usda_response
+
+    monkeypatch.setattr(nutrition.httpx, "post", fake_post)
+    monkeypatch.setattr(
+        nutrition,
+        "get_settings",
+        lambda: SimpleNamespace(usda_api_key=SecretStr("test-key")),
+    )
+
+    result = nutrition.search_food_databases("McDonald's McChicken")
+
+    assert calls == ["https://api.nal.usda.gov/fdc/v1/foods/search"]
+    assert result.providers == {"usda": "found", "open_food_facts": "not_checked"}
+    assert result.candidates == [
+        {
+            "source_record_id": "12345",
+            "upc": None,
+            "name": "McDonald's, McChicken",
+            "brand": "McDonald's",
+            "source": "usda",
+            "serving_size": "1 sandwich",
+            "serving_weight_g": 150,
+            "calories": pytest.approx(345),
+            "protein_g": pytest.approx(22.5),
+            "carbs_g": pytest.approx(60),
+            "fat_g": pytest.approx(22.5),
+        }
+    ]
+
+
+def test_food_search_uses_open_food_facts_as_database_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """OFF's current Search-a-licious response is normalized to its serving."""
+    request = httpx.Request("POST", "https://search.openfoodfacts.org/search")
+    calls: list[str] = []
+
+    def fake_post(url: str, **kwargs: object) -> httpx.Response:
+        calls.append(url)
+        if "nal.usda.gov" in url:
+            raise AssertionError("USDA must not be called without an API key")
+        assert kwargs["json"]["q"] == "wine"  # type: ignore[index]
+        return httpx.Response(
+            200,
+            request=request,
+            json={
+                "hits": [
+                    {
+                        "code": "5012345678900",
+                        "product_name": "Red wine",
+                        "brands": ["Example Winery"],
+                        "serving_size": "100 g",
+                        "nutriments": {
+                            "energy-kcal_100g": 83,
+                            "proteins_100g": 0.1,
+                            "carbohydrates_100g": 2.6,
+                            "fat_100g": 0,
+                        },
+                    }
+                ]
+            },
+        )
+
+    monkeypatch.setattr(nutrition.httpx, "post", fake_post)
+    monkeypatch.setattr(
+        nutrition,
+        "get_settings",
+        lambda: SimpleNamespace(usda_api_key=SecretStr("")),
+    )
+
+    result = nutrition.search_food_databases("small glass of wine")
+
+    assert calls == ["https://search.openfoodfacts.org/search"]
+    assert result.providers == {"usda": "not_configured", "open_food_facts": "found"}
+    assert result.candidates[0] == {
+        "source_record_id": "5012345678900",
+        "upc": "5012345678900",
+        "name": "Red wine",
+        "brand": "Example Winery",
+        "source": "open_food_facts",
+        "serving_size": "100 g",
+        "serving_weight_g": 100,
+        "calories": pytest.approx(83),
+        "protein_g": pytest.approx(0.1),
+        "carbs_g": pytest.approx(2.6),
+        "fat_g": pytest.approx(0),
+    }
+
+
+def test_food_search_falls_back_when_usda_has_no_complete_record(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """USDA is tried first, but incomplete results allow an OFF database fallback."""
+    urls: list[str] = []
+
+    def fake_post(url: str, **_kwargs: object) -> httpx.Response:
+        urls.append(url)
+        if "nal.usda.gov" in url:
+            return httpx.Response(
+                200,
+                request=httpx.Request("POST", url),
+                json={
+                    "foods": [
+                        {
+                            "fdcId": 99,
+                            "description": "Incomplete wine result",
+                            "foodNutrients": [
+                                {"nutrientName": "Energy", "unitName": "kcal", "value": 80}
+                            ],
+                        }
+                    ]
+                },
+            )
+        return httpx.Response(
+            200,
+            request=httpx.Request("POST", url),
+            json={
+                "hits": [
+                    {
+                        "code": "5012345678900",
+                        "product_name": "Red wine",
+                        "nutriments": {
+                            "energy-kcal_100g": 83,
+                            "proteins_100g": 0,
+                            "carbohydrates_100g": 2.6,
+                            "fat_100g": 0,
+                        },
+                    }
+                ]
+            },
+        )
+
+    monkeypatch.setattr(nutrition.httpx, "post", fake_post)
+    monkeypatch.setattr(
+        nutrition,
+        "get_settings",
+        lambda: SimpleNamespace(usda_api_key=SecretStr("test-key")),
+    )
+
+    result = nutrition.search_food_databases("wine")
+
+    assert urls == [
+        "https://api.nal.usda.gov/fdc/v1/foods/search",
+        "https://search.openfoodfacts.org/search",
+    ]
+    assert result.providers == {"usda": "not_found", "open_food_facts": "found"}
+    assert result.candidates[0]["source"] == "open_food_facts"
+
+
+def test_food_search_skips_records_missing_any_macro(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Incomplete provider records cannot be presented as loggable foods."""
+    request = httpx.Request("POST", "https://search.openfoodfacts.org/search")
+    monkeypatch.setattr(
+        nutrition.httpx,
+        "post",
+        lambda *_args, **_kwargs: httpx.Response(
+            200,
+            request=request,
+            json={
+                "hits": [
+                    {
+                        "code": "1234567890123",
+                        "product_name": "Incomplete product",
+                        "nutriments": {
+                            "energy-kcal_100g": 100,
+                            "proteins_100g": 1,
+                            "carbohydrates_100g": 2,
+                        },
+                    }
+                ]
+            },
+        ),
+    )
+    monkeypatch.setattr(
+        nutrition,
+        "get_settings",
+        lambda: SimpleNamespace(usda_api_key=SecretStr("")),
+    )
+
+    result = nutrition.search_food_databases("incomplete product")
+
+    assert result.candidates == []
+    assert result.providers["open_food_facts"] == "not_found"

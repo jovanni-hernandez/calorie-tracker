@@ -72,7 +72,7 @@ p { margin-bottom: 0; }
 .progress-track { height: 7px; margin-top: 7px; overflow: hidden; border-radius: 99px; background: #d5e3d8; }
 .progress-fill { height: 100%; border-radius: inherit; background: #4e8c66; transition: width .2s ease; }
 
-.scan-card, .product-card, .catalog-card, .history-card, .goal-card {
+.scan-card, .food-search-card, .product-card, .catalog-card, .history-card, .goal-card {
   margin-bottom: 14px; padding: 19px; border: 1px solid #e8eae4; border-radius: 20px;
   background: #fff; box-shadow: 0 5px 18px #26382d08;
 }
@@ -153,6 +153,23 @@ p { margin-bottom: 0; }
 .provider-results { display: grid; gap: 7px; margin-top: 10px; padding: 10px 12px; border: 1px solid #e4ebe3; border-radius: 11px; color: #52665a; background: #fbfcf9; font-size: .76rem; }
 .provider-results > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .provider-results strong { color: #385c45; font-size: .73rem; text-align: right; }
+.food-search-form { display: flex; gap: 8px; margin-top: 13px; }
+.food-search-form input {
+  flex: 1; width: 0; min-width: 0; min-height: 48px; border: 1px solid #dfe5dd; border-radius: 11px;
+  padding: 11px 12px; color: #1c2a21; background: #fff; outline: none;
+}
+.food-search-form input:focus { border-color: #57906b; box-shadow: 0 0 0 3px #57906b1c; }
+.food-search-form .primary-button { flex: 0 0 auto; padding: 0 15px; }
+.food-search-results { display: grid; gap: 8px; margin-top: 12px; }
+.food-result {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0;
+  padding: 12px; border: 1px solid #e4ebe3; border-radius: 13px; color: inherit; text-align: left; background: #fbfcf9;
+}
+.food-result-details { display: grid; gap: 4px; min-width: 0; }
+.food-result-details strong { overflow-wrap: anywhere; color: #2d4937; font-size: .83rem; }
+.food-result-details small, .food-result-nutrition > small { color: #78857d; font-size: .68rem; line-height: 1.35; }
+.food-result-nutrition { display: grid; justify-items: end; flex: 0 0 auto; gap: 4px; }
+.food-result-nutrition .nutrition-line { white-space: nowrap; font-size: .68rem; }
 
 .section-heading { align-items: flex-start; }
 .catalog-card .section-heading, .history-card .log-heading { margin-bottom: 7px; }
@@ -224,14 +241,14 @@ p { margin-bottom: 0; }
 
 @media (min-width: 600px) {
   .tracker { padding: 30px 28px 54px; }
-  .summary-card, .scan-card, .product-card, .catalog-card, .history-card, .goal-card { padding: 23px; }
+  .summary-card, .scan-card, .food-search-card, .product-card, .catalog-card, .history-card, .goal-card { padding: 23px; }
   .macro-grid { gap: 12px; }
 }
 @media (max-width: 420px) {
   .tracker { padding-right: 14px; padding-left: 14px; }
   .topbar { margin-bottom: 21px; }
   .summary-card { padding: 18px; border-radius: 21px; }
-  .scan-card, .product-card, .catalog-card, .history-card, .goal-card { padding: 17px; border-radius: 18px; }
+  .scan-card, .food-search-card, .product-card, .catalog-card, .history-card, .goal-card { padding: 17px; border-radius: 18px; }
   .goal-form-grid { grid-template-columns: 1fr; }
   .macro-grid { gap: 6px; }
   .macro-grid .progress-block { padding: 10px 8px; }
@@ -239,6 +256,8 @@ p { margin-bottom: 0; }
   .macro-grid .progress-label strong { font-size: .68rem; }
   .product-row { flex-wrap: wrap; }
   .product-row .nutrition-line { width: 100%; }
+  .food-result { align-items: flex-start; flex-direction: column; }
+  .food-result-nutrition { justify-items: start; }
   .meal-row { gap: 7px; }
   .meal-nutrition { display: none; }
 }

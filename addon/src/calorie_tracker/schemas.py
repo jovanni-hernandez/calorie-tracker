@@ -48,6 +48,44 @@ class ProductLookupOut(BaseModel):
     providers: ProductLookupProviders | None
 
 
+class FoodSearchRequest(BaseModel):
+    """A user-submitted food name sent to nutrition databases."""
+
+    query: str = Field(min_length=2, max_length=120)
+
+    @field_validator("query")
+    @classmethod
+    def validate_query(cls, value: str) -> str:
+        """Reject whitespace-only requests and normalize repeated spacing."""
+        normalized = " ".join(value.split())
+        if len(normalized) < 2:
+            raise ValueError("Search query must contain at least two characters")
+        return normalized
+
+
+class FoodSearchCandidate(BaseModel):
+    """A complete, database-backed serving offered for review."""
+
+    source_record_id: str
+    upc: str | None
+    name: str
+    brand: str | None
+    source: Literal["usda", "open_food_facts"]
+    serving_size: str | None
+    serving_weight_g: float | None
+    calories: float
+    protein_g: float
+    carbs_g: float
+    fat_g: float
+
+
+class FoodSearchOut(BaseModel):
+    """Candidates from the primary provider or its fallback."""
+
+    candidates: list[FoodSearchCandidate]
+    providers: ProductLookupProviders
+
+
 class ProductCreate(BaseModel):
     """Create a local product, for example from confirmed OCR."""
 

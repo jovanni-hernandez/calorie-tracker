@@ -16,8 +16,12 @@ from sqlalchemy.orm import Session, joinedload
 from calorie_tracker.config import get_settings
 from calorie_tracker.database import get_session
 from calorie_tracker.models import BarcodeCache, Goal, Meal, Product, Profile, WeightCheckIn
+from calorie_tracker.nutrition import search_food_databases
 from calorie_tracker.schemas import (
     CurrentGoalOut,
+    FoodSearchCandidate,
+    FoodSearchOut,
+    FoodSearchRequest,
     GoalOut,
     MealCreate,
     MealOut,
@@ -39,6 +43,7 @@ from calorie_tracker.service import (
     lookup_or_cache,
     meals_for_day,
     nutrition_for_amount,
+    product_by_source_record,
     product_to_dict,
     update_meal_from_product,
 )
@@ -51,7 +56,7 @@ from calorie_tracker.weight_model import (
     estimate_maintenance_kcal,
 )
 
-app = FastAPI(title="HA Calorie Tracker API", version="0.2.3")
+app = FastAPI(title="HA Calorie Tracker API", version="0.2.4")
 SessionDep = Annotated[Session, Depends(get_session)]
 
 
@@ -409,6 +414,48 @@ def product_lookup_details(
     return ProductLookupOut.model_validate(
         {"product": outcome.product, "providers": outcome.providers}
     )
+
+
+@app.post("/api/v1/products/search", response_model=FoodSearchOut)
+def search_foods(
+    payload: FoodSearchRequest,
+    user: Annotated[AuthenticatedUser, Depends(authenticated_user)],
+) -> FoodSearchOut:
+    """Search USDA first, then Open Food Facts, for complete nutrition records."""
+    del user
+    result = search_food_databases(payload.query)
+    return FoodSearchOut.model_validate(
+        {"candidates": result.candidates, "providers": result.providers}
+    )
+
+
+@app.post("/api/v1/products/search/select", response_model=ProductOut)
+def select_searched_food(
+    payload: FoodSearchCandidate,
+    user: Annotated[AuthenticatedUser, Depends(authenticated_user)],
+    session: SessionDep,
+) -> Product:
+    """Save a selected database result for portion review and future reuse."""
+    del user
+    source_record_id = payload.source_record_id
+    values = payload.model_dump(exclude={"source_record_id"})
+    product = product_by_source_record(session, values["source"], source_record_id)
+    if product is None and values["upc"]:
+        product = session.scalar(select(Product).where(Product.upc == values["upc"]))
+    if product is not None:
+        return product
+
+    product = Product(
+        **values,
+        lookup_status="found",
+        updated_at=datetime.now(UTC),
+        nutrition_basis="serving",
+        metadata_json={"source_record_id": source_record_id},
+    )
+    session.add(product)
+    session.commit()
+    session.refresh(product)
+    return product
 
 
 @app.get("/api/v1/products")

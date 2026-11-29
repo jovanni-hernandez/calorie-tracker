@@ -12,7 +12,7 @@ from sqlalchemy.pool import StaticPool
 from calorie_tracker.database import Base, get_session
 from calorie_tracker.main import app
 from calorie_tracker.models import BarcodeCache, Product
-from calorie_tracker.nutrition import BarcodeLookupResult
+from calorie_tracker.nutrition import BarcodeLookupResult, FoodSearchResult
 from calorie_tracker.service import lookup_or_cache
 
 TEST_ENGINE = create_engine(
@@ -170,6 +170,81 @@ def test_missing_api_token_is_rejected_when_configured(client: TestClient) -> No
         headers={"X-HA-User-ID": "user-1"},
     )
     assert response.status_code == 401
+
+
+def test_food_search_requires_authentication(client: TestClient) -> None:
+    """Database search uses the same trusted HA integration authorization."""
+    response = client.post("/api/v1/products/search", json={"query": "wine"})
+    assert response.status_code == 401
+
+
+def test_food_search_returns_provider_candidates(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Search passes the user phrase to the database provider and returns status."""
+    from calorie_tracker import main
+
+    def fake_search(query: str) -> FoodSearchResult:
+        assert query == "small glass of wine"
+        return FoodSearchResult(
+            candidates=[
+                {
+                    "source_record_id": "12345",
+                    "upc": None,
+                    "name": "Red wine",
+                    "brand": "Example",
+                    "source": "usda",
+                    "serving_size": "1 glass",
+                    "serving_weight_g": 150,
+                    "calories": 125,
+                    "protein_g": 0,
+                    "carbs_g": 4,
+                    "fat_g": 0,
+                }
+            ],
+            providers={"usda": "found", "open_food_facts": "not_checked"},
+        )
+
+    monkeypatch.setattr(main, "search_food_databases", fake_search)
+    response = client.post(
+        "/api/v1/products/search",
+        headers=auth(),
+        json={"query": "small glass of wine"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["candidates"][0]["serving_size"] == "1 glass"
+    assert response.json()["providers"]["usda"] == "found"
+
+
+def test_selected_search_result_is_saved_and_reused(client: TestClient) -> None:
+    """A selected database record is stored once for logging and future search."""
+    candidate = {
+        "source_record_id": "food-record-123",
+        "upc": None,
+        "name": "Plain yogurt",
+        "brand": None,
+        "source": "usda",
+        "serving_size": "1 cup",
+        "serving_weight_g": 245,
+        "calories": 149,
+        "protein_g": 8.5,
+        "carbs_g": 11.4,
+        "fat_g": 8,
+    }
+
+    first = client.post(
+        "/api/v1/products/search/select", headers=auth(), json=candidate
+    )
+    second = client.post(
+        "/api/v1/products/search/select", headers=auth(), json=candidate
+    )
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert first.json()["id"] == second.json()["id"]
+    catalog = client.get("/api/v1/products?q=yogurt", headers=auth())
+    assert [product["name"] for product in catalog.json()] == ["Plain yogurt"]
 
 
 def test_tokenless_mode_accepts_local_requests(

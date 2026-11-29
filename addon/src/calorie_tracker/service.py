@@ -76,6 +76,20 @@ def product_to_dict(product: Product) -> dict[str, Any]:
     }
 
 
+def product_by_source_record(
+    session: Session, source: str, source_record_id: str
+) -> Product | None:
+    """Find a previously selected database item by its provider identity."""
+    return next(
+        (
+            product
+            for product in session.scalars(select(Product).where(Product.source == source))
+            if (product.metadata_json or {}).get("source_record_id") == source_record_id
+        ),
+        None,
+    )
+
+
 def lookup_or_cache(
     session: Session, barcode: str, *, refresh: bool = False
 ) -> ProductLookupOutcome:
