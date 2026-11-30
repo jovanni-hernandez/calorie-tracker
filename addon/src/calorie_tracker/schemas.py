@@ -71,6 +71,7 @@ class FoodSearchCandidate(BaseModel):
     name: str
     brand: str | None
     source: Literal["usda", "open_food_facts"]
+    country: str | None = None
     serving_size: str | None
     serving_weight_g: float | None
     calories: float
@@ -213,12 +214,35 @@ class WeightGoalPreviewOut(BaseModel):
     source: str | None = None
 
 
+class ProteinGoalRequest(BaseModel):
+    """Create or preview a protein-support goal."""
+
+    goal_type: Literal["build_muscle", "retain_muscle"]
+    weight_basis: Literal["current", "goal_reference", "custom"]
+    weight_kg: float = Field(gt=0, le=500)
+    protein_target_g: float | None = Field(default=None, gt=0, le=1000)
+
+
+class ProteinGoalPreviewOut(BaseModel):
+    """A reviewable daily protein target derived from the selected weight basis."""
+
+    goal_type: Literal["build_muscle", "retain_muscle"]
+    weight_basis: Literal["current", "goal_reference", "custom"]
+    weight_kg: float
+    formula_g_per_kg: float
+    calculated_target_g: int
+    protein_target_g: float
+    model_note: str
+    source: str
+
+
 class GoalOut(BaseModel):
     """A profile-owned active or historical goal."""
 
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    goal_domain: str
     goal_type: str
     status: str
     goal_data: dict[str, Any]
@@ -242,14 +266,20 @@ class WeightCheckInOut(BaseModel):
     weight_kg: float
 
 
-class CurrentGoalOut(BaseModel):
-    """The active goal, recent check-ins, and current plan proposal."""
+class ActiveGoalOut(BaseModel):
+    """An active goal and any domain-specific supporting data."""
 
-    goal: GoalOut | None
+    goal: GoalOut
     check_ins: list[WeightCheckInOut]
-    latest_plan: WeightGoalPreviewOut | None
+    latest_plan: WeightGoalPreviewOut | ProteinGoalPreviewOut | None
     plan_error: str | None = None
     baseline_maintenance_kcal: float | None = None
+
+
+class CurrentGoalsOut(BaseModel):
+    """All active goals owned by the signed-in profile."""
+
+    goals: list[ActiveGoalOut]
 
 
 class ProfileOut(BaseModel):

@@ -532,6 +532,7 @@ def test_food_search_finds_open_food_facts_spaced_mchicken_serving(
                     "code": "1758049804446",
                     "product_name": "Mc Chicken - Mcdonalds",
                     "brands": ["Mcdonalds"],
+                    "countries": "Ireland",
                     "serving_size": "250.0g",
                     "serving_quantity": 250,
                     "serving_quantity_unit": "g",
@@ -587,12 +588,92 @@ def test_food_search_finds_open_food_facts_spaced_mchicken_serving(
             "name": "Mc Chicken - Mcdonalds",
             "brand": "Mcdonalds",
             "source": "open_food_facts",
+            "country": "Ireland",
             "serving_size": "250.0g",
             "serving_weight_g": 250,
             "calories": pytest.approx(343),
             "protein_g": pytest.approx(11),
             "carbs_g": pytest.approx(38),
             "fat_g": pytest.approx(16),
+        }
+    ]
+
+
+def test_food_search_hydrates_open_food_facts_hit_without_nutrients(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Search hits without facts are completed from the full record and show market."""
+    search_request = httpx.Request("POST", "https://search.openfoodfacts.org/search")
+    detail_request = httpx.Request(
+        "GET", "https://world.openfoodfacts.org/api/v3/product/2000000017631.json"
+    )
+
+    def fake_post(_url: str, **_kwargs: object) -> httpx.Response:
+        return httpx.Response(
+            200,
+            request=search_request,
+            json={
+                "hits": [
+                    {
+                        "code": "2000000017631",
+                        "product_name": "Mc Chicken",
+                        "brands": ["McDonald's"],
+                        "serving_size": "1 piece",
+                    }
+                ]
+            },
+        )
+
+    def fake_get(url: str, **_kwargs: object) -> httpx.Response:
+        assert url.endswith("/2000000017631.json")
+        return httpx.Response(
+            200,
+            request=detail_request,
+            json={
+                "status": "success",
+                "product": {
+                    "code": "2000000017631",
+                    "product_name": "Mc Chicken",
+                    "brands": "McDonald's",
+                    "countries": "France",
+                    "serving_size": "1 sandwich (150 g)",
+                    "serving_quantity": 150,
+                    "serving_quantity_unit": "g",
+                    "nutriments": {
+                        "energy-kcal_100g": 300,
+                        "proteins_100g": 12,
+                        "carbohydrates_100g": 30,
+                        "fat_100g": 12,
+                    },
+                },
+            },
+        )
+
+    monkeypatch.setattr(nutrition.httpx, "post", fake_post)
+    monkeypatch.setattr(nutrition.httpx, "get", fake_get)
+    monkeypatch.setattr(
+        nutrition,
+        "get_settings",
+        lambda: SimpleNamespace(usda_api_key=SecretStr("")),
+    )
+
+    result = nutrition.search_food_databases("Mc Chicken")
+
+    assert result.providers["open_food_facts"] == "found"
+    assert result.candidates == [
+        {
+            "source_record_id": "2000000017631",
+            "upc": "2000000017631",
+            "name": "Mc Chicken",
+            "brand": "McDonald's",
+            "source": "open_food_facts",
+            "serving_size": "1 sandwich (150 g)",
+            "serving_weight_g": 150,
+            "calories": pytest.approx(450),
+            "protein_g": pytest.approx(18),
+            "carbs_g": pytest.approx(45),
+            "fat_g": pytest.approx(18),
+            "country": "France",
         }
     ]
 

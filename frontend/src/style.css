@@ -86,7 +86,6 @@ p { margin-bottom: 0; }
 .goal-progress-fill { height: 100%; border-radius: inherit; background: #4e8c66; transition: width .25s ease; }
 .goal-plan { display: grid; gap: 12px; margin-top: 16px; padding: 14px; border: 1px solid #e2eae1; border-radius: 14px; background: #fff; }
 .goal-calorie-number { display: block; margin-bottom: 5px; color: #214d35; font-size: 1.35rem; letter-spacing: -.03em; }
-.goal-apply-button { min-height: 44px; }
 .goal-model-note, .goal-disclaimer { color: #718078; font-size: .72rem; line-height: 1.5; }
 .goal-model-note a, .goal-preview a { color: #35694a; font-weight: 700; }
 .goal-warning { margin-top: 12px; padding: 10px 12px; border: 1px solid #f0d6d1; border-radius: 11px; color: #8a3933; background: #fff5f3; font-size: .78rem; line-height: 1.45; }

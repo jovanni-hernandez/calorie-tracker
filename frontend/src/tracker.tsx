@@ -34,6 +34,7 @@ interface FoodSearchCandidate {
   name: string;
   brand: string | null;
   source: "usda" | "open_food_facts";
+  country: string | null;
   serving_size: string | null;
   serving_weight_g: number | null;
   calories: number;
@@ -93,10 +94,17 @@ interface WeightGoalData {
 
 interface WeightGoal {
   id: number;
+  goal_domain: "weight" | "protein";
   goal_type: string;
   status: string;
-  goal_data: WeightGoalData;
+  goal_data: WeightGoalData | ProteinGoalData;
   created_at: string;
+}
+
+interface ProteinGoalData {
+  weight_basis: "current" | "goal_reference" | "custom";
+  weight_kg: number;
+  protein_target_g: number;
 }
 
 interface WeightCheckIn {
@@ -115,12 +123,34 @@ interface WeightGoalPlan {
   source: string | null;
 }
 
-interface CurrentGoal {
-  goal: WeightGoal | null;
+interface ActiveGoal {
+  goal: WeightGoal;
   check_ins: WeightCheckIn[];
   latest_plan: WeightGoalPlan | null;
   plan_error: string | null;
   baseline_maintenance_kcal: number | null;
+}
+
+interface CurrentGoals {
+  goals: ActiveGoal[];
+}
+
+interface ProteinGoalRequest {
+  goal_type: "build_muscle" | "retain_muscle";
+  weight_basis: "current" | "goal_reference" | "custom";
+  weight_kg: number;
+  protein_target_g: number | null;
+}
+
+interface ProteinGoalPlan {
+  goal_type: "build_muscle" | "retain_muscle";
+  weight_basis: "current" | "goal_reference" | "custom";
+  weight_kg: number;
+  formula_g_per_kg: number;
+  calculated_target_g: number;
+  protein_target_g: number;
+  model_note: string;
+  source: string;
 }
 
 interface WeightGoalRequest {
@@ -336,27 +366,38 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
   const [scannerOpen, setScannerOpen] = useState(false);
   const [labelOpen, setLabelOpen] = useState(false);
   const [targetsOpen, setTargetsOpen] = useState(false);
-  const [currentGoal, setCurrentGoal] = useState<CurrentGoal | null>(null);
+  const [currentGoal, setCurrentGoal] = useState<CurrentGoals | null>(null);
   const [goalOpen, setGoalOpen] = useState(false);
+  const [proteinGoalOpen, setProteinGoalOpen] = useState(false);
   const [goalMethod, setGoalMethod] = useState<GoalMethod>("calculated");
   const [goalWeightUnit, setGoalWeightUnit] = useState<WeightUnit>("lb");
   const [goalPreview, setGoalPreview] = useState<WeightGoalPlan | null>(null);
   const [goalDraft, setGoalDraft] = useState<WeightGoalRequest | null>(null);
+  const [proteinGoalPreview, setProteinGoalPreview] = useState<ProteinGoalPlan | null>(null);
+  const [proteinGoalDraft, setProteinGoalDraft] = useState<ProteinGoalRequest | null>(null);
+  const [proteinTargetDraft, setProteinTargetDraft] = useState("");
   const [goalMessage, setGoalMessage] = useState("");
   const [goalBusy, setGoalBusy] = useState(false);
   const [checkInWeight, setCheckInWeight] = useState("");
   const goalFormRef = useRef<HTMLFormElement | null>(null);
+  const proteinGoalFormRef = useRef<HTMLFormElement | null>(null);
 
   const changeWeightUnit = (unit: WeightUnit): void => {
     if (unit === goalWeightUnit) return;
     const convert = (value: number): number =>
       unit === "lb" ? value * kilogramsPerPound : value / kilogramsPerPound;
     if (goalFormRef.current) {
-      for (const name of ["current_weight", "target_weight", "pace"]) {
+      for (const name of ["current_weight", "target_weight", "pace", "protein_weight"]) {
         const input = goalFormRef.current.elements.namedItem(name);
         if (input instanceof HTMLInputElement && input.value) {
           input.value = convert(Number(input.value)).toFixed(1);
         }
+      }
+    }
+    if (proteinGoalFormRef.current) {
+      const input = proteinGoalFormRef.current.elements.namedItem("protein_weight");
+      if (input instanceof HTMLInputElement && input.value) {
+        input.value = convert(Number(input.value)).toFixed(1);
       }
     }
     if (checkInWeight) setCheckInWeight(convert(Number(checkInWeight)).toFixed(1));
@@ -378,7 +419,7 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
       setMeals(dayMeals);
       setProducts(catalog);
       try {
-        setCurrentGoal(await api<CurrentGoal>(hass, "GET", "goals/current"));
+        setCurrentGoal(await api<CurrentGoals>(hass, "GET", "goals/current"));
       } catch {
         // Keep the rest of the tracker usable during a staged backend update.
         setCurrentGoal(null);
@@ -640,7 +681,9 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
       setGoalOpen(false);
       setGoalPreview(null);
       setGoalDraft(null);
-      setGoalMessage("Weight-loss goal saved. Review the calorie target before applying it.");
+      setGoalMessage(
+        "Weight-loss goal saved. Its calorie target is now active; your saved daily targets are preserved.",
+      );
       await reload();
     } catch (error) {
       setGoalMessage(error instanceof Error ? error.message : "Could not save this goal.");
@@ -649,22 +692,68 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
     }
   };
 
-  const applyGoalTarget = async (): Promise<void> => {
-    const calorieTarget = currentGoal?.latest_plan?.calorie_target_kcal;
-    if (!profile || calorieTarget === null || calorieTarget === undefined) return;
+  const proteinGoalRequestFromForm = (): ProteinGoalRequest | null => {
+    const form = proteinGoalFormRef.current;
+    if (!form || !form.reportValidity()) return null;
+    const data = new FormData(form);
+    return {
+      goal_type: String(data.get("protein_goal_type")) as ProteinGoalRequest["goal_type"],
+      weight_basis: String(data.get("weight_basis")) as ProteinGoalRequest["weight_basis"],
+      weight_kg: parseWeight(String(data.get("protein_weight") ?? ""), goalWeightUnit),
+      protein_target_g: null,
+    };
+  };
+
+  const previewProteinGoal = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    const payload = proteinGoalRequestFromForm();
+    if (!payload) return;
+    setGoalBusy(true);
+    setGoalMessage("");
+    try {
+      const preview = await api<ProteinGoalPlan>(
+        hass,
+        "POST",
+        "goals/protein/preview",
+        payload,
+      );
+      setProteinGoalDraft(payload);
+      setProteinGoalPreview(preview);
+      setProteinTargetDraft(String(preview.protein_target_g));
+    } catch (error) {
+      setProteinGoalPreview(null);
+      setProteinGoalDraft(null);
+      setGoalMessage(
+        error instanceof Error ? error.message : "Could not calculate this protein target.",
+      );
+    } finally {
+      setGoalBusy(false);
+    }
+  };
+
+  const createProteinGoal = async (): Promise<void> => {
+    if (!proteinGoalDraft || !proteinGoalPreview) return;
+    const target = Number(proteinTargetDraft);
+    if (!Number.isFinite(target) || target <= 0) {
+      setGoalMessage("Enter a positive daily protein target.");
+      return;
+    }
     setGoalBusy(true);
     try {
-      const updated = await api<Profile>(hass, "PUT", "me/targets", {
-        calorie_target: calorieTarget,
-        protein_target_g: profile.protein_target_g,
-        carbs_target_g: profile.carbs_target_g,
-        fat_target_g: profile.fat_target_g,
+      await api<WeightGoal>(hass, "POST", "goals/protein", {
+        ...proteinGoalDraft,
+        protein_target_g: target,
       });
-      setProfile(updated);
-      setGoalMessage("Calorie target applied after your review.");
+      setProteinGoalOpen(false);
+      setProteinGoalPreview(null);
+      setProteinGoalDraft(null);
+      setProteinTargetDraft("");
+      setGoalMessage(
+        "Protein goal saved. It now supplies your daily protein target; your saved target is preserved.",
+      );
       await reload();
     } catch (error) {
-      setGoalMessage(error instanceof Error ? error.message : "Could not apply this target.");
+      setGoalMessage(error instanceof Error ? error.message : "Could not save this protein goal.");
     } finally {
       setGoalBusy(false);
     }
@@ -673,14 +762,25 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
   const saveWeightCheckIn = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
     if (!checkInWeight.trim()) return;
+    const weightGoal = currentGoal?.goals.find(
+      ({ goal }) => goal.goal_domain === "weight" && goal.goal_type === "weight_loss",
+    );
+    if (!weightGoal) return;
     setGoalBusy(true);
     try {
-      await api<WeightCheckIn>(hass, "PUT", "goals/current/check-ins", {
-        measured_on: todayLocal(hass.config?.time_zone),
-        weight_kg: parseWeight(checkInWeight, goalWeightUnit),
-      });
+      await api<WeightCheckIn>(
+        hass,
+        "PUT",
+        `goals/${weightGoal.goal.id}/check-ins`,
+        {
+          measured_on: todayLocal(hass.config?.time_zone),
+          weight_kg: parseWeight(checkInWeight, goalWeightUnit),
+        },
+      );
       setCheckInWeight("");
-      setGoalMessage("Weekly weight check-in saved. Review any updated suggestion below.");
+      setGoalMessage(
+        "Weight check-in saved. The goal’s latest calorie target now guides your budget.",
+      );
       await reload();
     } catch (error) {
       setGoalMessage(error instanceof Error ? error.message : "Could not save your check-in.");
@@ -689,11 +789,11 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
     }
   };
 
-  const cancelGoal = async (): Promise<void> => {
+  const cancelGoal = async (goalId: number): Promise<void> => {
     if (!window.confirm("Cancel this goal? Its history and weigh-ins will be kept.")) return;
     setGoalBusy(true);
     try {
-      await api<WeightGoal>(hass, "DELETE", "goals/current");
+      await api<WeightGoal>(hass, "DELETE", `goals/${goalId}`);
       setGoalMessage("Goal cancelled. You can create another goal now.");
       await reload();
     } catch (error) {
@@ -703,11 +803,11 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
     }
   };
 
-  const completeGoal = async (): Promise<void> => {
+  const completeGoal = async (goalId: number): Promise<void> => {
     if (!window.confirm("Mark this goal complete? Its history and weigh-ins will be kept.")) return;
     setGoalBusy(true);
     try {
-      await api<WeightGoal>(hass, "POST", "goals/current/complete");
+      await api<WeightGoal>(hass, "POST", `goals/${goalId}/complete`);
       setGoalMessage("Goal completed. You can create another goal now.");
       await reload();
     } catch (error) {
@@ -775,9 +875,17 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
     await reload();
   };
 
-  const activeWeightGoal =
-    currentGoal?.goal?.goal_type === "weight_loss" ? currentGoal.goal : null;
-  const activeGoalData = activeWeightGoal?.goal_data;
+  const activeWeightEntry = currentGoal?.goals.find(
+    ({ goal }) => goal.goal_domain === "weight" && goal.goal_type === "weight_loss",
+  ) ?? null;
+  const activeWeightGoal = activeWeightEntry?.goal ?? null;
+  const activeGoalData = activeWeightGoal?.goal_data as WeightGoalData | undefined;
+  const activeProteinEntry =
+    currentGoal?.goals.find(({ goal }) => goal.goal_domain === "protein") ?? null;
+  const activeProteinGoal = activeProteinEntry?.goal ?? null;
+  const activeProteinData = activeProteinGoal?.goal_data as ProteinGoalData | undefined;
+  const effectiveProteinTarget =
+    activeProteinData?.protein_target_g ?? profile?.protein_target_g ?? 0;
   const exerciseBurnSensors = Object.entries(hass.states ?? {})
     .filter(([entityId, entity]) => isCumulativeKcalSensor(entityId, entity))
     .map(([entityId, entity]) => ({
@@ -810,7 +918,7 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
     } else if (
       !activeWeightGoal ||
       activeGoalData?.method !== "calculated" ||
-      currentGoal?.baseline_maintenance_kcal == null
+      activeWeightEntry?.baseline_maintenance_kcal == null
     ) {
       exerciseAdjustmentNote =
         "Exercise adjustment needs an active calculated weight-loss goal.";
@@ -831,7 +939,7 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
           "The selected sensor has no current-day reading; using the base budget.";
       } else {
         const expectedBurnSoFar =
-          currentGoal.baseline_maintenance_kcal *
+          activeWeightEntry.baseline_maintenance_kcal *
           fractionOfLocalDayElapsed(date, hass.config?.time_zone);
         exerciseBonusKcal = Math.min(
           300,
@@ -840,17 +948,22 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
       }
     }
   }
-  const calorieBudget = (profile?.calorie_target ?? 0) + exerciseBonusKcal;
+  const activeGoalCalorieTarget =
+    activeWeightGoal && activeWeightEntry?.latest_plan?.calorie_target_kcal != null
+      ? activeWeightEntry.latest_plan.calorie_target_kcal
+      : null;
+  const calorieBudget =
+    (activeGoalCalorieTarget ?? profile?.calorie_target ?? 0) + exerciseBonusKcal;
 
   const progress = useMemo(() => {
     if (!totals || !profile) return [0, 0, 0, 0];
     return [
       (totals.calories / calorieBudget) * 100,
-      (totals.protein_g / profile.protein_target_g) * 100,
+      (totals.protein_g / effectiveProteinTarget) * 100,
       (totals.carbs_g / profile.carbs_target_g) * 100,
       (totals.fat_g / profile.fat_target_g) * 100,
     ].map((value) => Math.min(100, Math.max(0, value)));
-  }, [calorieBudget, profile, totals]);
+  }, [calorieBudget, effectiveProteinTarget, profile, totals]);
   const caloriesRemaining = Math.max(
     0,
     calorieBudget - (totals?.calories ?? 0),
@@ -862,7 +975,8 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
     selected.carbs_g !== null &&
     selected.fat_g !== null;
   const currentGoalWeightKg =
-    currentGoal?.check_ins[0]?.weight_kg ?? activeGoalData?.current_weight_kg ?? null;
+    activeWeightEntry?.check_ins[0]?.weight_kg ?? activeGoalData?.current_weight_kg ?? null;
+  const referenceGoalWeightKg = activeGoalData?.target_weight_kg ?? null;
   const goalProgress = activeGoalData && currentGoalWeightKg !== null
     ? Math.min(
         100,
@@ -900,155 +1014,198 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
         <p className="intro-copy">A little awareness goes a long way, {profile?.display_name ?? "there"}.</p>
       </section>
 
-      {currentGoal && (
-        <section className="goal-card" aria-label="Your current goal">
-          {activeWeightGoal && activeGoalData ? (
-            <>
-              <div className="section-heading">
-                <div>
-                  <p className="eyebrow">ONE ACTIVE GOAL</p>
-                  <h2>Weight loss</h2>
-                  <p className="muted">
-                    {displayWeight(activeGoalData.current_weight_kg, goalWeightUnit)} to{" "}
-                    {displayWeight(activeGoalData.target_weight_kg, goalWeightUnit)} · about{" "}
-                    {(activeGoalData.pace_kg_per_week *
-                      (goalWeightUnit === "lb" ? kilogramsPerPound : 1)).toFixed(1)}{" "}
-                    {goalWeightUnit}/week
-                  </p>
-                </div>
-                <div className="goal-actions">
-                  <button
-                    className="text-button"
-                    type="button"
-                    onClick={() => void completeGoal()}
-                    disabled={goalBusy}
-                  >
-                    Complete
-                  </button>
-                  <button
-                    className="text-button"
-                    type="button"
-                    onClick={() => void cancelGoal()}
-                    disabled={goalBusy}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-              <div className="goal-progress-label">
-                <span>Progress toward your target</span>
-                <strong>
-                  {currentGoalWeightKg === null
-                    ? "No check-in yet"
-                    : displayWeight(currentGoalWeightKg, goalWeightUnit)}
-                </strong>
-              </div>
-              <div className="goal-progress-track" aria-label={`${Math.round(goalProgress)}% complete`}>
-                <div className="goal-progress-fill" style={{ width: `${goalProgress}%` }} />
-              </div>
-              {currentGoal.plan_error && (
-                <p className="goal-warning" role="status">{currentGoal.plan_error}</p>
-              )}
-              {currentGoal.latest_plan && (
-                <div className="goal-plan">
-                  <div>
-                    <p className="eyebrow">
-                      {currentGoal.latest_plan.method === "calculated"
-                        ? "CALORIE ESTIMATE TO REVIEW"
-                        : "YOUR MANUAL CALORIE TARGET"}
-                    </p>
-                    {currentGoal.latest_plan.calorie_target_kcal !== null && (
-                      <strong className="goal-calorie-number">
-                        {metric(currentGoal.latest_plan.calorie_target_kcal)} kcal/day
-                      </strong>
-                    )}
-                    <p className="muted">
-                      Pace schedule ends around{" "}
-                      {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
-                        new Date(`${currentGoal.latest_plan.estimated_end_date}T12:00:00`),
-                      )}
-                      . This is an estimate, not a promise.
-                    </p>
-                  </div>
-                  {currentGoal.latest_plan.calorie_target_kcal !== null &&
-                    currentGoal.latest_plan.calorie_target_kcal !== profile?.calorie_target && (
-                      <button
-                        type="button"
-                        className="secondary-button goal-apply-button"
-                        onClick={() => void applyGoalTarget()}
-                        disabled={goalBusy || !profile}
-                      >
-                        Review & apply
-                      </button>
-                    )}
-                  <p className="goal-model-note">
-                    {currentGoal.latest_plan.model_note}
-                    {currentGoal.latest_plan.source && (
-                      <>
-                        {" "}
-                        <a
-                          href="https://pubmed.ncbi.nlm.nih.gov/21872751/"
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Research
-                        </a>
-                      </>
-                    )}
-                  </p>
-                </div>
-              )}
-              <form className="checkin-form" onSubmit={(event) => void saveWeightCheckIn(event)}>
-                <label>
-                  Weekly weight check-in
-                  <span className="checkin-input-row">
-                    <input
-                      type="number"
-                      min="1"
-                      max="1100"
-                      step="0.1"
-                      inputMode="decimal"
-                      value={checkInWeight}
-                      onChange={(event) => setCheckInWeight(event.target.value)}
-                      placeholder="Weight"
-                      required
-                    />
-                    <select
-                      value={goalWeightUnit}
-                      onChange={(event) => changeWeightUnit(event.target.value as WeightUnit)}
-                      aria-label="Weight unit"
-                    >
-                      <option value="lb">lb</option>
-                      <option value="kg">kg</option>
-                    </select>
-                    <button className="secondary-button" type="submit" disabled={goalBusy}>
-                      Save
-                    </button>
-                  </span>
-                </label>
-              </form>
-              {currentGoal.check_ins.length > 0 && (
-                <ul className="checkin-list" aria-label="Recent weight check-ins">
-                  {currentGoal.check_ins.slice(0, 4).map((checkIn) => (
-                    <li key={checkIn.id}>
-                      <span>
-                        {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
-                          new Date(`${checkIn.measured_on}T12:00:00`),
-                        )}
-                      </span>
-                      <strong>{displayWeight(checkIn.weight_kg, goalWeightUnit)}</strong>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          ) : (
-            <>
-              <p className="eyebrow">YOUR GOALS</p>
-              <h2>One goal at a time</h2>
-              <p className="muted">Set a weight-loss goal and check in weekly to see your progress.</p>
+      {activeWeightGoal && activeGoalData && activeWeightEntry && (
+        <section className="goal-card" aria-label="Weight goal">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">WEIGHT GOAL · ACTIVE</p>
+              <h2>Weight loss</h2>
+              <p className="muted">
+                {displayWeight(activeGoalData.current_weight_kg, goalWeightUnit)} to{" "}
+                {displayWeight(activeGoalData.target_weight_kg, goalWeightUnit)} · about{" "}
+                {(activeGoalData.pace_kg_per_week *
+                  (goalWeightUnit === "lb" ? kilogramsPerPound : 1)).toFixed(1)}{" "}
+                {goalWeightUnit}/week
+              </p>
+            </div>
+            <div className="goal-actions">
               <button
-                className="primary-button goal-start-button"
+                className="text-button"
+                type="button"
+                onClick={() => void completeGoal(activeWeightGoal.id)}
+                disabled={goalBusy}
+              >
+                Complete
+              </button>
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => void cancelGoal(activeWeightGoal.id)}
+                disabled={goalBusy}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+          <div className="goal-progress-label">
+            <span>Progress toward your target</span>
+            <strong>
+              {currentGoalWeightKg === null
+                ? "No check-in yet"
+                : displayWeight(currentGoalWeightKg, goalWeightUnit)}
+            </strong>
+          </div>
+          <div className="goal-progress-track" aria-label={`${Math.round(goalProgress)}% complete`}>
+            <div className="goal-progress-fill" style={{ width: `${goalProgress}%` }} />
+          </div>
+          {activeWeightEntry.plan_error && (
+            <p className="goal-warning" role="status">{activeWeightEntry.plan_error}</p>
+          )}
+          {activeWeightEntry.latest_plan && (
+            <div className="goal-plan">
+              <div>
+                <p className="eyebrow">CALORIE BUDGET WHILE GOAL IS ACTIVE</p>
+                {activeWeightEntry.latest_plan.calorie_target_kcal !== null && (
+                  <strong className="goal-calorie-number">
+                    {metric(activeWeightEntry.latest_plan.calorie_target_kcal)} kcal/day
+                  </strong>
+                )}
+                {activeWeightEntry.latest_plan.calorie_target_kcal !== null && (
+                  <p className="muted">
+                    This goal target is the active calorie budget. Your saved daily calorie target
+                    returns when the goal ends; protein and other macro targets stay as set unless
+                    a Protein goal is active.
+                  </p>
+                )}
+                <p className="muted">
+                  Pace schedule ends around{" "}
+                  {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
+                    new Date(`${activeWeightEntry.latest_plan.estimated_end_date}T12:00:00`),
+                  )}
+                  . This is an estimate, not a promise.
+                </p>
+              </div>
+              <p className="goal-model-note">
+                {activeWeightEntry.latest_plan.model_note}
+                {activeWeightEntry.latest_plan.source && (
+                  <>
+                    {" "}
+                    <a
+                      href="https://pubmed.ncbi.nlm.nih.gov/21872751/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Research
+                    </a>
+                  </>
+                )}
+              </p>
+            </div>
+          )}
+          <form className="checkin-form" onSubmit={(event) => void saveWeightCheckIn(event)}>
+            <label>
+              Weekly weight check-in
+              <span className="checkin-input-row">
+                <input
+                  type="number"
+                  min="1"
+                  max="1100"
+                  step="0.1"
+                  inputMode="decimal"
+                  value={checkInWeight}
+                  onChange={(event) => setCheckInWeight(event.target.value)}
+                  placeholder="Weight"
+                  required
+                />
+                <select
+                  value={goalWeightUnit}
+                  onChange={(event) => changeWeightUnit(event.target.value as WeightUnit)}
+                  aria-label="Weight unit"
+                >
+                  <option value="lb">lb</option>
+                  <option value="kg">kg</option>
+                </select>
+                <button className="secondary-button" type="submit" disabled={goalBusy}>
+                  Save
+                </button>
+              </span>
+            </label>
+          </form>
+          {activeWeightEntry.check_ins.length > 0 && (
+            <ul className="checkin-list" aria-label="Recent weight check-ins">
+              {activeWeightEntry.check_ins.slice(0, 4).map((checkIn) => (
+                <li key={checkIn.id}>
+                  <span>
+                    {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
+                      new Date(`${checkIn.measured_on}T12:00:00`),
+                    )}
+                  </span>
+                  <strong>{displayWeight(checkIn.weight_kg, goalWeightUnit)}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {activeProteinGoal && activeProteinData && (
+        <section className="goal-card" aria-label="Protein goal">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">PROTEIN GOAL · ACTIVE</p>
+              <h2>
+                {activeProteinGoal.goal_type === "build_muscle"
+                  ? "Build muscle"
+                  : "Retain muscle"}
+              </h2>
+            </div>
+            <div className="goal-actions">
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => void completeGoal(activeProteinGoal.id)}
+                disabled={goalBusy}
+              >
+                Complete
+              </button>
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => void cancelGoal(activeProteinGoal.id)}
+                disabled={goalBusy}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+          <div className="goal-plan">
+            <div>
+              <p className="eyebrow">DAILY PROTEIN SUPPORT TARGET</p>
+              <strong className="goal-calorie-number">
+                {metric(activeProteinData.protein_target_g)} g/day
+              </strong>
+              <p className="muted">
+                Based on {metric(activeProteinData.weight_kg)} kg (
+                {activeProteinData.weight_basis.replace("_", " ")} weight) at 1.6 g/kg/day.
+                This tracks protein intake only; it does not measure or guarantee muscle change.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {currentGoal && (
+        <section className="goal-card" aria-label="Goal setup">
+          <p className="eyebrow">GOALS</p>
+          <h2>Your goals</h2>
+          <p className="muted">
+            One Weight goal and one Protein goal can run together. Saved daily targets return when
+            their goal ends.
+          </p>
+          <div className="goal-start-actions">
+            {!activeWeightGoal && (
+              <button
+                className="primary-button"
                 type="button"
                 onClick={() => {
                   setGoalMethod("calculated");
@@ -1061,8 +1218,24 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
               >
                 Create a weight-loss goal
               </button>
-            </>
-          )}
+            )}
+            {!activeProteinGoal && (
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={() => {
+                  setGoalWeightUnit("lb");
+                  setProteinGoalPreview(null);
+                  setProteinGoalDraft(null);
+                  setProteinTargetDraft("");
+                  setGoalMessage("");
+                  setProteinGoalOpen(true);
+                }}
+              >
+                Create a protein goal
+              </button>
+            )}
+          </div>
           {goalMessage && <p className="goal-message" role="status">{goalMessage}</p>}
         </section>
       )}
@@ -1089,7 +1262,7 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
         </div>
         <Progress label="Calories" current={totals?.calories ?? 0} target={calorieBudget} percent={progress[0] ?? 0} />
         <div className="macro-grid">
-          <Progress label="Protein" current={totals?.protein_g ?? 0} target={profile?.protein_target_g ?? 0} percent={progress[1] ?? 0} unit="g" />
+          <Progress label="Protein" current={totals?.protein_g ?? 0} target={effectiveProteinTarget} percent={progress[1] ?? 0} unit="g" />
           <Progress label="Carbs" current={totals?.carbs_g ?? 0} target={profile?.carbs_target_g ?? 0} percent={progress[2] ?? 0} unit="g" />
           <Progress label="Fat" current={totals?.fat_g ?? 0} target={profile?.fat_target_g ?? 0} percent={progress[3] ?? 0} unit="g" />
         </div>
@@ -1188,6 +1361,9 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
                   <small>
                     {candidate.source === "usda" ? "USDA FoodData Central" : "Open Food Facts"}
                     {candidate.brand ? ` · ${candidate.brand}` : ""}
+                    {candidate.source === "open_food_facts"
+                      ? ` · Country: ${candidate.country || "not listed"}`
+                      : ""}
                   </small>
                   <small>{candidate.serving_size || "Database serving not specified"}</small>
                 </span>
@@ -1344,6 +1520,11 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
         <div className="modal-backdrop">
           <form className="modal-card" onSubmit={(event) => void saveTargets(event)}>
             <h2>Daily targets</h2>
+            <p className="muted">
+              {activeWeightGoal || activeProteinGoal
+                ? "Active goals temporarily set the calorie and/or protein target. Your saved daily targets are preserved and return when those goals end."
+                : "This saved calorie target sets your budget when no weight goal is active. Protein, carbs, and fat remain your manual targets."}
+            </p>
             <TargetField label="Calories" name="calories" unit="kcal" value={profile.calorie_target} />
             <TargetField label="Protein" name="protein" unit="g" value={profile.protein_target_g} />
             <TargetField label="Carbs" name="carbs" unit="g" value={profile.carbs_target_g} />
@@ -1520,8 +1701,8 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
               <div className="goal-preview" role="status">
                 <p className="eyebrow">
                   {goalPreview.method === "calculated"
-                    ? "MODEL ESTIMATE — REVIEW BEFORE APPLYING"
-                    : "MANUAL TARGET — REVIEW BEFORE APPLYING"}
+                    ? "MODEL ESTIMATE — REVIEW BEFORE STARTING"
+                    : "MANUAL TARGET — REVIEW BEFORE STARTING"}
                 </p>
                 {goalPreview.calorie_target_kcal !== null && (
                   <strong>{metric(goalPreview.calorie_target_kcal)} kcal/day</strong>
@@ -1532,6 +1713,10 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
                   {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
                     new Date(`${goalPreview.estimated_end_date}T12:00:00`),
                   )}.
+                </p>
+                <p>
+                  Starting this goal makes its calorie target the daily budget while it is active.
+                  Your saved daily targets are preserved, and macro targets stay unchanged.
                 </p>
                 <p className="goal-model-note">{goalPreview.model_note}</p>
                 {goalPreview.source && (
@@ -1566,6 +1751,165 @@ export function CalorieTrackerApp({ hass }: TrackerProps): React.ReactElement {
               ) : (
                 <button className="primary-button" type="submit" disabled={goalBusy}>
                   {goalBusy ? "Calculating…" : "Preview plan"}
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
+      )}
+      {proteinGoalOpen && (
+        <div className="modal-backdrop" role="presentation">
+          <form
+            ref={proteinGoalFormRef}
+            className="modal-card goal-modal"
+            onSubmit={(event) => void previewProteinGoal(event)}
+            onChange={() => {
+              setProteinGoalPreview(null);
+              setProteinGoalDraft(null);
+            }}
+            aria-labelledby="protein-goal-title"
+          >
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">PROTEIN SUPPORT</p>
+                <h2 id="protein-goal-title">Create a protein goal</h2>
+              </div>
+              <button
+                type="button"
+                className="close-button"
+                onClick={() => setProteinGoalOpen(false)}
+                aria-label="Close protein goal setup"
+              >
+                ×
+              </button>
+            </div>
+            <label className="goal-method-field">
+              Protein goal
+              <select name="protein_goal_type" defaultValue="build_muscle">
+                <option value="build_muscle">Build muscle</option>
+                <option value="retain_muscle">Retain muscle</option>
+              </select>
+            </label>
+            <label className="goal-method-field">
+              Weight basis for the estimate
+              <select
+                name="weight_basis"
+                defaultValue="current"
+                onChange={(event) => {
+                  const basis = event.target.value;
+                  const weightInput =
+                    proteinGoalFormRef.current?.elements.namedItem("protein_weight");
+                  const weightKg =
+                    basis === "current"
+                      ? currentGoalWeightKg
+                      : basis === "goal_reference"
+                        ? referenceGoalWeightKg
+                        : null;
+                  if (weightInput instanceof HTMLInputElement && weightKg !== null) {
+                    weightInput.value = (
+                      goalWeightUnit === "lb" ? weightKg * kilogramsPerPound : weightKg
+                    ).toFixed(1);
+                  }
+                }}
+              >
+                <option value="current">Current weight</option>
+                <option value="goal_reference">Goal/reference weight</option>
+                <option value="custom">Custom weight</option>
+              </select>
+            </label>
+            <label className="goal-unit-control">
+              Weight units
+              <select
+                value={goalWeightUnit}
+                onChange={(event) => changeWeightUnit(event.target.value as WeightUnit)}
+              >
+                <option value="lb">Pounds (lb)</option>
+                <option value="kg">Kilograms (kg)</option>
+              </select>
+            </label>
+            <label className="protein-weight-field">
+              Enter the selected basis weight ({goalWeightUnit})
+              <input
+                name="protein_weight"
+                type="number"
+                min="1"
+                max="1100"
+                step="0.1"
+                inputMode="decimal"
+                defaultValue={
+                  currentGoalWeightKg === null
+                    ? ""
+                    : (
+                        goalWeightUnit === "lb"
+                          ? currentGoalWeightKg * kilogramsPerPound
+                          : currentGoalWeightKg
+                      ).toFixed(1)
+                }
+                required
+              />
+              <small>
+                If you have an active Weight goal, Current weight uses its latest check-in (or
+                starting weight), and Goal/reference uses its target weight. Otherwise, enter the
+                weight for the selected basis.
+              </small>
+            </label>
+            <p className="goal-science-note">
+              The suggested starting estimate is 1.6 g/kg/day for both goal types. This is an
+              editable protein-support target, not a measurement or guarantee of muscle gain or
+              retention. Individual needs vary.
+            </p>
+            {goalMessage && <p className="goal-warning" role="status">{goalMessage}</p>}
+            {proteinGoalPreview && (
+              <div className="goal-preview" role="status">
+                <p className="eyebrow">REVIEW YOUR DAILY TARGET</p>
+                <p>
+                  Estimate: {proteinGoalPreview.calculated_target_g} g/day from{" "}
+                  {metric(proteinGoalPreview.weight_kg)} kg ×{" "}
+                  {proteinGoalPreview.formula_g_per_kg} g/kg.
+                </p>
+                <label className="goal-method-field">
+                  Daily protein target (g)
+                  <input
+                    type="number"
+                    min="1"
+                    max="1000"
+                    step="1"
+                    value={proteinTargetDraft}
+                    onChange={(event) => setProteinTargetDraft(event.target.value)}
+                    required
+                  />
+                </label>
+                <p className="goal-model-note">{proteinGoalPreview.model_note}</p>
+                <a
+                  href="https://pubmed.ncbi.nlm.nih.gov/28698222/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Morton et al. (2018), research citation
+                </a>
+              </div>
+            )}
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => setProteinGoalOpen(false)}
+                disabled={goalBusy}
+              >
+                Cancel
+              </button>
+              {proteinGoalPreview ? (
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={() => void createProteinGoal()}
+                  disabled={goalBusy}
+                >
+                  Start protein goal
+                </button>
+              ) : (
+                <button className="primary-button" type="submit" disabled={goalBusy}>
+                  {goalBusy ? "Calculating…" : "Preview target"}
                 </button>
               )}
             </div>

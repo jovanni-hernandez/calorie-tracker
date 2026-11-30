@@ -1,5 +1,6 @@
 """FastAPI application."""
 
+import re
 import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -16,9 +17,9 @@ from sqlalchemy.orm import Session, joinedload
 from calorie_tracker.config import get_settings
 from calorie_tracker.database import get_session
 from calorie_tracker.models import BarcodeCache, Goal, Meal, Product, Profile, WeightCheckIn
-from calorie_tracker.nutrition import search_food_databases
+from calorie_tracker.nutrition import has_usable_database_serving, search_food_databases
 from calorie_tracker.schemas import (
-    CurrentGoalOut,
+    CurrentGoalsOut,
     FoodSearchCandidate,
     FoodSearchOut,
     FoodSearchRequest,
@@ -31,6 +32,8 @@ from calorie_tracker.schemas import (
     ProductOut,
     ProductUpdate,
     ProfileOut,
+    ProteinGoalPreviewOut,
+    ProteinGoalRequest,
     TargetUpdate,
     TotalsOut,
     WeightCheckInCreate,
@@ -56,8 +59,10 @@ from calorie_tracker.weight_model import (
     estimate_maintenance_kcal,
 )
 
-app = FastAPI(title="HA Calorie Tracker API", version="0.2.5")
+app = FastAPI(title="HA Calorie Tracker API", version="0.2.6")
 SessionDep = Annotated[Session, Depends(get_session)]
+PROTEIN_GOAL_GRAMS_PER_KG = 1.6
+PROTEIN_GOAL_SOURCE = "Morton et al., 2018, PMID 28698222"
 
 
 @dataclass(frozen=True)
@@ -211,18 +216,35 @@ def _weight_goal_preview(
     )
 
 
-@app.get("/api/v1/goals/current", response_model=CurrentGoalOut)
-def current_goal(
-    user: Annotated[AuthenticatedUser, Depends(authenticated_user)], session: SessionDep
-) -> dict[str, Any]:
-    """Return the signed-in user's active goal and recent weight check-ins."""
-    profile = get_profile(session, user.user_id, user.display_name, user.timezone)
-    goal = session.scalar(
-        select(Goal).where(Goal.profile_id == profile.id, Goal.status == "active")
+def _protein_goal_preview(
+    data: dict[str, Any],
+) -> ProteinGoalPreviewOut:
+    """Calculate an adjustable protein-support target from the selected weight."""
+    weight_kg = float(data["weight_kg"])
+    calculated_target = int(round(weight_kg * PROTEIN_GOAL_GRAMS_PER_KG))
+    protein_target = data.get("protein_target_g")
+    return ProteinGoalPreviewOut(
+        goal_type=data["goal_type"],
+        weight_basis=data["weight_basis"],
+        weight_kg=weight_kg,
+        formula_g_per_kg=PROTEIN_GOAL_GRAMS_PER_KG,
+        calculated_target_g=calculated_target,
+        protein_target_g=float(protein_target or calculated_target),
+        model_note=(
+            "This is an editable daily protein-support estimate for resistance training, "
+            "not a measurement or guarantee of muscle gain or retention. Individual needs vary."
+        ),
+        source=PROTEIN_GOAL_SOURCE,
     )
-    if goal is None:
+
+
+def _active_goal_summary(
+    session: Session, goal: Goal, timezone: str
+) -> dict[str, Any]:
+    """Return goal-specific data for one active goal."""
+    if goal.goal_domain != "weight" or goal.goal_type != "weight_loss":
         return {
-            "goal": None,
+            "goal": goal,
             "check_ins": [],
             "latest_plan": None,
             "plan_error": None,
@@ -233,7 +255,7 @@ def current_goal(
         session.scalars(
             select(WeightCheckIn)
             .where(
-                WeightCheckIn.profile_id == profile.id,
+                WeightCheckIn.profile_id == goal.profile_id,
                 WeightCheckIn.measured_on >= goal.created_at.date(),
             )
             .order_by(WeightCheckIn.measured_on.desc())
@@ -246,7 +268,7 @@ def current_goal(
     )
     baseline_maintenance_kcal = None
     try:
-        latest_plan = _weight_goal_preview(data, current_weight_kg, user.timezone)
+        latest_plan = _weight_goal_preview(data, current_weight_kg, timezone)
         if data.get("method") == "calculated":
             baseline_maintenance_kcal = estimate_maintenance_kcal(
                 _weight_model_inputs(data, current_weight_kg)
@@ -261,6 +283,43 @@ def current_goal(
         "latest_plan": latest_plan,
         "plan_error": plan_error,
         "baseline_maintenance_kcal": baseline_maintenance_kcal,
+    }
+
+
+def _get_active_goal(
+    session: Session, profile_id: int, goal_id: int, goal_domain: str | None = None
+) -> Goal:
+    """Get one active goal belonging to the profile, optionally in a specific domain."""
+    statement = select(Goal).where(
+        Goal.id == goal_id,
+        Goal.profile_id == profile_id,
+        Goal.status == "active",
+    )
+    if goal_domain is not None:
+        statement = statement.where(Goal.goal_domain == goal_domain)
+    goal = session.scalar(statement)
+    if goal is None:
+        raise HTTPException(status_code=404, detail="There is no matching active goal.")
+    return goal
+
+
+@app.get("/api/v1/goals/current", response_model=CurrentGoalsOut)
+def current_goals(
+    user: Annotated[AuthenticatedUser, Depends(authenticated_user)], session: SessionDep
+) -> dict[str, Any]:
+    """Return all active goals for the signed-in user."""
+    profile = get_profile(session, user.user_id, user.display_name, user.timezone)
+    goals = list(
+        session.scalars(
+            select(Goal)
+            .where(Goal.profile_id == profile.id, Goal.status == "active")
+            .order_by(Goal.goal_domain)
+        )
+    )
+    return {
+        "goals": [
+            _active_goal_summary(session, goal, user.timezone) for goal in goals
+        ]
     }
 
 
@@ -282,13 +341,20 @@ def create_weight_goal(
     user: Annotated[AuthenticatedUser, Depends(authenticated_user)],
     session: SessionDep,
 ) -> Goal:
-    """Create one active weight-loss goal for the signed-in profile."""
+    """Create one active weight goal for the signed-in profile."""
     profile = get_profile(session, user.user_id, user.display_name, user.timezone)
     active_goal = session.scalar(
-        select(Goal).where(Goal.profile_id == profile.id, Goal.status == "active")
+        select(Goal).where(
+            Goal.profile_id == profile.id,
+            Goal.goal_domain == "weight",
+            Goal.status == "active",
+        )
     )
     if active_goal is not None:
-        raise HTTPException(status_code=409, detail="Complete or cancel the active goal first.")
+        raise HTTPException(
+            status_code=409,
+            detail="Complete or cancel the active weight goal first.",
+        )
     goal_data = payload.model_dump(
         exclude={"adult_confirmed", "not_pregnant_or_breastfeeding"}
     )
@@ -298,6 +364,7 @@ def create_weight_goal(
         raise HTTPException(status_code=422, detail=str(err)) from err
     goal = Goal(
         profile_id=profile.id,
+        goal_domain="weight",
         goal_type="weight_loss",
         status="active",
         goal_data=goal_data,
@@ -309,58 +376,118 @@ def create_weight_goal(
     except IntegrityError as err:
         session.rollback()
         raise HTTPException(
-            status_code=409, detail="Complete or cancel the active goal first."
+            status_code=409, detail="Complete or cancel the active weight goal first."
         ) from err
     session.refresh(goal)
     return goal
 
 
-@app.delete("/api/v1/goals/current", response_model=GoalOut)
-def cancel_current_goal(
-    user: Annotated[AuthenticatedUser, Depends(authenticated_user)], session: SessionDep
+@app.post("/api/v1/goals/protein/preview", response_model=ProteinGoalPreviewOut)
+def preview_protein_goal(
+    payload: ProteinGoalRequest,
+    user: Annotated[AuthenticatedUser, Depends(authenticated_user)],
+) -> ProteinGoalPreviewOut:
+    """Preview a daily protein target without changing saved profile targets."""
+    del user
+    return _protein_goal_preview(payload.model_dump())
+
+
+@app.post(
+    "/api/v1/goals/protein",
+    response_model=GoalOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_protein_goal(
+    payload: ProteinGoalRequest,
+    user: Annotated[AuthenticatedUser, Depends(authenticated_user)],
+    session: SessionDep,
 ) -> Goal:
-    """Cancel the active goal while preserving its history."""
+    """Create one active protein-support goal for the signed-in profile."""
     profile = get_profile(session, user.user_id, user.display_name, user.timezone)
-    goal = session.scalar(
-        select(Goal).where(Goal.profile_id == profile.id, Goal.status == "active")
+    active_goal = session.scalar(
+        select(Goal).where(
+            Goal.profile_id == profile.id,
+            Goal.goal_domain == "protein",
+            Goal.status == "active",
+        )
     )
-    if goal is None:
-        raise HTTPException(status_code=404, detail="There is no active goal.")
+    if active_goal is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Complete or cancel the active protein goal first.",
+        )
+    goal_data = payload.model_dump()
+    goal_data["protein_target_g"] = _protein_goal_preview(goal_data).protein_target_g
+    goal = Goal(
+        profile_id=profile.id,
+        goal_domain="protein",
+        goal_type=payload.goal_type,
+        status="active",
+        goal_data=goal_data,
+        created_at=datetime.now(UTC),
+    )
+    session.add(goal)
+    try:
+        session.commit()
+    except IntegrityError as err:
+        session.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Complete or cancel the active protein goal first.",
+        ) from err
+    session.refresh(goal)
+    return goal
+
+
+@app.delete("/api/v1/goals/{goal_id}", response_model=GoalOut)
+def cancel_goal(
+    goal_id: int,
+    user: Annotated[AuthenticatedUser, Depends(authenticated_user)],
+    session: SessionDep,
+) -> Goal:
+    """Cancel one active goal while preserving its history."""
+    profile = get_profile(session, user.user_id, user.display_name, user.timezone)
+    goal = _get_active_goal(session, profile.id, goal_id)
     goal.status = "cancelled"
     session.commit()
     session.refresh(goal)
     return goal
 
 
-@app.post("/api/v1/goals/current/complete", response_model=GoalOut)
-def complete_current_goal(
-    user: Annotated[AuthenticatedUser, Depends(authenticated_user)], session: SessionDep
+@app.post("/api/v1/goals/{goal_id}/complete", response_model=GoalOut)
+def complete_goal(
+    goal_id: int,
+    user: Annotated[AuthenticatedUser, Depends(authenticated_user)],
+    session: SessionDep,
 ) -> Goal:
-    """Complete the active goal while preserving its history."""
+    """Complete one active goal while preserving its history."""
     profile = get_profile(session, user.user_id, user.display_name, user.timezone)
-    goal = session.scalar(
-        select(Goal).where(Goal.profile_id == profile.id, Goal.status == "active")
-    )
-    if goal is None:
-        raise HTTPException(status_code=404, detail="There is no active goal.")
+    goal = _get_active_goal(session, profile.id, goal_id)
     goal.status = "completed"
     session.commit()
     session.refresh(goal)
     return goal
 
 
-@app.put("/api/v1/goals/current/check-ins", response_model=WeightCheckInOut)
+@app.put(
+    "/api/v1/goals/{goal_id}/check-ins",
+    response_model=WeightCheckInOut,
+)
 def save_weight_checkin(
+    goal_id: int,
     payload: WeightCheckInCreate,
     user: Annotated[AuthenticatedUser, Depends(authenticated_user)],
     session: SessionDep,
 ) -> WeightCheckIn:
     """Save or correct one dated check-in for the active weight-loss goal."""
     profile = get_profile(session, user.user_id, user.display_name, user.timezone)
-    goal = session.scalar(
-        select(Goal).where(Goal.profile_id == profile.id, Goal.status == "active")
-    )
-    if goal is None or goal.goal_type != "weight_loss":
+    try:
+        goal = _get_active_goal(session, profile.id, goal_id, "weight")
+    except HTTPException as err:
+        raise HTTPException(
+            status_code=404, detail="There is no active weight-loss goal."
+        ) from err
+    if goal.goal_type != "weight_loss":
         raise HTTPException(status_code=404, detail="There is no active weight-loss goal.")
     if payload.measured_on < goal.created_at.date():
         raise HTTPException(
@@ -438,11 +565,53 @@ def select_searched_food(
     """Save a selected database result for portion review and future reuse."""
     del user
     source_record_id = payload.source_record_id
-    values = payload.model_dump(exclude={"source_record_id"})
+    values = payload.model_dump(exclude={"source_record_id", "country"})
     product = product_by_source_record(session, values["source"], source_record_id)
     if product is None and values["upc"]:
         product = session.scalar(select(Product).where(Product.upc == values["upc"]))
     if product is not None:
+        metadata = product.metadata_json
+        saved_record_id = (
+            metadata.get("source_record_id") if isinstance(metadata, dict) else None
+        )
+        old_serving = (product.serving_size or "").strip()
+        is_bare_100g = (
+            re.fullmatch(r"100(?:\.0+)?\s*(?:g|grams?)", old_serving, re.IGNORECASE)
+            is not None
+            and product.serving_weight_g is not None
+            and abs(product.serving_weight_g - 100) <= 0.01
+        )
+        new_serving = (payload.serving_size or "").strip()
+        new_weight_is_valid = (
+            payload.serving_weight_g is None or payload.serving_weight_g > 0
+        )
+        new_serving_is_usable = (
+            has_usable_database_serving(new_serving, payload.serving_weight_g)
+            and new_weight_is_valid
+        )
+        if (
+            saved_record_id == source_record_id
+            and is_bare_100g
+            and new_serving_is_usable
+        ):
+            for key in (
+                "upc",
+                "name",
+                "brand",
+                "source",
+                "serving_size",
+                "serving_weight_g",
+                "calories",
+                "protein_g",
+                "carbs_g",
+                "fat_g",
+            ):
+                setattr(product, key, values[key])
+            product.nutrition_basis = "serving"
+            product.lookup_status = "found"
+            product.updated_at = datetime.now(UTC)
+            session.commit()
+            session.refresh(product)
         return product
 
     product = Product(

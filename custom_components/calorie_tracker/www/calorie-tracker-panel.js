@@ -852,25 +852,25 @@ var n = /* @__PURE__ */ t(((e) => {
 		}
 		e._wrapperState = { initialValue: de(n) };
 	}
-	function L(e, t) {
+	function Ee(e, t) {
 		var n = de(t.value), r = de(t.defaultValue);
 		n != null && (n = "" + n, n !== e.value && (e.value = n), t.defaultValue == null && e.defaultValue !== n && (e.defaultValue = n)), r != null && (e.defaultValue = "" + r);
 	}
-	function Ee(e) {
+	function De(e) {
 		var t = e.textContent;
 		t === e._wrapperState.initialValue && t !== "" && t !== null && (e.value = t);
 	}
-	function R(e) {
+	function L(e) {
 		switch (e) {
 			case "svg": return "http://www.w3.org/2000/svg";
 			case "math": return "http://www.w3.org/1998/Math/MathML";
 			default: return "http://www.w3.org/1999/xhtml";
 		}
 	}
-	function De(e, t) {
-		return e == null || e === "http://www.w3.org/1999/xhtml" ? R(t) : e === "http://www.w3.org/2000/svg" && t === "foreignObject" ? "http://www.w3.org/1999/xhtml" : e;
+	function Oe(e, t) {
+		return e == null || e === "http://www.w3.org/1999/xhtml" ? L(t) : e === "http://www.w3.org/2000/svg" && t === "foreignObject" ? "http://www.w3.org/1999/xhtml" : e;
 	}
-	var Oe, ke = function(e) {
+	var ke, Ae = function(e) {
 		return typeof MSApp < "u" && MSApp.execUnsafeLocalFunction ? function(t, n, r, i) {
 			MSApp.execUnsafeLocalFunction(function() {
 				return e(t, n, r, i);
@@ -879,11 +879,11 @@ var n = /* @__PURE__ */ t(((e) => {
 	}(function(e, t) {
 		if (e.namespaceURI !== "http://www.w3.org/2000/svg" || "innerHTML" in e) e.innerHTML = t;
 		else {
-			for (Oe ||= document.createElement("div"), Oe.innerHTML = "<svg>" + t.valueOf().toString() + "</svg>", t = Oe.firstChild; e.firstChild;) e.removeChild(e.firstChild);
+			for (ke ||= document.createElement("div"), ke.innerHTML = "<svg>" + t.valueOf().toString() + "</svg>", t = ke.firstChild; e.firstChild;) e.removeChild(e.firstChild);
 			for (; t.firstChild;) e.appendChild(t.firstChild);
 		}
 	});
-	function Ae(e, t) {
+	function je(e, t) {
 		if (t) {
 			var n = e.firstChild;
 			if (n && n === e.lastChild && n.nodeType === 3) {
@@ -893,7 +893,7 @@ var n = /* @__PURE__ */ t(((e) => {
 		}
 		e.textContent = t;
 	}
-	var je = {
+	var Me = {
 		animationIterationCount: !0,
 		aspectRatio: !0,
 		borderImageOutset: !0,
@@ -937,27 +937,27 @@ var n = /* @__PURE__ */ t(((e) => {
 		strokeMiterlimit: !0,
 		strokeOpacity: !0,
 		strokeWidth: !0
-	}, Me = [
+	}, Ne = [
 		"Webkit",
 		"ms",
 		"Moz",
 		"O"
 	];
-	Object.keys(je).forEach(function(e) {
-		Me.forEach(function(t) {
-			t = t + e.charAt(0).toUpperCase() + e.substring(1), je[t] = je[e];
+	Object.keys(Me).forEach(function(e) {
+		Ne.forEach(function(t) {
+			t = t + e.charAt(0).toUpperCase() + e.substring(1), Me[t] = Me[e];
 		});
 	});
-	function Ne(e, t, n) {
-		return t == null || typeof t == "boolean" || t === "" ? "" : n || typeof t != "number" || t === 0 || je.hasOwnProperty(e) && je[e] ? ("" + t).trim() : t + "px";
+	function Pe(e, t, n) {
+		return t == null || typeof t == "boolean" || t === "" ? "" : n || typeof t != "number" || t === 0 || Me.hasOwnProperty(e) && Me[e] ? ("" + t).trim() : t + "px";
 	}
-	function Pe(e, t) {
+	function Fe(e, t) {
 		for (var n in e = e.style, t) if (t.hasOwnProperty(n)) {
-			var r = n.indexOf("--") === 0, i = Ne(n, t[n], r);
+			var r = n.indexOf("--") === 0, i = Pe(n, t[n], r);
 			n === "float" && (n = "cssFloat"), r ? e.setProperty(n, i) : e[n] = i;
 		}
 	}
-	var Fe = N({ menuitem: !0 }, {
+	var Ie = N({ menuitem: !0 }, {
 		area: !0,
 		base: !0,
 		br: !0,
@@ -974,9 +974,9 @@ var n = /* @__PURE__ */ t(((e) => {
 		track: !0,
 		wbr: !0
 	});
-	function Ie(e, t) {
+	function Le(e, t) {
 		if (t) {
-			if (Fe[e] && (t.children != null || t.dangerouslySetInnerHTML != null)) throw Error(i(137, e));
+			if (Ie[e] && (t.children != null || t.dangerouslySetInnerHTML != null)) throw Error(i(137, e));
 			if (t.dangerouslySetInnerHTML != null) {
 				if (t.children != null) throw Error(i(60));
 				if (typeof t.dangerouslySetInnerHTML != "object" || !("__html" in t.dangerouslySetInnerHTML)) throw Error(i(61));
@@ -984,7 +984,7 @@ var n = /* @__PURE__ */ t(((e) => {
 			if (t.style != null && typeof t.style != "object") throw Error(i(62));
 		}
 	}
-	function Le(e, t) {
+	function Re(e, t) {
 		if (e.indexOf("-") === -1) return typeof t.is == "string";
 		switch (e) {
 			case "annotation-xml":
@@ -998,42 +998,42 @@ var n = /* @__PURE__ */ t(((e) => {
 			default: return !0;
 		}
 	}
-	var Re = null;
-	function ze(e) {
+	var ze = null;
+	function Be(e) {
 		return e = e.target || e.srcElement || window, e.correspondingUseElement && (e = e.correspondingUseElement), e.nodeType === 3 ? e.parentNode : e;
 	}
-	var Be = null, Ve = null, He = null;
-	function z(e) {
+	var Ve = null, He = null, Ue = null;
+	function R(e) {
 		if (e = Fi(e)) {
-			if (typeof Be != "function") throw Error(i(280));
+			if (typeof Ve != "function") throw Error(i(280));
 			var t = e.stateNode;
-			t && (t = Li(t), Be(e.stateNode, e.type, t));
+			t && (t = Li(t), Ve(e.stateNode, e.type, t));
 		}
 	}
-	function Ue(e) {
-		Ve ? He ? He.push(e) : He = [e] : Ve = e;
+	function We(e) {
+		He ? Ue ? Ue.push(e) : Ue = [e] : He = e;
 	}
-	function B() {
-		if (Ve) {
-			var e = Ve, t = He;
-			if (He = Ve = null, z(e), t) for (e = 0; e < t.length; e++) z(t[e]);
+	function z() {
+		if (He) {
+			var e = He, t = Ue;
+			if (Ue = He = null, R(e), t) for (e = 0; e < t.length; e++) R(t[e]);
 		}
 	}
-	function We(e, t) {
+	function Ge(e, t) {
 		return e(t);
 	}
-	function Ge() {}
-	var Ke = !1;
-	function qe(e, t, n) {
-		if (Ke) return e(t, n);
-		Ke = !0;
+	function Ke() {}
+	var qe = !1;
+	function Je(e, t, n) {
+		if (qe) return e(t, n);
+		qe = !0;
 		try {
-			return We(e, t, n);
+			return Ge(e, t, n);
 		} finally {
-			Ke = !1, (Ve !== null || He !== null) && (Ge(), B());
+			qe = !1, (He !== null || Ue !== null) && (Ke(), z());
 		}
 	}
-	function Je(e, t) {
+	function Ye(e, t) {
 		var n = e.stateNode;
 		if (n === null) return null;
 		var r = Li(n);
@@ -1059,16 +1059,16 @@ var n = /* @__PURE__ */ t(((e) => {
 		if (n && typeof n != "function") throw Error(i(231, t, typeof n));
 		return n;
 	}
-	var Ye = !1;
+	var Xe = !1;
 	if (u) try {
-		var Xe = {};
-		Object.defineProperty(Xe, "passive", { get: function() {
-			Ye = !0;
-		} }), window.addEventListener("test", Xe, Xe), window.removeEventListener("test", Xe, Xe);
+		var Ze = {};
+		Object.defineProperty(Ze, "passive", { get: function() {
+			Xe = !0;
+		} }), window.addEventListener("test", Ze, Ze), window.removeEventListener("test", Ze, Ze);
 	} catch {
-		Ye = !1;
+		Xe = !1;
 	}
-	function Ze(e, t, n, r, i, a, o, s, c) {
+	function Qe(e, t, n, r, i, a, o, s, c) {
 		var l = Array.prototype.slice.call(arguments, 3);
 		try {
 			t.apply(n, l);
@@ -1076,22 +1076,22 @@ var n = /* @__PURE__ */ t(((e) => {
 			this.onError(e);
 		}
 	}
-	var Qe = !1, $e = null, et = !1, tt = null, nt = { onError: function(e) {
-		Qe = !0, $e = e;
+	var $e = !1, et = null, tt = !1, nt = null, rt = { onError: function(e) {
+		$e = !0, et = e;
 	} };
-	function rt(e, t, n, r, i, a, o, s, c) {
-		Qe = !1, $e = null, Ze.apply(nt, arguments);
+	function it(e, t, n, r, i, a, o, s, c) {
+		$e = !1, et = null, Qe.apply(rt, arguments);
 	}
-	function it(e, t, n, r, a, o, s, c, l) {
-		if (rt.apply(this, arguments), Qe) {
-			if (Qe) {
-				var u = $e;
-				Qe = !1, $e = null;
+	function at(e, t, n, r, a, o, s, c, l) {
+		if (it.apply(this, arguments), $e) {
+			if ($e) {
+				var u = et;
+				$e = !1, et = null;
 			} else throw Error(i(198));
-			et || (et = !0, tt = u);
+			tt || (tt = !0, nt = u);
 		}
 	}
-	function at(e) {
+	function ot(e) {
 		var t = e, n = e;
 		if (e.alternate) for (; t.return;) t = t.return;
 		else {
@@ -1102,20 +1102,20 @@ var n = /* @__PURE__ */ t(((e) => {
 		}
 		return t.tag === 3 ? n : null;
 	}
-	function ot(e) {
+	function st(e) {
 		if (e.tag === 13) {
 			var t = e.memoizedState;
 			if (t === null && (e = e.alternate, e !== null && (t = e.memoizedState)), t !== null) return t.dehydrated;
 		}
 		return null;
 	}
-	function st(e) {
-		if (at(e) !== e) throw Error(i(188));
-	}
 	function ct(e) {
+		if (ot(e) !== e) throw Error(i(188));
+	}
+	function lt(e) {
 		var t = e.alternate;
 		if (!t) {
-			if (t = at(e), t === null) throw Error(i(188));
+			if (t = ot(e), t === null) throw Error(i(188));
 			return t === e ? e : null;
 		}
 		for (var n = e, r = t;;) {
@@ -1131,8 +1131,8 @@ var n = /* @__PURE__ */ t(((e) => {
 			}
 			if (a.child === o.child) {
 				for (o = a.child; o;) {
-					if (o === n) return st(a), e;
-					if (o === r) return st(a), t;
+					if (o === n) return ct(a), e;
+					if (o === r) return ct(a), t;
 					o = o.sibling;
 				}
 				throw Error(i(188));
@@ -1170,22 +1170,22 @@ var n = /* @__PURE__ */ t(((e) => {
 		if (n.tag !== 3) throw Error(i(188));
 		return n.stateNode.current === n ? e : t;
 	}
-	function lt(e) {
-		return e = ct(e), e === null ? null : ut(e);
-	}
 	function ut(e) {
+		return e = lt(e), e === null ? null : dt(e);
+	}
+	function dt(e) {
 		if (e.tag === 5 || e.tag === 6) return e;
 		for (e = e.child; e !== null;) {
-			var t = ut(e);
+			var t = dt(e);
 			if (t !== null) return t;
 			e = e.sibling;
 		}
 		return null;
 	}
-	var dt = n.unstable_scheduleCallback, ft = n.unstable_cancelCallback, pt = n.unstable_shouldYield, mt = n.unstable_requestPaint, ht = n.unstable_now, gt = n.unstable_getCurrentPriorityLevel, _t = n.unstable_ImmediatePriority, vt = n.unstable_UserBlockingPriority, yt = n.unstable_NormalPriority, bt = n.unstable_LowPriority, xt = n.unstable_IdlePriority, St = null, Ct = null;
+	var ft = n.unstable_scheduleCallback, pt = n.unstable_cancelCallback, mt = n.unstable_shouldYield, ht = n.unstable_requestPaint, gt = n.unstable_now, _t = n.unstable_getCurrentPriorityLevel, vt = n.unstable_ImmediatePriority, yt = n.unstable_UserBlockingPriority, bt = n.unstable_NormalPriority, xt = n.unstable_LowPriority, St = n.unstable_IdlePriority, Ct = null, B = null;
 	function wt(e) {
-		if (Ct && typeof Ct.onCommitFiberRoot == "function") try {
-			Ct.onCommitFiberRoot(St, e, void 0, (e.current.flags & 128) == 128);
+		if (B && typeof B.onCommitFiberRoot == "function") try {
+			B.onCommitFiberRoot(Ct, e, void 0, (e.current.flags & 128) == 128);
 		} catch {}
 	}
 	var Tt = Math.clz32 ? Math.clz32 : Ot, Et = Math.log, Dt = Math.LN2;
@@ -1365,10 +1365,10 @@ var n = /* @__PURE__ */ t(((e) => {
 	function sn(e) {
 		var t = Pi(e.target);
 		if (t !== null) {
-			var n = at(t);
+			var n = ot(t);
 			if (n !== null) {
 				if (t = n.tag, t === 13) {
-					if (t = ot(n), t !== null) {
+					if (t = st(n), t !== null) {
 						e.blockedOn = t, qt(e.priority, function() {
 							Gt(n);
 						});
@@ -1389,7 +1389,7 @@ var n = /* @__PURE__ */ t(((e) => {
 			if (n === null) {
 				n = e.nativeEvent;
 				var r = new n.constructor(n.type, n);
-				Re = r, n.target.dispatchEvent(r), Re = null;
+				ze = r, n.target.dispatchEvent(r), ze = null;
 			} else return t = Fi(n), t !== null && Wt(t), e.blockedOn = n, !1;
 			t.shift();
 		}
@@ -1454,10 +1454,10 @@ var n = /* @__PURE__ */ t(((e) => {
 	}
 	var vn = null;
 	function yn(e, t, n, r) {
-		if (vn = null, e = ze(r), e = Pi(e), e !== null) {
-			if (t = at(e), t === null) e = null;
+		if (vn = null, e = Be(r), e = Pi(e), e !== null) {
+			if (t = ot(e), t === null) e = null;
 			else if (n = t.tag, n === 13) {
-				if (e = ot(t), e !== null) return e;
+				if (e = st(t), e !== null) return e;
 				e = null;
 			} else if (n === 3) {
 				if (t.stateNode.current.memoizedState.isDehydrated) return t.tag === 3 ? t.stateNode.containerInfo : null;
@@ -1538,12 +1538,12 @@ var n = /* @__PURE__ */ t(((e) => {
 			case "mouseleave":
 			case "pointerenter":
 			case "pointerleave": return 4;
-			case "message": switch (gt()) {
-				case _t: return 1;
-				case vt: return 4;
-				case yt:
-				case bt: return 16;
-				case xt: return 536870912;
+			case "message": switch (_t()) {
+				case vt: return 1;
+				case yt: return 4;
+				case bt:
+				case xt: return 16;
+				case St: return 536870912;
 				default: return 16;
 			}
 			default: return 16;
@@ -1816,7 +1816,7 @@ var n = /* @__PURE__ */ t(((e) => {
 		return t === "input" ? !!sr[e.type] : t === "textarea";
 	}
 	function lr(e, t, n, r) {
-		Ue(r), t = K(t, "onChange"), 0 < t.length && (n = new An("onChange", "change", null, n, r), e.push({
+		We(r), t = K(t, "onChange"), 0 < t.length && (n = new An("onChange", "change", null, n, r), e.push({
 			event: n,
 			listeners: t
 		}));
@@ -1850,7 +1850,7 @@ var n = /* @__PURE__ */ t(((e) => {
 	function br(e) {
 		if (e.propertyName === "value" && pr(dr)) {
 			var t = [];
-			lr(t, dr, e, ze(e)), qe(fr, t);
+			lr(t, dr, e, Be(e)), Je(fr, t);
 		}
 	}
 	function xr(e, t, n) {
@@ -2000,7 +2000,7 @@ var n = /* @__PURE__ */ t(((e) => {
 	var $r = "abort canplay canplaythrough durationchange emptied encrypted ended error loadeddata loadedmetadata loadstart pause play playing progress ratechange resize seeked seeking stalled suspend timeupdate volumechange waiting".split(" "), ei = new Set("cancel close invalid load scroll toggle".split(" ").concat($r));
 	function ti(e, t, n) {
 		var r = e.type || "unknown-event";
-		e.currentTarget = n, it(r, t, void 0, e), e.currentTarget = null;
+		e.currentTarget = n, at(r, t, void 0, e), e.currentTarget = null;
 	}
 	function ni(e, t) {
 		t = !!(t & 4);
@@ -2020,7 +2020,7 @@ var n = /* @__PURE__ */ t(((e) => {
 				}
 			}
 		}
-		if (et) throw e = tt, et = !1, tt = null, e;
+		if (tt) throw e = nt, tt = !1, nt = null, e;
 	}
 	function ri(e, t) {
 		var n = t[ji];
@@ -2052,7 +2052,7 @@ var n = /* @__PURE__ */ t(((e) => {
 				break;
 			default: i = _n;
 		}
-		n = i.bind(null, t, n, e), i = void 0, !Ye || t !== "touchstart" && t !== "touchmove" && t !== "wheel" || (i = !0), r ? i === void 0 ? e.addEventListener(t, n, !0) : e.addEventListener(t, n, {
+		n = i.bind(null, t, n, e), i = void 0, !Xe || t !== "touchstart" && t !== "touchmove" && t !== "wheel" || (i = !0), r ? i === void 0 ? e.addEventListener(t, n, !0) : e.addEventListener(t, n, {
 			capture: !0,
 			passive: i
 		}) : i === void 0 ? e.addEventListener(t, n, !1) : e.addEventListener(t, n, { passive: i });
@@ -2081,8 +2081,8 @@ var n = /* @__PURE__ */ t(((e) => {
 			}
 			r = r.return;
 		}
-		qe(function() {
-			var r = a, i = ze(n), o = [];
+		Je(function() {
+			var r = a, i = Be(n), o = [];
 			a: {
 				var s = Jr.get(e);
 				if (s !== void 0) {
@@ -2163,7 +2163,7 @@ var n = /* @__PURE__ */ t(((e) => {
 					for (var p = r, m; p !== null;) {
 						m = p;
 						var h = m.stateNode;
-						if (m.tag === 5 && h !== null && (m = h, f !== null && (h = Je(p, f), h != null && u.push(li(p, h, m)))), d) break;
+						if (m.tag === 5 && h !== null && (m = h, f !== null && (h = Ye(p, f), h != null && u.push(li(p, h, m)))), d) break;
 						p = p.return;
 					}
 					0 < u.length && (s = new c(s, l, null, n, i), o.push({
@@ -2174,8 +2174,8 @@ var n = /* @__PURE__ */ t(((e) => {
 			}
 			if (!(t & 7)) {
 				a: {
-					if (s = e === "mouseover" || e === "pointerover", c = e === "mouseout" || e === "pointerout", s && n !== Re && (l = n.relatedTarget || n.fromElement) && (Pi(l) || l[Ai])) break a;
-					if ((c || s) && (s = i.window === i ? i : (s = i.ownerDocument) ? s.defaultView || s.parentWindow : window, c ? (l = n.relatedTarget || n.toElement, c = r, l = l ? Pi(l) : null, l !== null && (d = at(l), l !== d || l.tag !== 5 && l.tag !== 6) && (l = null)) : (c = null, l = r), c !== l)) {
+					if (s = e === "mouseover" || e === "pointerover", c = e === "mouseout" || e === "pointerout", s && n !== ze && (l = n.relatedTarget || n.fromElement) && (Pi(l) || l[Ai])) break a;
+					if ((c || s) && (s = i.window === i ? i : (s = i.ownerDocument) ? s.defaultView || s.parentWindow : window, c ? (l = n.relatedTarget || n.toElement, c = r, l = l ? Pi(l) : null, l !== null && (d = ot(l), l !== d || l.tag !== 5 && l.tag !== 6) && (l = null)) : (c = null, l = r), c !== l)) {
 						if (u = Ln, h = "onMouseLeave", f = "onMouseEnter", p = "mouse", (e === "pointerout" || e === "pointerover") && (u = qn, h = "onPointerLeave", f = "onPointerEnter", p = "pointer"), d = c == null ? s : Ii(c), m = l == null ? s : Ii(l), s = new u(h, p + "leave", c, n, i), s.target = d, s.relatedTarget = m, h = null, Pi(i) === r && (u = new u(f, p + "enter", l, n, i), u.target = m, u.relatedTarget = d, h = u), d = h, c && l) b: {
 							for (u = c, f = l, p = 0, m = u; m; m = ui(m)) p++;
 							for (m = 0, h = f; h; h = ui(h)) m++;
@@ -2262,7 +2262,7 @@ var n = /* @__PURE__ */ t(((e) => {
 	function K(e, t) {
 		for (var n = t + "Capture", r = []; e !== null;) {
 			var i = e, a = i.stateNode;
-			i.tag === 5 && a !== null && (i = a, a = Je(e, n), a != null && r.unshift(li(e, a, i)), a = Je(e, t), a != null && r.push(li(e, a, i))), e = e.return;
+			i.tag === 5 && a !== null && (i = a, a = Ye(e, n), a != null && r.unshift(li(e, a, i)), a = Ye(e, t), a != null && r.push(li(e, a, i))), e = e.return;
 		}
 		return r;
 	}
@@ -2277,7 +2277,7 @@ var n = /* @__PURE__ */ t(((e) => {
 		for (var a = t._reactName, o = []; n !== null && n !== r;) {
 			var s = n, c = s.alternate, l = s.stateNode;
 			if (c !== null && c === r) break;
-			s.tag === 5 && l !== null && (s = l, i ? (c = Je(n, a), c != null && o.unshift(li(n, c, s))) : i || (c = Je(n, a), c != null && o.push(li(n, c, s)))), n = n.return;
+			s.tag === 5 && l !== null && (s = l, i ? (c = Ye(n, a), c != null && o.unshift(li(n, c, s))) : i || (c = Ye(n, a), c != null && o.push(li(n, c, s)))), n = n.return;
 		}
 		o.length !== 0 && e.push({
 			event: t,
@@ -2437,7 +2437,7 @@ var n = /* @__PURE__ */ t(((e) => {
 				}
 				ea = null, ta = !1;
 			} catch (t) {
-				throw ea !== null && (ea = ea.slice(e + 1)), dt(_t, aa), t;
+				throw ea !== null && (ea = ea.slice(e + 1)), ft(vt, aa), t;
 			} finally {
 				Vt = t, na = !1;
 			}
@@ -2961,9 +2961,9 @@ var n = /* @__PURE__ */ t(((e) => {
 		switch (Hi(so, t), Hi(oo, e), Hi(ao, io), e = t.nodeType, e) {
 			case 9:
 			case 11:
-				t = (t = t.documentElement) ? t.namespaceURI : De(null, "");
+				t = (t = t.documentElement) ? t.namespaceURI : Oe(null, "");
 				break;
-			default: e = e === 8 ? t.parentNode : t, t = e.namespaceURI || null, e = e.tagName, t = De(t, e);
+			default: e = e === 8 ? t.parentNode : t, t = e.namespaceURI || null, e = e.tagName, t = Oe(t, e);
 		}
 		Vi(ao), Hi(ao, t);
 	}
@@ -2972,7 +2972,7 @@ var n = /* @__PURE__ */ t(((e) => {
 	}
 	function fo(e) {
 		co(so.current);
-		var t = co(ao.current), n = De(t, e.type);
+		var t = co(ao.current), n = Oe(t, e.type);
 		t !== n && (Hi(oo, e), Hi(ao, n));
 	}
 	function po(e) {
@@ -3461,7 +3461,7 @@ var n = /* @__PURE__ */ t(((e) => {
 	}
 	var _s = {
 		isMounted: function(e) {
-			return (e = e._reactInternals) ? at(e) === e : !1;
+			return (e = e._reactInternals) ? ot(e) === e : !1;
 		},
 		enqueueSetState: function(e, t, n) {
 			e = e._reactInternals;
@@ -3909,7 +3909,7 @@ var n = /* @__PURE__ */ t(((e) => {
 					break;
 				default: typeof i.onClick != "function" && typeof r.onClick == "function" && (e.onclick = gi);
 			}
-			Ie(n, r);
+			Le(n, r);
 			var o;
 			for (u in n = null, i) if (!r.hasOwnProperty(u) && i.hasOwnProperty(u) && i[u] != null) {
 				if (u === "style") {
@@ -4013,7 +4013,7 @@ var n = /* @__PURE__ */ t(((e) => {
 								break;
 							case "textarea": Te(r, o), ri("invalid", r);
 						}
-						for (var c in Ie(n, o), a = null, o) if (o.hasOwnProperty(c)) {
+						for (var c in Le(n, o), a = null, o) if (o.hasOwnProperty(c)) {
 							var l = o[c];
 							c === "children" ? typeof l == "string" ? r.textContent !== l && (!0 !== o.suppressHydrationWarning && hi(r.textContent, l, e), a = ["children", l]) : typeof l == "number" && r.textContent !== "" + l && (!0 !== o.suppressHydrationWarning && hi(r.textContent, l, e), a = ["children", "" + l]) : s.hasOwnProperty(c) && l != null && c === "onScroll" && ri("scroll", r);
 						}
@@ -4022,7 +4022,7 @@ var n = /* @__PURE__ */ t(((e) => {
 								pe(r), be(r, o, !0);
 								break;
 							case "textarea":
-								pe(r), Ee(r);
+								pe(r), De(r);
 								break;
 							case "select":
 							case "option": break;
@@ -4030,9 +4030,9 @@ var n = /* @__PURE__ */ t(((e) => {
 						}
 						r = a, t.updateQueue = r, r !== null && (t.flags |= 4);
 					} else {
-						c = a.nodeType === 9 ? a : a.ownerDocument, e === "http://www.w3.org/1999/xhtml" && (e = R(n)), e === "http://www.w3.org/1999/xhtml" ? n === "script" ? (e = c.createElement("div"), e.innerHTML = "<script><\/script>", e = e.removeChild(e.firstChild)) : typeof r.is == "string" ? e = c.createElement(n, { is: r.is }) : (e = c.createElement(n), n === "select" && (c = e, r.multiple ? c.multiple = !0 : r.size && (c.size = r.size))) : e = c.createElementNS(e, n), e[Oi] = t, e[ki] = r, nc(e, t, !1, !1), t.stateNode = e;
+						c = a.nodeType === 9 ? a : a.ownerDocument, e === "http://www.w3.org/1999/xhtml" && (e = L(n)), e === "http://www.w3.org/1999/xhtml" ? n === "script" ? (e = c.createElement("div"), e.innerHTML = "<script><\/script>", e = e.removeChild(e.firstChild)) : typeof r.is == "string" ? e = c.createElement(n, { is: r.is }) : (e = c.createElement(n), n === "select" && (c = e, r.multiple ? c.multiple = !0 : r.size && (c.size = r.size))) : e = c.createElementNS(e, n), e[Oi] = t, e[ki] = r, nc(e, t, !1, !1), t.stateNode = e;
 						a: {
-							switch (c = Le(n, r), n) {
+							switch (c = Re(n, r), n) {
 								case "dialog":
 									ri("cancel", e), ri("close", e), a = r;
 									break;
@@ -4071,16 +4071,16 @@ var n = /* @__PURE__ */ t(((e) => {
 									break;
 								default: a = r;
 							}
-							for (o in Ie(n, a), l = a, l) if (l.hasOwnProperty(o)) {
+							for (o in Le(n, a), l = a, l) if (l.hasOwnProperty(o)) {
 								var u = l[o];
-								o === "style" ? Pe(e, u) : o === "dangerouslySetInnerHTML" ? (u = u ? u.__html : void 0, u != null && ke(e, u)) : o === "children" ? typeof u == "string" ? (n !== "textarea" || u !== "") && Ae(e, u) : typeof u == "number" && Ae(e, "" + u) : o !== "suppressContentEditableWarning" && o !== "suppressHydrationWarning" && o !== "autoFocus" && (s.hasOwnProperty(o) ? u != null && o === "onScroll" && ri("scroll", e) : u != null && S(e, o, u, c));
+								o === "style" ? Fe(e, u) : o === "dangerouslySetInnerHTML" ? (u = u ? u.__html : void 0, u != null && Ae(e, u)) : o === "children" ? typeof u == "string" ? (n !== "textarea" || u !== "") && je(e, u) : typeof u == "number" && je(e, "" + u) : o !== "suppressContentEditableWarning" && o !== "suppressHydrationWarning" && o !== "autoFocus" && (s.hasOwnProperty(o) ? u != null && o === "onScroll" && ri("scroll", e) : u != null && S(e, o, u, c));
 							}
 							switch (n) {
 								case "input":
 									pe(e), be(e, r, !1);
 									break;
 								case "textarea":
-									pe(e), Ee(e);
+									pe(e), De(e);
 									break;
 								case "option":
 									r.value != null && e.setAttribute("value", "" + de(r.value));
@@ -4155,17 +4155,17 @@ var n = /* @__PURE__ */ t(((e) => {
 							}
 							e = e.sibling;
 						}
-						o.tail !== null && ht() > el && (t.flags |= 128, r = !0, ac(o, !1), t.lanes = 4194304);
+						o.tail !== null && gt() > el && (t.flags |= 128, r = !0, ac(o, !1), t.lanes = 4194304);
 					}
 				} else {
 					if (!r) {
 						if (e = ho(c), e !== null) {
 							if (t.flags |= 128, r = !0, n = e.updateQueue, n !== null && (t.updateQueue = n, t.flags |= 4), ac(o, !0), o.tail === null && o.tailMode === "hidden" && !c.alternate && !ya) return oc(t), null;
-						} else 2 * ht() - o.renderingStartTime > el && n !== 1073741824 && (t.flags |= 128, r = !0, ac(o, !1), t.lanes = 4194304);
+						} else 2 * gt() - o.renderingStartTime > el && n !== 1073741824 && (t.flags |= 128, r = !0, ac(o, !1), t.lanes = 4194304);
 					}
 					o.isBackwards ? (c.sibling = t.child, t.child = c) : (n = o.last, n === null ? t.child = c : n.sibling = c, o.last = c);
 				}
-				return o.tail === null ? (oc(t), null) : (t = o.tail, o.rendering = t, o.tail = t.sibling, o.renderingStartTime = ht(), t.sibling = null, n = mo.current, Hi(mo, r ? n & 1 | 2 : n & 1), t);
+				return o.tail === null ? (oc(t), null) : (t = o.tail, o.rendering = t, o.tail = t.sibling, o.renderingStartTime = gt(), t.sibling = null, n = mo.current, Hi(mo, r ? n & 1 | 2 : n & 1), t);
 			case 22:
 			case 23: return wl(), r = t.memoizedState !== null, e !== null && e.memoizedState !== null !== r && (t.flags |= 8192), r && t.mode & 1 ? Wc & 1073741824 && (oc(t), t.subtreeFlags & 6 && (t.flags |= 8192)) : oc(t), null;
 			case 24: return null;
@@ -4365,8 +4365,8 @@ var n = /* @__PURE__ */ t(((e) => {
 		for (n = n.child; n !== null;) Dc(e, t, n), n = n.sibling;
 	}
 	function Dc(e, t, n) {
-		if (Ct && typeof Ct.onCommitFiberUnmount == "function") try {
-			Ct.onCommitFiberUnmount(St, n);
+		if (B && typeof B.onCommitFiberUnmount == "function") try {
+			B.onCommitFiberUnmount(Ct, n);
 		} catch {}
 		switch (n.tag) {
 			case 5: uc || fc(n, t);
@@ -4478,7 +4478,7 @@ var n = /* @__PURE__ */ t(((e) => {
 				if (kc(t, e), jc(e), r & 512 && n !== null && fc(n, n.return), e.flags & 32) {
 					var a = e.stateNode;
 					try {
-						Ae(a, "");
+						je(a, "");
 					} catch (t) {
 						Rl(e, e.return, t);
 					}
@@ -4486,18 +4486,18 @@ var n = /* @__PURE__ */ t(((e) => {
 				if (r & 4 && (a = e.stateNode, a != null)) {
 					var o = e.memoizedProps, s = n === null ? o : n.memoizedProps, c = e.type, l = e.updateQueue;
 					if (e.updateQueue = null, l !== null) try {
-						c === "input" && o.type === "radio" && o.name != null && ve(a, o), Le(c, s);
-						var u = Le(c, o);
+						c === "input" && o.type === "radio" && o.name != null && ve(a, o), Re(c, s);
+						var u = Re(c, o);
 						for (s = 0; s < l.length; s += 2) {
 							var d = l[s], f = l[s + 1];
-							d === "style" ? Pe(a, f) : d === "dangerouslySetInnerHTML" ? ke(a, f) : d === "children" ? Ae(a, f) : S(a, d, f, u);
+							d === "style" ? Fe(a, f) : d === "dangerouslySetInnerHTML" ? Ae(a, f) : d === "children" ? je(a, f) : S(a, d, f, u);
 						}
 						switch (c) {
 							case "input":
 								ye(a, o);
 								break;
 							case "textarea":
-								L(a, o);
+								Ee(a, o);
 								break;
 							case "select":
 								var p = a._wrapperState.wasMultiple;
@@ -4533,7 +4533,7 @@ var n = /* @__PURE__ */ t(((e) => {
 				kc(t, e), jc(e);
 				break;
 			case 13:
-				kc(t, e), jc(e), a = e.child, a.flags & 8192 && (o = a.memoizedState !== null, a.stateNode.isHidden = o, !o || a.alternate !== null && a.alternate.memoizedState !== null || ($c = ht())), r & 4 && Oc(e);
+				kc(t, e), jc(e), a = e.child, a.flags & 8192 && (o = a.memoizedState !== null, a.stateNode.isHidden = o, !o || a.alternate !== null && a.alternate.memoizedState !== null || ($c = gt())), r & 4 && Oc(e);
 				break;
 			case 22:
 				if (d = n !== null && n.memoizedState !== null, e.mode & 1 ? (uc = (u = uc) || d, kc(t, e), uc = u) : kc(t, e), jc(e), r & 8192) {
@@ -4575,7 +4575,7 @@ var n = /* @__PURE__ */ t(((e) => {
 							if (d === null) {
 								d = f;
 								try {
-									a = f.stateNode, u ? (o = a.style, typeof o.setProperty == "function" ? o.setProperty("display", "none", "important") : o.display = "none") : (c = f.stateNode, l = f.memoizedProps.style, s = l != null && l.hasOwnProperty("display") ? l.display : null, c.style.display = Ne("display", s));
+									a = f.stateNode, u ? (o = a.style, typeof o.setProperty == "function" ? o.setProperty("display", "none", "important") : o.display = "none") : (c = f.stateNode, l = f.memoizedProps.style, s = l != null && l.hasOwnProperty("display") ? l.display : null, c.style.display = Pe("display", s));
 								} catch (t) {
 									Rl(e, e.return, t);
 								}
@@ -4623,7 +4623,7 @@ var n = /* @__PURE__ */ t(((e) => {
 				switch (r.tag) {
 					case 5:
 						var a = r.stateNode;
-						r.flags & 32 && (Ae(a, ""), r.flags &= -33), Cc(e, xc(e), a);
+						r.flags & 32 && (je(a, ""), r.flags &= -33), Cc(e, xc(e), a);
 						break;
 					case 3:
 					case 4:
@@ -4822,39 +4822,39 @@ var n = /* @__PURE__ */ t(((e) => {
 	}
 	var Lc = Math.ceil, Rc = C.ReactCurrentDispatcher, zc = C.ReactCurrentOwner, Bc = C.ReactCurrentBatchConfig, $ = 0, Vc = null, Hc = null, Uc = 0, Wc = 0, Gc = Bi(0), Kc = 0, qc = null, Jc = 0, Yc = 0, Xc = 0, Zc = null, Qc = null, $c = 0, el = Infinity, tl = null, nl = !1, rl = null, il = null, al = !1, ol = null, sl = 0, cl = 0, ll = null, ul = -1, dl = 0;
 	function fl() {
-		return $ & 6 ? ht() : ul === -1 ? ul = ht() : ul;
+		return $ & 6 ? gt() : ul === -1 ? ul = gt() : ul;
 	}
 	function pl(e) {
 		return e.mode & 1 ? $ & 2 && Uc !== 0 ? Uc & -Uc : ka.transition === null ? (e = Vt, e === 0 && (e = window.event, e = e === void 0 ? 16 : bn(e.type)), e) : (dl === 0 && (dl = It()), dl) : 1;
 	}
 	function ml(e, t, n, r) {
 		if (50 < cl) throw cl = 0, ll = null, Error(i(185));
-		Rt(e, n, r), $ & 2 && e === Vc || (e === Vc && (!($ & 2) && (Yc |= n), Kc === 4 && bl(e, Uc)), hl(e, r), n === 1 && $ === 0 && !(t.mode & 1) && (el = ht() + 500, ta && aa()));
+		Rt(e, n, r), $ & 2 && e === Vc || (e === Vc && (!($ & 2) && (Yc |= n), Kc === 4 && bl(e, Uc)), hl(e, r), n === 1 && $ === 0 && !(t.mode & 1) && (el = gt() + 500, ta && aa()));
 	}
 	function hl(e, t) {
 		var n = e.callbackNode;
 		Pt(e, t);
 		var r = Mt(e, e === Vc ? Uc : 0);
-		if (r === 0) n !== null && ft(n), e.callbackNode = null, e.callbackPriority = 0;
+		if (r === 0) n !== null && pt(n), e.callbackNode = null, e.callbackPriority = 0;
 		else if (t = r & -r, e.callbackPriority !== t) {
-			if (n != null && ft(n), t === 1) e.tag === 0 ? ia(xl.bind(null, e)) : ra(xl.bind(null, e)), Ci(function() {
+			if (n != null && pt(n), t === 1) e.tag === 0 ? ia(xl.bind(null, e)) : ra(xl.bind(null, e)), Ci(function() {
 				!($ & 6) && aa();
 			}), n = null;
 			else {
 				switch (Ht(r)) {
 					case 1:
-						n = _t;
-						break;
-					case 4:
 						n = vt;
 						break;
-					case 16:
+					case 4:
 						n = yt;
 						break;
-					case 536870912:
-						n = xt;
+					case 16:
+						n = bt;
 						break;
-					default: n = yt;
+					case 536870912:
+						n = St;
+						break;
+					default: n = bt;
 				}
 				n = Wl(n, gl.bind(null, e));
 			}
@@ -4873,7 +4873,7 @@ var n = /* @__PURE__ */ t(((e) => {
 			var a = $;
 			$ |= 2;
 			var o = Dl();
-			(Vc !== e || Uc !== t) && (tl = null, el = ht() + 500, Tl(e, t));
+			(Vc !== e || Uc !== t) && (tl = null, el = gt() + 500, Tl(e, t));
 			do
 				try {
 					jl();
@@ -4885,10 +4885,10 @@ var n = /* @__PURE__ */ t(((e) => {
 			Ba(), Rc.current = o, $ = a, Hc === null ? (Vc = null, Uc = 0, t = Kc) : t = 0;
 		}
 		if (t !== 0) {
-			if (t === 2 && (a = Ft(e), a !== 0 && (r = a, t = _l(e, a))), t === 1) throw n = qc, Tl(e, 0), bl(e, r), hl(e, ht()), n;
+			if (t === 2 && (a = Ft(e), a !== 0 && (r = a, t = _l(e, a))), t === 1) throw n = qc, Tl(e, 0), bl(e, r), hl(e, gt()), n;
 			if (t === 6) bl(e, r);
 			else {
-				if (a = e.current.alternate, !(r & 30) && !yl(a) && (t = kl(e, r), t === 2 && (o = Ft(e), o !== 0 && (r = o, t = _l(e, o))), t === 1)) throw n = qc, Tl(e, 0), bl(e, r), hl(e, ht()), n;
+				if (a = e.current.alternate, !(r & 30) && !yl(a) && (t = kl(e, r), t === 2 && (o = Ft(e), o !== 0 && (r = o, t = _l(e, o))), t === 1)) throw n = qc, Tl(e, 0), bl(e, r), hl(e, gt()), n;
 				switch (e.finishedWork = a, e.finishedLanes = r, t) {
 					case 0:
 					case 1: throw Error(i(345));
@@ -4896,7 +4896,7 @@ var n = /* @__PURE__ */ t(((e) => {
 						Pl(e, Qc, tl);
 						break;
 					case 3:
-						if (bl(e, r), (r & 130023424) === r && (t = $c + 500 - ht(), 10 < t)) {
+						if (bl(e, r), (r & 130023424) === r && (t = $c + 500 - gt(), 10 < t)) {
 							if (Mt(e, 0) !== 0) break;
 							if (a = e.suspendedLanes, (a & r) !== r) {
 								fl(), e.pingedLanes |= e.suspendedLanes & a;
@@ -4913,7 +4913,7 @@ var n = /* @__PURE__ */ t(((e) => {
 							var s = 31 - Tt(r);
 							o = 1 << s, s = t[s], s > a && (a = s), r &= ~o;
 						}
-						if (r = a, r = ht() - r, r = (120 > r ? 120 : 480 > r ? 480 : 1080 > r ? 1080 : 1920 > r ? 1920 : 3e3 > r ? 3e3 : 4320 > r ? 4320 : 1960 * Lc(r / 1960)) - r, 10 < r) {
+						if (r = a, r = gt() - r, r = (120 > r ? 120 : 480 > r ? 480 : 1080 > r ? 1080 : 1920 > r ? 1920 : 3e3 > r ? 3e3 : 4320 > r ? 4320 : 1960 * Lc(r / 1960)) - r, 10 < r) {
 							e.timeoutHandle = bi(Pl.bind(null, e, Qc, tl), r);
 							break;
 						}
@@ -4926,7 +4926,7 @@ var n = /* @__PURE__ */ t(((e) => {
 				}
 			}
 		}
-		return hl(e, ht()), e.callbackNode === n ? gl.bind(null, e) : null;
+		return hl(e, gt()), e.callbackNode === n ? gl.bind(null, e) : null;
 	}
 	function _l(e, t) {
 		var n = Zc;
@@ -4971,15 +4971,15 @@ var n = /* @__PURE__ */ t(((e) => {
 		if ($ & 6) throw Error(i(327));
 		Il();
 		var t = Mt(e, 0);
-		if (!(t & 1)) return hl(e, ht()), null;
+		if (!(t & 1)) return hl(e, gt()), null;
 		var n = kl(e, t);
 		if (e.tag !== 0 && n === 2) {
 			var r = Ft(e);
 			r !== 0 && (t = r, n = _l(e, r));
 		}
-		if (n === 1) throw n = qc, Tl(e, 0), bl(e, t), hl(e, ht()), n;
+		if (n === 1) throw n = qc, Tl(e, 0), bl(e, t), hl(e, gt()), n;
 		if (n === 6) throw Error(i(345));
-		return e.finishedWork = e.current.alternate, e.finishedLanes = t, Pl(e, Qc, tl), hl(e, ht()), null;
+		return e.finishedWork = e.current.alternate, e.finishedLanes = t, Pl(e, Qc, tl), hl(e, gt()), null;
 	}
 	function Sl(e, t) {
 		var n = $;
@@ -4987,7 +4987,7 @@ var n = /* @__PURE__ */ t(((e) => {
 		try {
 			return e(t);
 		} finally {
-			$ = n, $ === 0 && (el = ht() + 500, ta && aa());
+			$ = n, $ === 0 && (el = gt() + 500, ta && aa());
 		}
 	}
 	function Cl(e) {
@@ -5151,7 +5151,7 @@ var n = /* @__PURE__ */ t(((e) => {
 		for (; Hc !== null;) Ml(Hc);
 	}
 	function jl() {
-		for (; Hc !== null && !pt();) Ml(Hc);
+		for (; Hc !== null && !mt();) Ml(Hc);
 	}
 	function Ml(e) {
 		var t = Ul(e.alternate, e, Wc);
@@ -5203,16 +5203,16 @@ var n = /* @__PURE__ */ t(((e) => {
 		if (e.finishedWork = null, e.finishedLanes = 0, n === e.current) throw Error(i(177));
 		e.callbackNode = null, e.callbackPriority = 0;
 		var o = n.lanes | n.childLanes;
-		if (zt(e, o), e === Vc && (Hc = Vc = null, Uc = 0), !(n.subtreeFlags & 2064) && !(n.flags & 2064) || al || (al = !0, Wl(yt, function() {
+		if (zt(e, o), e === Vc && (Hc = Vc = null, Uc = 0), !(n.subtreeFlags & 2064) && !(n.flags & 2064) || al || (al = !0, Wl(bt, function() {
 			return Il(), null;
 		})), o = !!(n.flags & 15990), n.subtreeFlags & 15990 || o) {
 			o = Bc.transition, Bc.transition = null;
 			var s = Vt;
 			Vt = 1;
 			var c = $;
-			$ |= 4, zc.current = null, hc(e, n), Ac(n, e), Mr(vi), mn = !!_i, vi = _i = null, e.current = n, Mc(n, e, a), mt(), $ = c, Vt = s, Bc.transition = o;
+			$ |= 4, zc.current = null, hc(e, n), Ac(n, e), Mr(vi), mn = !!_i, vi = _i = null, e.current = n, Mc(n, e, a), ht(), $ = c, Vt = s, Bc.transition = o;
 		} else e.current = n;
-		if (al && (al = !1, ol = e, sl = a), o = e.pendingLanes, o === 0 && (il = null), wt(n.stateNode, r), hl(e, ht()), t !== null) for (r = e.onRecoverableError, n = 0; n < t.length; n++) a = t[n], r(a.value, {
+		if (al && (al = !1, ol = e, sl = a), o = e.pendingLanes, o === 0 && (il = null), wt(n.stateNode, r), hl(e, gt()), t !== null) for (r = e.onRecoverableError, n = 0; n < t.length; n++) a = t[n], r(a.value, {
 			componentStack: a.stack,
 			digest: a.digest
 		});
@@ -5314,8 +5314,8 @@ var n = /* @__PURE__ */ t(((e) => {
 							Q = c.return;
 						}
 					}
-					if ($ = a, aa(), Ct && typeof Ct.onPostCommitFiberRoot == "function") try {
-						Ct.onPostCommitFiberRoot(St, e);
+					if ($ = a, aa(), B && typeof B.onPostCommitFiberRoot == "function") try {
+						B.onPostCommitFiberRoot(Ct, e);
 					} catch {}
 					r = !0;
 				}
@@ -5348,7 +5348,7 @@ var n = /* @__PURE__ */ t(((e) => {
 	}
 	function zl(e, t, n) {
 		var r = e.pingCache;
-		r !== null && r.delete(t), t = fl(), e.pingedLanes |= e.suspendedLanes & n, Vc === e && (Uc & n) === n && (Kc === 4 || Kc === 3 && (Uc & 130023424) === Uc && 500 > ht() - $c ? Tl(e, 0) : Xc |= n), hl(e, t);
+		r !== null && r.delete(t), t = fl(), e.pingedLanes |= e.suspendedLanes & n, Vc === e && (Uc & n) === n && (Kc === 4 || Kc === 3 && (Uc & 130023424) === Uc && 500 > gt() - $c ? Tl(e, 0) : Xc |= n), hl(e, t);
 	}
 	function Bl(e, t) {
 		t === 0 && (e.mode & 1 ? (t = At, At <<= 1, !(At & 130023424) && (At = 4194304)) : t = 1);
@@ -5511,7 +5511,7 @@ var n = /* @__PURE__ */ t(((e) => {
 		throw Error(i(156, t.tag));
 	};
 	function Wl(e, t) {
-		return dt(e, t);
+		return ft(e, t);
 	}
 	function Gl(e, t, n, r) {
 		this.tag = e, this.key = n, this.sibling = this.child = this.return = this.stateNode = this.type = this.elementType = null, this.index = 0, this.ref = null, this.pendingProps = t, this.dependencies = this.memoizedState = this.updateQueue = this.memoizedProps = null, this.mode = r, this.subtreeFlags = this.flags = 0, this.deletions = null, this.childLanes = this.lanes = 0, this.alternate = null;
@@ -5614,7 +5614,7 @@ var n = /* @__PURE__ */ t(((e) => {
 		if (!e) return Ui;
 		e = e._reactInternals;
 		a: {
-			if (at(e) !== e || e.tag !== 1) throw Error(i(170));
+			if (ot(e) !== e || e.tag !== 1) throw Error(i(170));
 			var t = e;
 			do {
 				switch (t.tag) {
@@ -5750,7 +5750,7 @@ var n = /* @__PURE__ */ t(((e) => {
 				var t = e.stateNode;
 				if (t.current.memoizedState.isDehydrated) {
 					var n = jt(t.pendingLanes);
-					n !== 0 && (Bt(t, n | 1), hl(t, ht()), !($ & 6) && (el = ht() + 500, aa()));
+					n !== 0 && (Bt(t, n | 1), hl(t, gt()), !($ & 6) && (el = gt() + 500, aa()));
 				}
 				break;
 			case 13: Cl(function() {
@@ -5777,7 +5777,7 @@ var n = /* @__PURE__ */ t(((e) => {
 		} finally {
 			Vt = n;
 		}
-	}, Be = function(e, t, n) {
+	}, Ve = function(e, t, n) {
 		switch (t) {
 			case "input":
 				if (ye(e, n), t = n.name, n.type === "radio" && t != null) {
@@ -5793,19 +5793,19 @@ var n = /* @__PURE__ */ t(((e) => {
 				}
 				break;
 			case "textarea":
-				L(e, n);
+				Ee(e, n);
 				break;
 			case "select": t = n.value, t != null && Ce(e, !!n.multiple, t, !1);
 		}
-	}, We = Sl, Ge = Cl;
+	}, Ge = Sl, Ke = Cl;
 	var yu = {
 		usingClientEntryPoint: !1,
 		Events: [
 			Fi,
 			Ii,
 			Li,
-			Ue,
-			B,
+			We,
+			z,
 			Sl
 		]
 	}, bu = {
@@ -5829,7 +5829,7 @@ var n = /* @__PURE__ */ t(((e) => {
 		scheduleUpdate: null,
 		currentDispatcherRef: C.ReactCurrentDispatcher,
 		findHostInstanceByFiber: function(e) {
-			return e = lt(e), e === null ? null : e.stateNode;
+			return e = ut(e), e === null ? null : e.stateNode;
 		},
 		findFiberByHostInstance: bu.findFiberByHostInstance || uu,
 		findHostInstancesForRefresh: null,
@@ -5842,7 +5842,7 @@ var n = /* @__PURE__ */ t(((e) => {
 	if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ < "u") {
 		var Su = __REACT_DEVTOOLS_GLOBAL_HOOK__;
 		if (!Su.isDisabled && Su.supportsFiber) try {
-			St = Su.inject(xu), Ct = Su;
+			Ct = Su.inject(xu), B = Su;
 		} catch {}
 	}
 	e.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED = yu, e.createPortal = function(e, t) {
@@ -5858,7 +5858,7 @@ var n = /* @__PURE__ */ t(((e) => {
 		if (e.nodeType === 1) return e;
 		var t = e._reactInternals;
 		if (t === void 0) throw typeof e.render == "function" ? Error(i(188)) : (e = Object.keys(e).join(","), Error(i(268, e)));
-		return e = lt(t), e = e === null ? null : e.stateNode, e;
+		return e = ut(t), e = e === null ? null : e.stateNode, e;
 	}, e.flushSync = function(e) {
 		return Cl(e);
 	}, e.hydrate = function(e, t, n) {
@@ -7511,7 +7511,7 @@ var oe = function() {
 		}
 		this.videoElement.removeAttribute("src");
 	}, e;
-}(), L = function() {
+}(), Ee = function() {
 	function e(e, t, n, r, i, a) {
 		n === void 0 && (n = t == null ? 0 : 8 * t.length), a === void 0 && (a = T.currentTimeMillis()), this.text = e, this.rawBytes = t, this.numBits = n, this.resultPoints = r, this.format = i, this.timestamp = a, this.text = e, this.rawBytes = t, this.numBits = n ?? (t == null ? 0 : 8 * t.length), this.resultPoints = r, this.format = i, this.resultMetadata = null, this.timestamp = a ?? T.currentTimeMillis();
 	}
@@ -7543,15 +7543,15 @@ var oe = function() {
 	}, e.prototype.toString = function() {
 		return this.text;
 	}, e;
-}(), Ee;
+}(), De;
 (function(e) {
 	e[e.AZTEC = 0] = "AZTEC", e[e.CODABAR = 1] = "CODABAR", e[e.CODE_39 = 2] = "CODE_39", e[e.CODE_93 = 3] = "CODE_93", e[e.CODE_128 = 4] = "CODE_128", e[e.DATA_MATRIX = 5] = "DATA_MATRIX", e[e.EAN_8 = 6] = "EAN_8", e[e.EAN_13 = 7] = "EAN_13", e[e.ITF = 8] = "ITF", e[e.MAXICODE = 9] = "MAXICODE", e[e.PDF_417 = 10] = "PDF_417", e[e.QR_CODE = 11] = "QR_CODE", e[e.RSS_14 = 12] = "RSS_14", e[e.RSS_EXPANDED = 13] = "RSS_EXPANDED", e[e.UPC_A = 14] = "UPC_A", e[e.UPC_E = 15] = "UPC_E", e[e.UPC_EAN_EXTENSION = 16] = "UPC_EAN_EXTENSION";
-})(Ee ||= {});
-var R = Ee, De;
+})(De ||= {});
+var L = De, Oe;
 (function(e) {
 	e[e.OTHER = 0] = "OTHER", e[e.ORIENTATION = 1] = "ORIENTATION", e[e.BYTE_SEGMENTS = 2] = "BYTE_SEGMENTS", e[e.ERROR_CORRECTION_LEVEL = 3] = "ERROR_CORRECTION_LEVEL", e[e.ISSUE_NUMBER = 4] = "ISSUE_NUMBER", e[e.SUGGESTED_PRICE = 5] = "SUGGESTED_PRICE", e[e.POSSIBLE_COUNTRY = 6] = "POSSIBLE_COUNTRY", e[e.UPC_EAN_EXTENSION = 7] = "UPC_EAN_EXTENSION", e[e.PDF417_EXTRA_METADATA = 8] = "PDF417_EXTRA_METADATA", e[e.STRUCTURED_APPEND_SEQUENCE = 9] = "STRUCTURED_APPEND_SEQUENCE", e[e.STRUCTURED_APPEND_PARITY = 10] = "STRUCTURED_APPEND_PARITY";
-})(De ||= {});
-var Oe = De, ke = function() {
+})(Oe ||= {});
+var ke = Oe, Ae = function() {
 	function e(e, t, n, r, i, a) {
 		i === void 0 && (i = -1), a === void 0 && (a = -1), this.rawBytes = e, this.text = t, this.byteSegments = n, this.ecLevel = r, this.structuredAppendSequenceNumber = i, this.structuredAppendParity = a, this.numBits = e == null ? 0 : 8 * e.length;
 	}
@@ -7586,7 +7586,7 @@ var Oe = De, ke = function() {
 	}, e.prototype.getStructuredAppendSequenceNumber = function() {
 		return this.structuredAppendSequenceNumber;
 	}, e;
-}(), Ae = function() {
+}(), je = function() {
 	function e() {}
 	return e.prototype.exp = function(e) {
 		return this.expTable[e];
@@ -7596,7 +7596,7 @@ var Oe = De, ke = function() {
 	}, e.addOrSubtract = function(e, t) {
 		return e ^ t;
 	}, e;
-}(), je = function() {
+}(), Me = function() {
 	function e(e, t) {
 		if (t.length === 0) throw new b();
 		this.field = e;
@@ -7621,12 +7621,12 @@ var Oe = De, ke = function() {
 			n = 0;
 			for (var r = 0, i = t.length; r !== i; r++) {
 				var a = t[r];
-				n = Ae.addOrSubtract(n, a);
+				n = je.addOrSubtract(n, a);
 			}
 			return n;
 		}
 		n = t[0];
-		for (var o = t.length, s = this.field, r = 1; r < o; r++) n = Ae.addOrSubtract(s.multiply(e, n), t[r]);
+		for (var o = t.length, s = this.field, r = 1; r < o; r++) n = je.addOrSubtract(s.multiply(e, n), t[r]);
 		return n;
 	}, e.prototype.addOrSubtract = function(t) {
 		if (!this.field.equals(t.field)) throw new b("GenericGFPolys do not have same GenericGF field");
@@ -7639,12 +7639,12 @@ var Oe = De, ke = function() {
 		}
 		var a = new Int32Array(r.length), o = r.length - n.length;
 		T.arraycopy(r, 0, a, 0, o);
-		for (var s = o; s < r.length; s++) a[s] = Ae.addOrSubtract(n[s - o], r[s]);
+		for (var s = o; s < r.length; s++) a[s] = je.addOrSubtract(n[s - o], r[s]);
 		return new e(this.field, a);
 	}, e.prototype.multiply = function(t) {
 		if (!this.field.equals(t.field)) throw new b("GenericGFPolys do not have same GenericGF field");
 		if (this.isZero() || t.isZero()) return this.field.getZero();
-		for (var n = this.coefficients, r = n.length, i = t.coefficients, a = i.length, o = new Int32Array(r + a - 1), s = this.field, c = 0; c < r; c++) for (var l = n[c], u = 0; u < a; u++) o[c + u] = Ae.addOrSubtract(o[c + u], s.multiply(l, i[u]));
+		for (var n = this.coefficients, r = n.length, i = t.coefficients, a = i.length, o = new Int32Array(r + a - 1), s = this.field, c = 0; c < r; c++) for (var l = n[c], u = 0; u < a; u++) o[c + u] = je.addOrSubtract(o[c + u], s.multiply(l, i[u]));
 		return new e(s, o);
 	}, e.prototype.multiplyScalar = function(t) {
 		if (t === 0) return this.field.getZero();
@@ -7677,7 +7677,7 @@ var Oe = De, ke = function() {
 		}
 		return e;
 	}, e;
-}(), Me = (function() {
+}(), Ne = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -7692,13 +7692,13 @@ var Oe = De, ke = function() {
 		}
 		t.prototype = n === null ? Object.create(n) : (r.prototype = n.prototype, new r());
 	};
-})(), Ne = function(e) {
-	Me(t, e);
+})(), Pe = function(e) {
+	Ne(t, e);
 	function t() {
 		return e !== null && e.apply(this, arguments) || this;
 	}
 	return t.kind = "ArithmeticException", t;
-}(g), Pe = (function() {
+}(g), Fe = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -7713,15 +7713,15 @@ var Oe = De, ke = function() {
 		}
 		t.prototype = n === null ? Object.create(n) : (r.prototype = n.prototype, new r());
 	};
-})(), Fe = function(e) {
-	Pe(t, e);
+})(), Ie = function(e) {
+	Fe(t, e);
 	function t(t, n, r) {
 		var i = e.call(this) || this;
 		i.primitive = t, i.size = n, i.generatorBase = r;
 		for (var a = new Int32Array(n), o = 1, s = 0; s < n; s++) a[s] = o, o *= 2, o >= n && (o ^= t, o &= n - 1);
 		i.expTable = a;
 		for (var c = new Int32Array(n), s = 0; s < n - 1; s++) c[a[s]] = s;
-		return i.logTable = c, i.zero = new je(i, Int32Array.from([0])), i.one = new je(i, Int32Array.from([1])), i;
+		return i.logTable = c, i.zero = new Me(i, Int32Array.from([0])), i.one = new Me(i, Int32Array.from([1])), i;
 	}
 	return t.prototype.getZero = function() {
 		return this.zero;
@@ -7731,9 +7731,9 @@ var Oe = De, ke = function() {
 		if (e < 0) throw new b();
 		if (t === 0) return this.zero;
 		var n = new Int32Array(e + 1);
-		return n[0] = t, new je(this, n);
+		return n[0] = t, new Me(this, n);
 	}, t.prototype.inverse = function(e) {
-		if (e === 0) throw new Ne();
+		if (e === 0) throw new Pe();
 		return this.expTable[this.size - this.logTable[e] - 1];
 	}, t.prototype.multiply = function(e, t) {
 		return e === 0 || t === 0 ? 0 : this.expTable[(this.logTable[e] + this.logTable[t]) % (this.size - 1)];
@@ -7746,7 +7746,7 @@ var Oe = De, ke = function() {
 	}, t.prototype.equals = function(e) {
 		return e === this;
 	}, t.AZTEC_DATA_12 = new t(4201, 4096, 1), t.AZTEC_DATA_10 = new t(1033, 1024, 1), t.AZTEC_DATA_6 = new t(67, 64, 1), t.AZTEC_PARAM = new t(19, 16, 1), t.QR_CODE_FIELD_256 = new t(285, 256, 0), t.DATA_MATRIX_FIELD_256 = new t(301, 256, 1), t.AZTEC_DATA_8 = t.DATA_MATRIX_FIELD_256, t.MAXICODE_FIELD_64 = t.AZTEC_DATA_6, t;
-}(Ae), Ie = (function() {
+}(je), Le = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -7761,13 +7761,13 @@ var Oe = De, ke = function() {
 		}
 		t.prototype = n === null ? Object.create(n) : (r.prototype = n.prototype, new r());
 	};
-})(), Le = function(e) {
-	Ie(t, e);
+})(), Re = function(e) {
+	Le(t, e);
 	function t() {
 		return e !== null && e.apply(this, arguments) || this;
 	}
 	return t.kind = "ReedSolomonException", t;
-}(g), Re = (function() {
+}(g), ze = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -7782,25 +7782,25 @@ var Oe = De, ke = function() {
 		}
 		t.prototype = n === null ? Object.create(n) : (r.prototype = n.prototype, new r());
 	};
-})(), ze = function(e) {
-	Re(t, e);
+})(), Be = function(e) {
+	ze(t, e);
 	function t() {
 		return e !== null && e.apply(this, arguments) || this;
 	}
 	return t.kind = "IllegalStateException", t;
-}(g), Be = function() {
+}(g), Ve = function() {
 	function e(e) {
 		this.field = e;
 	}
 	return e.prototype.decode = function(e, t) {
-		for (var n = this.field, r = new je(n, e), i = new Int32Array(t), a = !0, o = 0; o < t; o++) {
+		for (var n = this.field, r = new Me(n, e), i = new Int32Array(t), a = !0, o = 0; o < t; o++) {
 			var s = r.evaluateAt(n.exp(o + n.getGeneratorBase()));
 			i[i.length - 1 - o] = s, s !== 0 && (a = !1);
 		}
-		if (!a) for (var c = new je(n, i), l = this.runEuclideanAlgorithm(n.buildMonomial(t, 1), c, t), u = l[0], d = l[1], f = this.findErrorLocations(u), p = this.findErrorMagnitudes(d, f), o = 0; o < f.length; o++) {
+		if (!a) for (var c = new Me(n, i), l = this.runEuclideanAlgorithm(n.buildMonomial(t, 1), c, t), u = l[0], d = l[1], f = this.findErrorLocations(u), p = this.findErrorMagnitudes(d, f), o = 0; o < f.length; o++) {
 			var m = e.length - 1 - n.log(f[o]);
-			if (m < 0) throw new Le("Bad error location");
-			e[m] = Fe.addOrSubtract(e[m], p[o]);
+			if (m < 0) throw new Re("Bad error location");
+			e[m] = Ie.addOrSubtract(e[m], p[o]);
 		}
 	}, e.prototype.runEuclideanAlgorithm = function(e, t, n) {
 		if (e.getDegree() < t.getDegree()) {
@@ -7809,23 +7809,23 @@ var Oe = De, ke = function() {
 		}
 		for (var i = this.field, a = e, o = t, s = i.getZero(), c = i.getOne(); o.getDegree() >= (n / 2 | 0);) {
 			var l = a, u = s;
-			if (a = o, s = c, a.isZero()) throw new Le("r_{i-1} was zero");
+			if (a = o, s = c, a.isZero()) throw new Re("r_{i-1} was zero");
 			o = l;
 			for (var d = i.getZero(), f = a.getCoefficient(a.getDegree()), p = i.inverse(f); o.getDegree() >= a.getDegree() && !o.isZero();) {
 				var m = o.getDegree() - a.getDegree(), h = i.multiply(o.getCoefficient(o.getDegree()), p);
 				d = d.addOrSubtract(i.buildMonomial(m, h)), o = o.addOrSubtract(a.multiplyByMonomial(m, h));
 			}
-			if (c = d.multiply(s).addOrSubtract(u), o.getDegree() >= a.getDegree()) throw new ze("Division algorithm failed to reduce polynomial?");
+			if (c = d.multiply(s).addOrSubtract(u), o.getDegree() >= a.getDegree()) throw new Be("Division algorithm failed to reduce polynomial?");
 		}
 		var g = c.getCoefficient(0);
-		if (g === 0) throw new Le("sigmaTilde(0) was zero");
+		if (g === 0) throw new Re("sigmaTilde(0) was zero");
 		var _ = i.inverse(g);
 		return [c.multiplyScalar(_), o.multiplyScalar(_)];
 	}, e.prototype.findErrorLocations = function(e) {
 		var t = e.getDegree();
 		if (t === 1) return Int32Array.from([e.getCoefficient(1)]);
 		for (var n = new Int32Array(t), r = 0, i = this.field, a = 1; a < i.getSize() && r < t; a++) e.evaluateAt(a) === 0 && (n[r] = i.inverse(a), r++);
-		if (r !== t) throw new Le("Error locator degree does not match number of roots");
+		if (r !== t) throw new Re("Error locator degree does not match number of roots");
 		return n;
 	}, e.prototype.findErrorMagnitudes = function(e, t) {
 		for (var n = t.length, r = new Int32Array(n), i = this.field, a = 0; a < n; a++) {
@@ -7837,20 +7837,20 @@ var Oe = De, ke = function() {
 		}
 		return r;
 	}, e;
-}(), Ve;
+}(), He;
 (function(e) {
 	e[e.UPPER = 0] = "UPPER", e[e.LOWER = 1] = "LOWER", e[e.MIXED = 2] = "MIXED", e[e.DIGIT = 3] = "DIGIT", e[e.PUNCT = 4] = "PUNCT", e[e.BINARY = 5] = "BINARY";
-})(Ve ||= {});
-var He = function() {
+})(He ||= {});
+var Ue = function() {
 	function e() {}
 	return e.prototype.decode = function(t) {
 		this.ddata = t;
-		var n = t.getBits(), r = this.extractBits(n), i = this.correctBits(r), a = new ke(e.convertBoolArrayToByteArray(i), e.getEncodedData(i), null, null);
+		var n = t.getBits(), r = this.extractBits(n), i = this.correctBits(r), a = new Ae(e.convertBoolArrayToByteArray(i), e.getEncodedData(i), null, null);
 		return a.setNumBits(i.length), a;
 	}, e.highLevelDecode = function(e) {
 		return this.getEncodedData(e);
 	}, e.getEncodedData = function(t) {
-		for (var n = t.length, r = Ve.UPPER, i = Ve.UPPER, a = "", o = 0; o < n;) if (i === Ve.BINARY) {
+		for (var n = t.length, r = He.UPPER, i = He.UPPER, a = "", o = 0; o < n;) if (i === He.BINARY) {
 			if (n - o < 5) break;
 			var s = e.readCode(t, o, 5);
 			if (o += 5, s === 0) {
@@ -7867,7 +7867,7 @@ var He = function() {
 			}
 			i = r;
 		} else {
-			var u = i === Ve.DIGIT ? 4 : 5;
+			var u = i === He.DIGIT ? 4 : 5;
 			if (n - o < u) break;
 			var l = e.readCode(t, o, u);
 			o += u;
@@ -7877,30 +7877,30 @@ var He = function() {
 		return a;
 	}, e.getTable = function(e) {
 		switch (e) {
-			case "L": return Ve.LOWER;
-			case "P": return Ve.PUNCT;
-			case "M": return Ve.MIXED;
-			case "D": return Ve.DIGIT;
-			case "B": return Ve.BINARY;
-			default: return Ve.UPPER;
+			case "L": return He.LOWER;
+			case "P": return He.PUNCT;
+			case "M": return He.MIXED;
+			case "D": return He.DIGIT;
+			case "B": return He.BINARY;
+			default: return He.UPPER;
 		}
 	}, e.getCharacter = function(t, n) {
 		switch (t) {
-			case Ve.UPPER: return e.UPPER_TABLE[n];
-			case Ve.LOWER: return e.LOWER_TABLE[n];
-			case Ve.MIXED: return e.MIXED_TABLE[n];
-			case Ve.PUNCT: return e.PUNCT_TABLE[n];
-			case Ve.DIGIT: return e.DIGIT_TABLE[n];
-			default: throw new ze("Bad table");
+			case He.UPPER: return e.UPPER_TABLE[n];
+			case He.LOWER: return e.LOWER_TABLE[n];
+			case He.MIXED: return e.MIXED_TABLE[n];
+			case He.PUNCT: return e.PUNCT_TABLE[n];
+			case He.DIGIT: return e.DIGIT_TABLE[n];
+			default: throw new Be("Bad table");
 		}
 	}, e.prototype.correctBits = function(t) {
 		var n, r;
-		this.ddata.getNbLayers() <= 2 ? (r = 6, n = Fe.AZTEC_DATA_6) : this.ddata.getNbLayers() <= 8 ? (r = 8, n = Fe.AZTEC_DATA_8) : this.ddata.getNbLayers() <= 22 ? (r = 10, n = Fe.AZTEC_DATA_10) : (r = 12, n = Fe.AZTEC_DATA_12);
+		this.ddata.getNbLayers() <= 2 ? (r = 6, n = Ie.AZTEC_DATA_6) : this.ddata.getNbLayers() <= 8 ? (r = 8, n = Ie.AZTEC_DATA_8) : this.ddata.getNbLayers() <= 22 ? (r = 10, n = Ie.AZTEC_DATA_10) : (r = 12, n = Ie.AZTEC_DATA_12);
 		var i = this.ddata.getNbDatablocks(), a = t.length / r;
 		if (a < i) throw new M();
 		for (var o = t.length % r, s = new Int32Array(a), c = 0; c < a; c++, o += r) s[c] = e.readCode(t, o, r);
 		try {
-			new Be(n).decode(s, a - i);
+			new Ve(n).decode(s, a - i);
 		} catch (e) {
 			throw new M(e);
 		}
@@ -7989,7 +7989,7 @@ var He = function() {
 		"CTRL_UL",
 		"CTRL_US"
 	], e;
-}(), z = function() {
+}(), R = function() {
 	function e() {}
 	return e.round = function(e) {
 		return isNaN(e) ? 0 : e <= -(2 ** 53 - 1) ? -(2 ** 53 - 1) : e >= 2 ** 53 - 1 ? 2 ** 53 - 1 : e + (e < 0 ? -.5 : .5) | 0;
@@ -8003,12 +8003,12 @@ var He = function() {
 		}
 		return t;
 	}, e;
-}(), Ue = function() {
+}(), We = function() {
 	function e() {}
 	return e.floatToIntBits = function(e) {
 		return e;
 	}, e.MAX_VALUE = 2 ** 53 - 1, e;
-}(), B = function() {
+}(), z = function() {
 	function e(e, t) {
 		this.x = e, this.y = t;
 	}
@@ -8023,7 +8023,7 @@ var He = function() {
 		}
 		return !1;
 	}, e.prototype.hashCode = function() {
-		return 31 * Ue.floatToIntBits(this.x) + Ue.floatToIntBits(this.y);
+		return 31 * We.floatToIntBits(this.x) + We.floatToIntBits(this.y);
 	}, e.prototype.toString = function() {
 		return "(" + this.x + "," + this.y + ")";
 	}, e.orderBestPatterns = function(e) {
@@ -8034,12 +8034,12 @@ var He = function() {
 		}
 		e[0] = i, e[1] = a, e[2] = o;
 	}, e.distance = function(e, t) {
-		return z.distance(e.x, e.y, t.x, t.y);
+		return R.distance(e.x, e.y, t.x, t.y);
 	}, e.crossProductZ = function(e, t, n) {
 		var r = t.x, i = t.y;
 		return (n.x - r) * (e.y - i) - (n.y - i) * (e.x - r);
 	}, e;
-}(), We = function() {
+}(), Ge = function() {
 	function e(e, t) {
 		this.bits = e, this.points = t;
 	}
@@ -8048,7 +8048,7 @@ var He = function() {
 	}, e.prototype.getPoints = function() {
 		return this.points;
 	}, e;
-}(), Ge = (function() {
+}(), Ke = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -8063,8 +8063,8 @@ var He = function() {
 		}
 		t.prototype = n === null ? Object.create(n) : (r.prototype = n.prototype, new r());
 	};
-})(), Ke = function(e) {
-	Ge(t, e);
+})(), qe = function(e) {
+	Ke(t, e);
 	function t(t, n, r, i, a) {
 		var o = e.call(this, t, n) || this;
 		return o.compact = r, o.nbDatablocks = i, o.nbLayers = a, o;
@@ -8076,7 +8076,7 @@ var He = function() {
 	}, t.prototype.isCompact = function() {
 		return this.compact;
 	}, t;
-}(We), qe = function() {
+}(Ge), Je = function() {
 	function e(t, n, r, i) {
 		this.image = t, this.height = t.getHeight(), this.width = t.getWidth(), n ??= e.INIT_SIZE, r ??= t.getWidth() / 2 | 0, i ??= t.getHeight() / 2 | 0;
 		var a = n / 2 | 0;
@@ -8120,23 +8120,23 @@ var He = function() {
 		}
 		throw new I();
 	}, e.prototype.getBlackPointOnSegment = function(e, t, n, r) {
-		for (var i = z.round(z.distance(e, t, n, r)), a = (n - e) / i, o = (r - t) / i, s = this.image, c = 0; c < i; c++) {
-			var l = z.round(e + c * a), u = z.round(t + c * o);
-			if (s.get(l, u)) return new B(l, u);
+		for (var i = R.round(R.distance(e, t, n, r)), a = (n - e) / i, o = (r - t) / i, s = this.image, c = 0; c < i; c++) {
+			var l = R.round(e + c * a), u = R.round(t + c * o);
+			if (s.get(l, u)) return new z(l, u);
 		}
 		return null;
 	}, e.prototype.centerEdges = function(t, n, r, i) {
 		var a = t.getX(), o = t.getY(), s = n.getX(), c = n.getY(), l = r.getX(), u = r.getY(), d = i.getX(), f = i.getY(), p = e.CORR;
 		return a < this.width / 2 ? [
-			new B(d - p, f + p),
-			new B(s + p, c + p),
-			new B(l - p, u - p),
-			new B(a + p, o - p)
+			new z(d - p, f + p),
+			new z(s + p, c + p),
+			new z(l - p, u - p),
+			new z(a + p, o - p)
 		] : [
-			new B(d + p, f + p),
-			new B(s + p, c - p),
-			new B(l - p, u + p),
-			new B(a - p, o - p)
+			new z(d + p, f + p),
+			new z(s + p, c - p),
+			new z(l - p, u + p),
+			new z(a - p, o - p)
 		];
 	}, e.prototype.containsBlackPoint = function(e, t, n, r) {
 		var i = this.image;
@@ -8145,7 +8145,7 @@ var He = function() {
 		} else for (var o = e; o <= t; o++) if (i.get(n, o)) return !0;
 		return !1;
 	}, e.INIT_SIZE = 10, e.CORR = 1, e;
-}(), Je = function() {
+}(), Ye = function() {
 	function e() {}
 	return e.checkAndNudgePoints = function(e, t) {
 		for (var n = e.getWidth(), r = e.getHeight(), i = !0, a = 0; a < t.length && i; a += 2) {
@@ -8160,7 +8160,7 @@ var He = function() {
 			i = !1, o === -1 ? (t[a] = 0, i = !0) : o === n && (t[a] = n - 1, i = !0), s === -1 ? (t[a + 1] = 0, i = !0) : s === r && (t[a + 1] = r - 1, i = !0);
 		}
 	}, e;
-}(), Ye = function() {
+}(), Xe = function() {
 	function e(e, t, n, r, i, a, o, s, c) {
 		this.a11 = e, this.a21 = t, this.a31 = n, this.a12 = r, this.a22 = i, this.a32 = a, this.a13 = o, this.a23 = s, this.a33 = c;
 	}
@@ -8189,7 +8189,7 @@ var He = function() {
 	}, e.prototype.times = function(t) {
 		return new e(this.a11 * t.a11 + this.a21 * t.a12 + this.a31 * t.a13, this.a11 * t.a21 + this.a21 * t.a22 + this.a31 * t.a23, this.a11 * t.a31 + this.a21 * t.a32 + this.a31 * t.a33, this.a12 * t.a11 + this.a22 * t.a12 + this.a32 * t.a13, this.a12 * t.a21 + this.a22 * t.a22 + this.a32 * t.a23, this.a12 * t.a31 + this.a22 * t.a32 + this.a32 * t.a33, this.a13 * t.a11 + this.a23 * t.a12 + this.a33 * t.a13, this.a13 * t.a21 + this.a23 * t.a22 + this.a33 * t.a23, this.a13 * t.a31 + this.a23 * t.a32 + this.a33 * t.a33);
 	}, e;
-}(), Xe = (function() {
+}(), Ze = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -8204,19 +8204,19 @@ var He = function() {
 		}
 		t.prototype = n === null ? Object.create(n) : (r.prototype = n.prototype, new r());
 	};
-})(), Ze = function(e) {
-	Xe(t, e);
+})(), Qe = function(e) {
+	Ze(t, e);
 	function t() {
 		return e !== null && e.apply(this, arguments) || this;
 	}
 	return t.prototype.sampleGrid = function(e, t, n, r, i, a, o, s, c, l, u, d, f, p, m, h, g, _, v) {
-		var y = Ye.quadrilateralToQuadrilateral(r, i, a, o, s, c, l, u, d, f, p, m, h, g, _, v);
+		var y = Xe.quadrilateralToQuadrilateral(r, i, a, o, s, c, l, u, d, f, p, m, h, g, _, v);
 		return this.sampleGridWithTransform(e, t, n, y);
 	}, t.prototype.sampleGridWithTransform = function(e, t, n, r) {
 		if (t <= 0 || n <= 0) throw new I();
 		for (var i = new ue(t, n), a = new Float32Array(2 * t), o = 0; o < n; o++) {
 			for (var s = a.length, c = o + .5, l = 0; l < s; l += 2) a[l] = l / 2 + .5, a[l + 1] = c;
-			r.transformPoints(a), Je.checkAndNudgePoints(e, a);
+			r.transformPoints(a), Ye.checkAndNudgePoints(e, a);
 			try {
 				for (var l = 0; l < s; l += 2) e.get(Math.floor(a[l]), Math.floor(a[l + 1])) && i.set(l / 2, o);
 			} catch {
@@ -8225,25 +8225,25 @@ var He = function() {
 		}
 		return i;
 	}, t;
-}(Je), Qe = function() {
+}(Ye), $e = function() {
 	function e() {}
 	return e.setGridSampler = function(t) {
 		e.gridSampler = t;
 	}, e.getInstance = function() {
 		return e.gridSampler;
-	}, e.gridSampler = new Ze(), e;
-}(), $e = function() {
+	}, e.gridSampler = new Qe(), e;
+}(), et = function() {
 	function e(e, t) {
 		this.x = e, this.y = t;
 	}
 	return e.prototype.toResultPoint = function() {
-		return new B(this.getX(), this.getY());
+		return new z(this.getX(), this.getY());
 	}, e.prototype.getX = function() {
 		return this.x;
 	}, e.prototype.getY = function() {
 		return this.y;
 	}, e;
-}(), et = function() {
+}(), tt = function() {
 	function e(e) {
 		this.EXPECTED_CORNER_BITS = new Int32Array([
 			3808,
@@ -8260,7 +8260,7 @@ var He = function() {
 			var r = n[0];
 			n[0] = n[2], n[2] = r;
 		}
-		return this.extractParameters(n), new Ke(this.sampleGrid(this.image, n[this.shift % 4], n[(this.shift + 1) % 4], n[(this.shift + 2) % 4], n[(this.shift + 3) % 4]), this.getMatrixCornerPoints(n), this.compact, this.nbDataBlocks, this.nbLayers);
+		return this.extractParameters(n), new qe(this.sampleGrid(this.image, n[this.shift % 4], n[(this.shift + 1) % 4], n[(this.shift + 2) % 4], n[(this.shift + 3) % 4]), this.getMatrixCornerPoints(n), this.compact, this.nbDataBlocks, this.nbLayers);
 	}, e.prototype.extractParameters = function(e) {
 		if (!this.isValidPoint(e[0]) || !this.isValidPoint(e[1]) || !this.isValidPoint(e[2]) || !this.isValidPoint(e[3])) throw new I();
 		var t = 2 * this.nbCenterLayers, n = new Int32Array([
@@ -8289,7 +8289,7 @@ var He = function() {
 		t ? (n = 7, r = 2) : (n = 10, r = 4);
 		for (var i = n - r, a = new Int32Array(n), o = n - 1; o >= 0; --o) a[o] = e & 15, e >>= 4;
 		try {
-			new Be(Fe.AZTEC_PARAM).decode(a, i);
+			new Ve(Ie.AZTEC_PARAM).decode(a, i);
 		} catch {
 			throw new I();
 		}
@@ -8307,7 +8307,7 @@ var He = function() {
 		}
 		if (this.nbCenterLayers !== 5 && this.nbCenterLayers !== 7) throw new I();
 		this.compact = this.nbCenterLayers === 5;
-		var d = new B(t.getX() + .5, t.getY() - .5), f = new B(n.getX() + .5, n.getY() + .5), p = new B(r.getX() - .5, r.getY() + .5), m = new B(i.getX() - .5, i.getY() - .5);
+		var d = new z(t.getX() + .5, t.getY() - .5), f = new z(n.getX() + .5, n.getY() + .5), p = new z(r.getX() - .5, r.getY() + .5), m = new z(i.getX() - .5, i.getY() - .5);
 		return this.expandSquare([
 			d,
 			f,
@@ -8317,85 +8317,85 @@ var He = function() {
 	}, e.prototype.getMatrixCenter = function() {
 		var e, t, n, r;
 		try {
-			var i = new qe(this.image).detect();
+			var i = new Je(this.image).detect();
 			e = i[0], t = i[1], n = i[2], r = i[3];
 		} catch {
 			var a = this.image.getWidth() / 2, o = this.image.getHeight() / 2;
-			e = this.getFirstDifferent(new $e(a + 7, o - 7), !1, 1, -1).toResultPoint(), t = this.getFirstDifferent(new $e(a + 7, o + 7), !1, 1, 1).toResultPoint(), n = this.getFirstDifferent(new $e(a - 7, o + 7), !1, -1, 1).toResultPoint(), r = this.getFirstDifferent(new $e(a - 7, o - 7), !1, -1, -1).toResultPoint();
+			e = this.getFirstDifferent(new et(a + 7, o - 7), !1, 1, -1).toResultPoint(), t = this.getFirstDifferent(new et(a + 7, o + 7), !1, 1, 1).toResultPoint(), n = this.getFirstDifferent(new et(a - 7, o + 7), !1, -1, 1).toResultPoint(), r = this.getFirstDifferent(new et(a - 7, o - 7), !1, -1, -1).toResultPoint();
 		}
-		var s = z.round((e.getX() + r.getX() + t.getX() + n.getX()) / 4), c = z.round((e.getY() + r.getY() + t.getY() + n.getY()) / 4);
+		var s = R.round((e.getX() + r.getX() + t.getX() + n.getX()) / 4), c = R.round((e.getY() + r.getY() + t.getY() + n.getY()) / 4);
 		try {
-			var i = new qe(this.image, 15, s, c).detect();
+			var i = new Je(this.image, 15, s, c).detect();
 			e = i[0], t = i[1], n = i[2], r = i[3];
 		} catch {
-			e = this.getFirstDifferent(new $e(s + 7, c - 7), !1, 1, -1).toResultPoint(), t = this.getFirstDifferent(new $e(s + 7, c + 7), !1, 1, 1).toResultPoint(), n = this.getFirstDifferent(new $e(s - 7, c + 7), !1, -1, 1).toResultPoint(), r = this.getFirstDifferent(new $e(s - 7, c - 7), !1, -1, -1).toResultPoint();
+			e = this.getFirstDifferent(new et(s + 7, c - 7), !1, 1, -1).toResultPoint(), t = this.getFirstDifferent(new et(s + 7, c + 7), !1, 1, 1).toResultPoint(), n = this.getFirstDifferent(new et(s - 7, c + 7), !1, -1, 1).toResultPoint(), r = this.getFirstDifferent(new et(s - 7, c - 7), !1, -1, -1).toResultPoint();
 		}
-		return s = z.round((e.getX() + r.getX() + t.getX() + n.getX()) / 4), c = z.round((e.getY() + r.getY() + t.getY() + n.getY()) / 4), new $e(s, c);
+		return s = R.round((e.getX() + r.getX() + t.getX() + n.getX()) / 4), c = R.round((e.getY() + r.getY() + t.getY() + n.getY()) / 4), new et(s, c);
 	}, e.prototype.getMatrixCornerPoints = function(e) {
 		return this.expandSquare(e, 2 * this.nbCenterLayers, this.getDimension());
 	}, e.prototype.sampleGrid = function(e, t, n, r, i) {
-		var a = Qe.getInstance(), o = this.getDimension(), s = o / 2 - this.nbCenterLayers, c = o / 2 + this.nbCenterLayers;
+		var a = $e.getInstance(), o = this.getDimension(), s = o / 2 - this.nbCenterLayers, c = o / 2 + this.nbCenterLayers;
 		return a.sampleGrid(e, o, o, s, s, c, s, c, c, s, c, t.getX(), t.getY(), n.getX(), n.getY(), r.getX(), r.getY(), i.getX(), i.getY());
 	}, e.prototype.sampleLine = function(e, t, n) {
-		for (var r = 0, i = this.distanceResultPoint(e, t), a = i / n, o = e.getX(), s = e.getY(), c = a * (t.getX() - e.getX()) / i, l = a * (t.getY() - e.getY()) / i, u = 0; u < n; u++) this.image.get(z.round(o + u * c), z.round(s + u * l)) && (r |= 1 << n - u - 1);
+		for (var r = 0, i = this.distanceResultPoint(e, t), a = i / n, o = e.getX(), s = e.getY(), c = a * (t.getX() - e.getX()) / i, l = a * (t.getY() - e.getY()) / i, u = 0; u < n; u++) this.image.get(R.round(o + u * c), R.round(s + u * l)) && (r |= 1 << n - u - 1);
 		return r;
 	}, e.prototype.isWhiteOrBlackRectangle = function(e, t, n, r) {
 		var i = 3;
-		e = new $e(e.getX() - i, e.getY() + i), t = new $e(t.getX() - i, t.getY() - i), n = new $e(n.getX() + i, n.getY() - i), r = new $e(r.getX() + i, r.getY() + i);
+		e = new et(e.getX() - i, e.getY() + i), t = new et(t.getX() - i, t.getY() - i), n = new et(n.getX() + i, n.getY() - i), r = new et(r.getX() + i, r.getY() + i);
 		var a = this.getColor(r, e);
 		if (a === 0) return !1;
 		var o = this.getColor(e, t);
 		return o !== a || (o = this.getColor(t, n), o !== a) ? !1 : (o = this.getColor(n, r), o === a);
 	}, e.prototype.getColor = function(e, t) {
-		for (var n = this.distancePoint(e, t), r = (t.getX() - e.getX()) / n, i = (t.getY() - e.getY()) / n, a = 0, o = e.getX(), s = e.getY(), c = this.image.get(e.getX(), e.getY()), l = Math.ceil(n), u = 0; u < l; u++) o += r, s += i, this.image.get(z.round(o), z.round(s)) !== c && a++;
+		for (var n = this.distancePoint(e, t), r = (t.getX() - e.getX()) / n, i = (t.getY() - e.getY()) / n, a = 0, o = e.getX(), s = e.getY(), c = this.image.get(e.getX(), e.getY()), l = Math.ceil(n), u = 0; u < l; u++) o += r, s += i, this.image.get(R.round(o), R.round(s)) !== c && a++;
 		var d = a / n;
 		return d > .1 && d < .9 ? 0 : d <= .1 === c ? 1 : -1;
 	}, e.prototype.getFirstDifferent = function(e, t, n, r) {
 		for (var i = e.getX() + n, a = e.getY() + r; this.isValid(i, a) && this.image.get(i, a) === t;) i += n, a += r;
 		for (i -= n, a -= r; this.isValid(i, a) && this.image.get(i, a) === t;) i += n;
 		for (i -= n; this.isValid(i, a) && this.image.get(i, a) === t;) a += r;
-		return a -= r, new $e(i, a);
+		return a -= r, new et(i, a);
 	}, e.prototype.expandSquare = function(e, t, n) {
-		var r = n / (2 * t), i = e[0].getX() - e[2].getX(), a = e[0].getY() - e[2].getY(), o = (e[0].getX() + e[2].getX()) / 2, s = (e[0].getY() + e[2].getY()) / 2, c = new B(o + r * i, s + r * a), l = new B(o - r * i, s - r * a);
+		var r = n / (2 * t), i = e[0].getX() - e[2].getX(), a = e[0].getY() - e[2].getY(), o = (e[0].getX() + e[2].getX()) / 2, s = (e[0].getY() + e[2].getY()) / 2, c = new z(o + r * i, s + r * a), l = new z(o - r * i, s - r * a);
 		return i = e[1].getX() - e[3].getX(), a = e[1].getY() - e[3].getY(), o = (e[1].getX() + e[3].getX()) / 2, s = (e[1].getY() + e[3].getY()) / 2, [
 			c,
-			new B(o + r * i, s + r * a),
+			new z(o + r * i, s + r * a),
 			l,
-			new B(o - r * i, s - r * a)
+			new z(o - r * i, s - r * a)
 		];
 	}, e.prototype.isValid = function(e, t) {
 		return e >= 0 && e < this.image.getWidth() && t > 0 && t < this.image.getHeight();
 	}, e.prototype.isValidPoint = function(e) {
-		var t = z.round(e.getX()), n = z.round(e.getY());
+		var t = R.round(e.getX()), n = R.round(e.getY());
 		return this.isValid(t, n);
 	}, e.prototype.distancePoint = function(e, t) {
-		return z.distance(e.getX(), e.getY(), t.getX(), t.getY());
+		return R.distance(e.getX(), e.getY(), t.getX(), t.getY());
 	}, e.prototype.distanceResultPoint = function(e, t) {
-		return z.distance(e.getX(), e.getY(), t.getX(), t.getY());
+		return R.distance(e.getX(), e.getY(), t.getX(), t.getY());
 	}, e.prototype.getDimension = function() {
 		return this.compact ? 4 * this.nbLayers + 11 : this.nbLayers <= 4 ? 4 * this.nbLayers + 15 : 4 * this.nbLayers + 2 * (A.truncDivision(this.nbLayers - 4, 8) + 1) + 15;
 	}, e;
-}(), tt = function() {
+}(), nt = function() {
 	function e() {}
 	return e.prototype.decode = function(e, t) {
 		t === void 0 && (t = null);
-		var n = null, r = new et(e.getBlackMatrix()), i = null, a = null;
+		var n = null, r = new tt(e.getBlackMatrix()), i = null, a = null;
 		try {
 			var o = r.detectMirror(!1);
-			i = o.getPoints(), this.reportFoundResultPoints(t, i), a = new He().decode(o);
+			i = o.getPoints(), this.reportFoundResultPoints(t, i), a = new Ue().decode(o);
 		} catch (e) {
 			n = e;
 		}
 		if (a == null) try {
 			var o = r.detectMirror(!0);
-			i = o.getPoints(), this.reportFoundResultPoints(t, i), a = new He().decode(o);
+			i = o.getPoints(), this.reportFoundResultPoints(t, i), a = new Ue().decode(o);
 		} catch (e) {
 			throw n ?? e;
 		}
-		var s = new L(a.getText(), a.getRawBytes(), a.getNumBits(), i, R.AZTEC, T.currentTimeMillis()), c = a.getByteSegments();
-		c != null && s.putMetadata(Oe.BYTE_SEGMENTS, c);
+		var s = new Ee(a.getText(), a.getRawBytes(), a.getNumBits(), i, L.AZTEC, T.currentTimeMillis()), c = a.getByteSegments();
+		c != null && s.putMetadata(ke.BYTE_SEGMENTS, c);
 		var l = a.getECLevel();
-		return l != null && s.putMetadata(Oe.ERROR_CORRECTION_LEVEL, l), s;
+		return l != null && s.putMetadata(ke.ERROR_CORRECTION_LEVEL, l), s;
 	}, e.prototype.reportFoundResultPoints = function(e, t) {
 		if (e != null) {
 			var n = e.get(j.NEED_RESULT_POINT_CALLBACK);
@@ -8404,7 +8404,7 @@ var He = function() {
 			});
 		}
 	}, e.prototype.reset = function() {}, e;
-}(), nt = (function() {
+}(), rt = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -8421,14 +8421,14 @@ var He = function() {
 	};
 })();
 (function(e) {
-	nt(t, e);
+	rt(t, e);
 	function t(t) {
-		return t === void 0 && (t = 500), e.call(this, new tt(), t) || this;
+		return t === void 0 && (t = 500), e.call(this, new nt(), t) || this;
 	}
 	return t;
 })(Te);
 // node_modules/@zxing/library/esm/core/oned/OneDReader.js
-var rt = function() {
+var it = function() {
 	function e() {}
 	return e.prototype.decode = function(e, t) {
 		try {
@@ -8436,9 +8436,9 @@ var rt = function() {
 		} catch {
 			if (t && t.get(j.TRY_HARDER) === !0 && e.isRotateSupported()) {
 				var n = e.rotateCounterClockwise(), r = this.doDecode(n, t), i = r.getResultMetadata(), a = 270;
-				i !== null && i.get(Oe.ORIENTATION) === !0 && (a += i.get(Oe.ORIENTATION) % 360), r.putMetadata(Oe.ORIENTATION, a);
+				i !== null && i.get(ke.ORIENTATION) === !0 && (a += i.get(ke.ORIENTATION) % 360), r.putMetadata(ke.ORIENTATION, a);
 				var o = r.getResultPoints();
-				if (o !== null) for (var s = n.getHeight(), c = 0; c < o.length; c++) o[c] = new B(s - o[c].getY() - 1, o[c].getX());
+				if (o !== null) for (var s = n.getHeight(), c = 0; c < o.length; c++) o[c] = new z(s - o[c].getY() - 1, o[c].getX());
 				return r;
 			}
 			throw new I();
@@ -8462,9 +8462,9 @@ var rt = function() {
 				try {
 					var a = p.decodeRow(d, i, t);
 					if (e === 1) {
-						a.putMetadata(Oe.ORIENTATION, 180);
+						a.putMetadata(ke.ORIENTATION, 180);
 						var o = a.getResultPoints();
-						o !== null && (o[0] = new B(n - o[0].getX() - 1, o[0].getY()), o[1] = new B(n - o[1].getX() - 1, o[1].getY()));
+						o !== null && (o[0] = new z(n - o[0].getX() - 1, o[0].getY()), o[1] = new z(n - o[1].getX() - 1, o[1].getY()));
 					}
 					return { value: a };
 				} catch {}
@@ -8501,7 +8501,7 @@ var rt = function() {
 		}
 		return c / i;
 	}, e;
-}(), it = (function() {
+}(), at = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -8516,8 +8516,8 @@ var rt = function() {
 		}
 		t.prototype = n === null ? Object.create(n) : (r.prototype = n.prototype, new r());
 	};
-})(), at = function(e) {
-	it(t, e);
+})(), ot = function(e) {
+	at(t, e);
 	function t() {
 		return e !== null && e.apply(this, arguments) || this;
 	}
@@ -8533,7 +8533,7 @@ var rt = function() {
 		else {
 			if (i === c - 1) {
 				for (var u = t.MAX_AVG_VARIANCE, d = -1, f = t.CODE_START_A; f <= t.CODE_START_C; f++) {
-					var p = rt.patternMatchVariance(a, t.CODE_PATTERNS[f], t.MAX_INDIVIDUAL_VARIANCE);
+					var p = it.patternMatchVariance(a, t.CODE_PATTERNS[f], t.MAX_INDIVIDUAL_VARIANCE);
 					p < u && (u = p, d = f);
 				}
 				if (d >= 0 && e.isRange(Math.max(0, o - (l - o) / 2), o, !1)) return Int32Array.from([
@@ -8547,7 +8547,7 @@ var rt = function() {
 		}
 		throw new I();
 	}, t.decodeCode = function(e, n, r) {
-		rt.recordPattern(e, r, n);
+		it.recordPattern(e, r, n);
 		for (var i = t.MAX_AVG_VARIANCE, a = -1, o = 0; o < t.CODE_PATTERNS.length; o++) {
 			var s = t.CODE_PATTERNS[o], c = this.patternMatchVariance(n, s, t.MAX_INDIVIDUAL_VARIANCE);
 			c < i && (i = c, a = o);
@@ -8657,8 +8657,8 @@ var rt = function() {
 		if (E === 0) throw new I();
 		E > 0 && b && (f = l === t.CODE_CODE_C ? f.substring(0, E - 2) : f.substring(0, E - 1));
 		for (var D = (a[1] + a[0]) / 2, ee = p + T / 2, O = c.length, te = new Uint8Array(O), k = 0; k < O; k++) te[k] = c[k];
-		var A = [new B(D, e), new B(ee, e)];
-		return new L(f, te, 0, A, R.CODE_128, (/* @__PURE__ */ new Date()).getTime());
+		var A = [new z(D, e), new z(ee, e)];
+		return new Ee(f, te, 0, A, L.CODE_128, (/* @__PURE__ */ new Date()).getTime());
 	}, t.CODE_PATTERNS = [
 		Int32Array.from([
 			2,
@@ -9518,7 +9518,7 @@ var rt = function() {
 			2
 		])
 	], t.MAX_AVG_VARIANCE = .25, t.MAX_INDIVIDUAL_VARIANCE = .7, t.CODE_SHIFT = 98, t.CODE_CODE_C = 99, t.CODE_CODE_B = 100, t.CODE_CODE_A = 101, t.CODE_FNC_1 = 102, t.CODE_FNC_2 = 97, t.CODE_FNC_3 = 96, t.CODE_FNC_4_A = 101, t.CODE_FNC_4_B = 100, t.CODE_START_A = 103, t.CODE_START_B = 104, t.CODE_START_C = 105, t.CODE_STOP = 106, t;
-}(rt), ot = (function() {
+}(it), st = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -9533,7 +9533,7 @@ var rt = function() {
 		}
 		t.prototype = n === null ? Object.create(n) : (r.prototype = n.prototype, new r());
 	};
-})(), st = function(e) {
+})(), ct = function(e) {
 	var t = typeof Symbol == "function" && Symbol.iterator, n = t && e[t], r = 0;
 	if (n) return n.call(e);
 	if (e && typeof e.length == "number") return { next: function() {
@@ -9543,8 +9543,8 @@ var rt = function() {
 		};
 	} };
 	throw TypeError(t ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, ct = function(e) {
-	ot(t, e);
+}, lt = function(e) {
+	st(t, e);
 	function t(t, n) {
 		t === void 0 && (t = !1), n === void 0 && (n = !1);
 		var r = e.call(this) || this;
@@ -9560,7 +9560,7 @@ var rt = function() {
 			if (m < 0) throw new I();
 			f = t.patternToChar(m), this.decodeRowResult += f, p = u;
 			try {
-				for (var h = (i = void 0, st(c)), g = h.next(); !g.done; g = h.next()) {
+				for (var h = (i = void 0, ct(c)), g = h.next(); !g.done; g = h.next()) {
 					var _ = g.value;
 					u += _;
 				}
@@ -9578,7 +9578,7 @@ var rt = function() {
 		this.decodeRowResult = this.decodeRowResult.substring(0, this.decodeRowResult.length - 1);
 		var v = 0;
 		try {
-			for (var y = st(c), b = y.next(); !b.done; b = y.next()) {
+			for (var y = ct(c), b = y.next(); !b.done; b = y.next()) {
 				var _ = b.value;
 				v += _;
 			}
@@ -9600,7 +9600,7 @@ var rt = function() {
 		}
 		if (this.decodeRowResult.length === 0) throw new I();
 		var E = this.extendedMode ? t.decodeExtended(this.decodeRowResult) : this.decodeRowResult, D = (l[1] + l[0]) / 2, ee = p + v / 2;
-		return new L(E, null, 0, [new B(D, e), new B(ee, e)], R.CODE_39, (/* @__PURE__ */ new Date()).getTime());
+		return new Ee(E, null, 0, [new z(D, e), new z(ee, e)], L.CODE_39, (/* @__PURE__ */ new Date()).getTime());
 	}, t.findAsteriskPattern = function(e, n) {
 		for (var r = e.getSize(), i = e.getNextSet(0), a = 0, o = i, s = !1, c = n.length, l = i; l < r; l++) if (e.get(l) !== s) n[a]++;
 		else {
@@ -9616,7 +9616,7 @@ var rt = function() {
 		do {
 			var o = 2147483647;
 			try {
-				for (var s = (t = void 0, st(e)), c = s.next(); !c.done; c = s.next()) {
+				for (var s = (t = void 0, ct(e)), c = s.next(); !c.done; c = s.next()) {
 					var l = c.value;
 					l < o && l > i && (o = l);
 				}
@@ -9725,7 +9725,7 @@ var rt = function() {
 		138,
 		42
 	], t.ASTERISK_ENCODING = 148, t;
-}(rt), lt = (function() {
+}(it), ut = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -9740,7 +9740,7 @@ var rt = function() {
 		}
 		t.prototype = n === null ? Object.create(n) : (r.prototype = n.prototype, new r());
 	};
-})(), ut = function(e) {
+})(), dt = function(e) {
 	var t = typeof Symbol == "function" && Symbol.iterator, n = t && e[t], r = 0;
 	if (n) return n.call(e);
 	if (e && typeof e.length == "number") return { next: function() {
@@ -9750,8 +9750,8 @@ var rt = function() {
 		};
 	} };
 	throw TypeError(t ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, dt = function(e) {
-	lt(t, e);
+}, ft = function(e) {
+	ut(t, e);
 	function t() {
 		var t = e.call(this) || this;
 		return t.decodeRowResult = "", t.counters = /* @__PURE__ */ new Int32Array(6), t;
@@ -9766,7 +9766,7 @@ var rt = function() {
 			if (m < 0) throw new I();
 			f = this.patternToChar(m), this.decodeRowResult += f, p = l;
 			try {
-				for (var h = (i = void 0, ut(d)), g = h.next(); !g.done; g = h.next()) {
+				for (var h = (i = void 0, dt(d)), g = h.next(); !g.done; g = h.next()) {
 					var _ = g.value;
 					l += _;
 				}
@@ -9784,7 +9784,7 @@ var rt = function() {
 		this.decodeRowResult = this.decodeRowResult.substring(0, this.decodeRowResult.length - 1);
 		var v = 0;
 		try {
-			for (var y = ut(d), b = y.next(); !b.done; b = y.next()) {
+			for (var y = dt(d), b = y.next(); !b.done; b = y.next()) {
 				var _ = b.value;
 				v += _;
 			}
@@ -9800,7 +9800,7 @@ var rt = function() {
 		if (l === u || !n.get(l) || this.decodeRowResult.length < 2) throw new I();
 		this.checkChecksums(this.decodeRowResult), this.decodeRowResult = this.decodeRowResult.substring(0, this.decodeRowResult.length - 2);
 		var x = this.decodeExtended(this.decodeRowResult), S = (c[1] + c[0]) / 2, C = p + v / 2;
-		return new L(x, null, 0, [new B(S, e), new B(C, e)], R.CODE_93, (/* @__PURE__ */ new Date()).getTime());
+		return new Ee(x, null, 0, [new z(S, e), new z(C, e)], L.CODE_93, (/* @__PURE__ */ new Date()).getTime());
 	}, t.prototype.findAsteriskPattern = function(e) {
 		var n = e.getSize(), r = e.getNextSet(0);
 		this.counters.fill(0);
@@ -9816,7 +9816,7 @@ var rt = function() {
 	}, t.prototype.toPattern = function(e) {
 		var t, n, r = 0;
 		try {
-			for (var i = ut(e), a = i.next(); !a.done; a = i.next()) {
+			for (var i = dt(e), a = i.next(); !a.done; a = i.next()) {
 				var o = a.value;
 				r += o;
 			}
@@ -9929,7 +9929,7 @@ var rt = function() {
 		306,
 		350
 	], t.ASTERISK_ENCODING = t.CHARACTER_ENCODINGS[47], t;
-}(rt), ft = (function() {
+}(it), pt = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -9944,7 +9944,7 @@ var rt = function() {
 		}
 		t.prototype = n === null ? Object.create(n) : (r.prototype = n.prototype, new r());
 	};
-})(), pt = function(e) {
+})(), mt = function(e) {
 	var t = typeof Symbol == "function" && Symbol.iterator, n = t && e[t], r = 0;
 	if (n) return n.call(e);
 	if (e && typeof e.length == "number") return { next: function() {
@@ -9954,8 +9954,8 @@ var rt = function() {
 		};
 	} };
 	throw TypeError(t ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, mt = function(e) {
-	ft(t, e);
+}, ht = function(e) {
+	pt(t, e);
 	function t() {
 		var t = e !== null && e.apply(this, arguments) || this;
 		return t.narrowLineWidth = -1, t;
@@ -9967,7 +9967,7 @@ var rt = function() {
 		r != null && (u = r.get(j.ALLOWED_LENGTHS)), u ??= t.DEFAULT_ALLOWED_LENGTHS;
 		var d = l.length, f = !1, p = 0;
 		try {
-			for (var m = pt(u), h = m.next(); !h.done; h = m.next()) {
+			for (var m = mt(u), h = m.next(); !h.done; h = m.next()) {
 				var g = h.value;
 				if (d === g) {
 					f = !0;
@@ -9985,11 +9985,11 @@ var rt = function() {
 			}
 		}
 		if (!f && d > p && (f = !0), !f) throw new M();
-		return new L(l, null, 0, [new B(o[1], e), new B(s[0], e)], R.ITF, (/* @__PURE__ */ new Date()).getTime());
+		return new Ee(l, null, 0, [new z(o[1], e), new z(s[0], e)], L.ITF, (/* @__PURE__ */ new Date()).getTime());
 	}, t.decodeMiddle = function(e, n, r, i) {
 		var a = /* @__PURE__ */ new Int32Array(10), o = /* @__PURE__ */ new Int32Array(5), s = /* @__PURE__ */ new Int32Array(5);
 		for (a.fill(0), o.fill(0), s.fill(0); n < r;) {
-			rt.recordPattern(e, n, a);
+			it.recordPattern(e, n, a);
 			for (var c = 0; c < 5; c++) {
 				var l = 2 * c;
 				o[c] = a[l], s[c] = a[l + 1];
@@ -10032,7 +10032,7 @@ var rt = function() {
 		for (var u = n; u < o; u++) if (e.get(u) !== s) a[c]++;
 		else {
 			if (c === i - 1) {
-				if (rt.patternMatchVariance(a, r, t.MAX_INDIVIDUAL_VARIANCE) < t.MAX_AVG_VARIANCE) return [l, u];
+				if (it.patternMatchVariance(a, r, t.MAX_INDIVIDUAL_VARIANCE) < t.MAX_AVG_VARIANCE) return [l, u];
 				l += a[0] + a[1], T.arraycopy(a, 2, a, 0, c - 1), a[c - 1] = 0, a[c] = 0, c--;
 			} else c++;
 			a[c] = 1, s = !s;
@@ -10040,7 +10040,7 @@ var rt = function() {
 		throw new I();
 	}, t.decodeDigit = function(e) {
 		for (var n = t.MAX_AVG_VARIANCE, r = -1, i = t.PATTERNS.length, a = 0; a < i; a++) {
-			var o = t.PATTERNS[a], s = rt.patternMatchVariance(e, o, t.MAX_INDIVIDUAL_VARIANCE);
+			var o = t.PATTERNS[a], s = it.patternMatchVariance(e, o, t.MAX_INDIVIDUAL_VARIANCE);
 			s < n ? (n = s, r = a) : s === n && (r = -1);
 		}
 		if (r >= 0) return r % 10;
@@ -10206,7 +10206,7 @@ var rt = function() {
 		1,
 		3
 	])], t;
-}(rt), ht = (function() {
+}(it), gt = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -10221,8 +10221,8 @@ var rt = function() {
 		}
 		t.prototype = n === null ? Object.create(n) : (r.prototype = n.prototype, new r());
 	};
-})(), gt = function(e) {
-	ht(t, e);
+})(), _t = function(e) {
+	gt(t, e);
 	function t() {
 		var t = e !== null && e.apply(this, arguments) || this;
 		return t.decodeRowStringBuffer = "", t;
@@ -10274,7 +10274,7 @@ var rt = function() {
 		for (var s = 0, c = n, l = i.length, u = r, d = n; d < o; d++) if (e.get(d) !== u) a[s]++;
 		else {
 			if (s === l - 1) {
-				if (rt.patternMatchVariance(a, i, t.MAX_INDIVIDUAL_VARIANCE) < t.MAX_AVG_VARIANCE) return Int32Array.from([c, d]);
+				if (it.patternMatchVariance(a, i, t.MAX_INDIVIDUAL_VARIANCE) < t.MAX_AVG_VARIANCE) return Int32Array.from([c, d]);
 				c += a[0] + a[1];
 				for (var f = a.slice(2, a.length), p = 0; p < s - 1; p++) a[p] = f[p];
 				a[s - 1] = 0, a[s] = 0, s--;
@@ -10285,7 +10285,7 @@ var rt = function() {
 	}, t.decodeDigit = function(e, n, r, i) {
 		this.recordPattern(e, r, n);
 		for (var a = this.MAX_AVG_VARIANCE, o = -1, s = i.length, c = 0; c < s; c++) {
-			var l = i[c], u = rt.patternMatchVariance(n, l, t.MAX_INDIVIDUAL_VARIANCE);
+			var l = i[c], u = it.patternMatchVariance(n, l, t.MAX_INDIVIDUAL_VARIANCE);
 			u < a && (a = u, o = c);
 		}
 		if (o >= 0) return o;
@@ -10369,7 +10369,7 @@ var rt = function() {
 			2
 		])
 	], t;
-}(rt), _t = function(e) {
+}(it), vt = function(e) {
 	var t = typeof Symbol == "function" && Symbol.iterator, n = t && e[t], r = 0;
 	if (n) return n.call(e);
 	if (e && typeof e.length == "number") return { next: function() {
@@ -10379,7 +10379,7 @@ var rt = function() {
 		};
 	} };
 	throw TypeError(t ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, vt = function() {
+}, yt = function() {
 	function e() {
 		this.CHECK_DIGIT_ENCODINGS = [
 			24,
@@ -10400,16 +10400,16 @@ var rt = function() {
 		]), this.decodeRowStringBuffer = "";
 	}
 	return e.prototype.decodeRow = function(t, n, r) {
-		var i = this.decodeRowStringBuffer, a = this.decodeMiddle(n, r, i), o = i.toString(), s = e.parseExtensionString(o), c = new L(o, null, 0, [new B((r[0] + r[1]) / 2, t), new B(a, t)], R.UPC_EAN_EXTENSION, (/* @__PURE__ */ new Date()).getTime());
+		var i = this.decodeRowStringBuffer, a = this.decodeMiddle(n, r, i), o = i.toString(), s = e.parseExtensionString(o), c = new Ee(o, null, 0, [new z((r[0] + r[1]) / 2, t), new z(a, t)], L.UPC_EAN_EXTENSION, (/* @__PURE__ */ new Date()).getTime());
 		return s != null && c.putAllMetadata(s), c;
 	}, e.prototype.decodeMiddle = function(t, n, r) {
 		var i, a, o = this.decodeMiddleCounters;
 		o[0] = 0, o[1] = 0, o[2] = 0, o[3] = 0;
 		for (var s = t.getSize(), c = n[1], l = 0, u = 0; u < 5 && c < s; u++) {
-			var d = gt.decodeDigit(t, o, c, gt.L_AND_G_PATTERNS);
+			var d = _t.decodeDigit(t, o, c, _t.L_AND_G_PATTERNS);
 			r += String.fromCharCode(48 + d % 10);
 			try {
-				for (var f = (i = void 0, _t(o)), p = f.next(); !p.done; p = f.next()) {
+				for (var f = (i = void 0, vt(o)), p = f.next(); !p.done; p = f.next()) {
 					var m = p.value;
 					c += m;
 				}
@@ -10439,7 +10439,7 @@ var rt = function() {
 	}, e.parseExtensionString = function(t) {
 		if (t.length !== 5) return null;
 		var n = e.parseExtension5String(t);
-		return n == null ? null : /* @__PURE__ */ new Map([[Oe.SUGGESTED_PRICE, n]]);
+		return n == null ? null : /* @__PURE__ */ new Map([[ke.SUGGESTED_PRICE, n]]);
 	}, e.parseExtension5String = function(e) {
 		var t;
 		switch (e.charAt(0)) {
@@ -10462,7 +10462,7 @@ var rt = function() {
 		var n = parseInt(e.substring(1)), r = (n / 100).toString(), i = n % 100, a = i < 10 ? "0" + i : i.toString();
 		return t + r + "." + a;
 	}, e;
-}(), yt = function(e) {
+}(), bt = function(e) {
 	var t = typeof Symbol == "function" && Symbol.iterator, n = t && e[t], r = 0;
 	if (n) return n.call(e);
 	if (e && typeof e.length == "number") return { next: function() {
@@ -10472,7 +10472,7 @@ var rt = function() {
 		};
 	} };
 	throw TypeError(t ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, bt = function() {
+}, xt = function() {
 	function e() {
 		this.decodeMiddleCounters = Int32Array.from([
 			0,
@@ -10482,16 +10482,16 @@ var rt = function() {
 		]), this.decodeRowStringBuffer = "";
 	}
 	return e.prototype.decodeRow = function(t, n, r) {
-		var i = this.decodeRowStringBuffer, a = this.decodeMiddle(n, r, i), o = i.toString(), s = e.parseExtensionString(o), c = new L(o, null, 0, [new B((r[0] + r[1]) / 2, t), new B(a, t)], R.UPC_EAN_EXTENSION, (/* @__PURE__ */ new Date()).getTime());
+		var i = this.decodeRowStringBuffer, a = this.decodeMiddle(n, r, i), o = i.toString(), s = e.parseExtensionString(o), c = new Ee(o, null, 0, [new z((r[0] + r[1]) / 2, t), new z(a, t)], L.UPC_EAN_EXTENSION, (/* @__PURE__ */ new Date()).getTime());
 		return s != null && c.putAllMetadata(s), c;
 	}, e.prototype.decodeMiddle = function(e, t, n) {
 		var r, i, a = this.decodeMiddleCounters;
 		a[0] = 0, a[1] = 0, a[2] = 0, a[3] = 0;
 		for (var o = e.getSize(), s = t[1], c = 0, l = 0; l < 2 && s < o; l++) {
-			var u = gt.decodeDigit(e, a, s, gt.L_AND_G_PATTERNS);
+			var u = _t.decodeDigit(e, a, s, _t.L_AND_G_PATTERNS);
 			n += String.fromCharCode(48 + u % 10);
 			try {
-				for (var d = (r = void 0, yt(a)), f = d.next(); !f.done; f = d.next()) {
+				for (var d = (r = void 0, bt(a)), f = d.next(); !f.done; f = d.next()) {
 					var p = f.value;
 					s += p;
 				}
@@ -10509,23 +10509,23 @@ var rt = function() {
 		if (n.length !== 2 || parseInt(n.toString()) % 4 !== c) throw new I();
 		return s;
 	}, e.parseExtensionString = function(e) {
-		return e.length === 2 ? /* @__PURE__ */ new Map([[Oe.ISSUE_NUMBER, parseInt(e)]]) : null;
+		return e.length === 2 ? /* @__PURE__ */ new Map([[ke.ISSUE_NUMBER, parseInt(e)]]) : null;
 	}, e;
-}(), xt = function() {
+}(), St = function() {
 	function e() {}
 	return e.decodeRow = function(e, t, n) {
-		var r = gt.findGuardPattern(t, n, !1, this.EXTENSION_START_PATTERN, new Int32Array(this.EXTENSION_START_PATTERN.length).fill(0));
+		var r = _t.findGuardPattern(t, n, !1, this.EXTENSION_START_PATTERN, new Int32Array(this.EXTENSION_START_PATTERN.length).fill(0));
 		try {
-			return new vt().decodeRow(e, t, r);
+			return new yt().decodeRow(e, t, r);
 		} catch {
-			return new bt().decodeRow(e, t, r);
+			return new xt().decodeRow(e, t, r);
 		}
 	}, e.EXTENSION_START_PATTERN = Int32Array.from([
 		1,
 		1,
 		2
 	]), e;
-}(), St = (function() {
+}(), Ct = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -10540,8 +10540,8 @@ var rt = function() {
 		}
 		t.prototype = n === null ? Object.create(n) : (r.prototype = n.prototype, new r());
 	};
-})(), Ct = function(e) {
-	St(t, e);
+})(), B = function(e) {
+	Ct(t, e);
 	function t() {
 		var n = e.call(this) || this;
 		n.decodeRowStringBuffer = "", t.L_AND_G_PATTERNS = t.L_PATTERNS.map(function(e) {
@@ -10556,17 +10556,17 @@ var rt = function() {
 	return t.prototype.decodeRow = function(e, n, r) {
 		var i = t.findStartGuardPattern(n), a = r == null ? null : r.get(j.NEED_RESULT_POINT_CALLBACK);
 		if (a != null) {
-			var o = new B((i[0] + i[1]) / 2, e);
+			var o = new z((i[0] + i[1]) / 2, e);
 			a.foundPossibleResultPoint(o);
 		}
 		var s = this.decodeMiddle(n, i, this.decodeRowStringBuffer), c = s.rowOffset, l = s.resultString;
 		if (a != null) {
-			var u = new B(c, e);
+			var u = new z(c, e);
 			a.foundPossibleResultPoint(u);
 		}
 		var d = t.decodeEnd(n, c);
 		if (a != null) {
-			var f = new B((d[0] + d[1]) / 2, e);
+			var f = new z((d[0] + d[1]) / 2, e);
 			a.foundPossibleResultPoint(f);
 		}
 		var p = d[1], m = p + (p - d[0]);
@@ -10574,10 +10574,10 @@ var rt = function() {
 		var h = l.toString();
 		if (h.length < 8) throw new M();
 		if (!t.checkChecksum(h)) throw new C();
-		var g = (i[1] + i[0]) / 2, _ = (d[1] + d[0]) / 2, v = this.getBarcodeFormat(), y = new L(h, null, 0, [new B(g, e), new B(_, e)], v, (/* @__PURE__ */ new Date()).getTime()), b = 0;
+		var g = (i[1] + i[0]) / 2, _ = (d[1] + d[0]) / 2, v = this.getBarcodeFormat(), y = new Ee(h, null, 0, [new z(g, e), new z(_, e)], v, (/* @__PURE__ */ new Date()).getTime()), b = 0;
 		try {
-			var x = xt.decodeRow(e, n, d[1]);
-			y.putMetadata(Oe.UPC_EAN_EXTENSION, x.getText()), y.putAllMetadata(x.getResultMetadata()), y.addResultPoints(x.getResultPoints()), b = x.getText().length;
+			var x = St.decodeRow(e, n, d[1]);
+			y.putMetadata(ke.UPC_EAN_EXTENSION, x.getText()), y.putAllMetadata(x.getResultMetadata()), y.addResultPoints(x.getResultPoints()), b = x.getText().length;
 		} catch {}
 		var S = r == null ? null : r.get(j.ALLOWED_EAN_EXTENSIONS);
 		if (S != null) {
@@ -10588,7 +10588,7 @@ var rt = function() {
 			}
 			if (!w) throw new I();
 		}
-		return v === R.EAN_13 || R.UPC_A, y;
+		return v === L.EAN_13 || L.UPC_A, y;
 	}, t.checkChecksum = function(e) {
 		return t.checkStandardUPCEANChecksum(e);
 	}, t.checkStandardUPCEANChecksum = function(e) {
@@ -10612,7 +10612,7 @@ var rt = function() {
 	}, t.decodeEnd = function(e, n) {
 		return t.findGuardPattern(e, n, !1, t.START_END_PATTERN, new Int32Array(t.START_END_PATTERN.length).fill(0));
 	}, t;
-}(gt), wt = (function() {
+}(_t), wt = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -10652,7 +10652,7 @@ var rt = function() {
 		var i, a, o, s, c = this.decodeMiddleCounters;
 		c[0] = 0, c[1] = 0, c[2] = 0, c[3] = 0;
 		for (var l = e.getSize(), u = n[1], d = 0, f = 0; f < 6 && u < l; f++) {
-			var p = Ct.decodeDigit(e, c, u, Ct.L_AND_G_PATTERNS);
+			var p = B.decodeDigit(e, c, u, B.L_AND_G_PATTERNS);
 			r += String.fromCharCode(48 + p % 10);
 			try {
 				for (var m = (i = void 0, Tt(c)), h = m.next(); !h.done; h = m.next()) {
@@ -10670,9 +10670,9 @@ var rt = function() {
 			}
 			p >= 10 && (d |= 1 << 5 - f);
 		}
-		r = t.determineFirstDigit(r, d), u = Ct.findGuardPattern(e, u, !0, Ct.MIDDLE_PATTERN, new Int32Array(Ct.MIDDLE_PATTERN.length).fill(0))[1];
+		r = t.determineFirstDigit(r, d), u = B.findGuardPattern(e, u, !0, B.MIDDLE_PATTERN, new Int32Array(B.MIDDLE_PATTERN.length).fill(0))[1];
 		for (var f = 0; f < 6 && u < l; f++) {
-			var p = Ct.decodeDigit(e, c, u, Ct.L_PATTERNS);
+			var p = B.decodeDigit(e, c, u, B.L_PATTERNS);
 			r += String.fromCharCode(48 + p);
 			try {
 				for (var _ = (o = void 0, Tt(c)), v = _.next(); !v.done; v = _.next()) {
@@ -10694,7 +10694,7 @@ var rt = function() {
 			resultString: r
 		};
 	}, t.prototype.getBarcodeFormat = function() {
-		return R.EAN_13;
+		return L.EAN_13;
 	}, t.determineFirstDigit = function(e, t) {
 		for (var n = 0; n < 10; n++) if (t === this.FIRST_DIGIT_ENCODINGS[n]) return e = String.fromCharCode(48 + n) + e, e;
 		throw new I();
@@ -10710,7 +10710,7 @@ var rt = function() {
 		22,
 		26
 	], t;
-}(Ct), Dt = (function() {
+}(B), Dt = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -10750,7 +10750,7 @@ var rt = function() {
 		var r, i, a, o, s = this.decodeMiddleCounters;
 		s[0] = 0, s[1] = 0, s[2] = 0, s[3] = 0;
 		for (var c = e.getSize(), l = t[1], u = 0; u < 4 && l < c; u++) {
-			var d = Ct.decodeDigit(e, s, l, Ct.L_PATTERNS);
+			var d = B.decodeDigit(e, s, l, B.L_PATTERNS);
 			n += String.fromCharCode(48 + d);
 			try {
 				for (var f = (r = void 0, Ot(s)), p = f.next(); !p.done; p = f.next()) {
@@ -10767,9 +10767,9 @@ var rt = function() {
 				}
 			}
 		}
-		l = Ct.findGuardPattern(e, l, !0, Ct.MIDDLE_PATTERN, new Int32Array(Ct.MIDDLE_PATTERN.length).fill(0))[1];
+		l = B.findGuardPattern(e, l, !0, B.MIDDLE_PATTERN, new Int32Array(B.MIDDLE_PATTERN.length).fill(0))[1];
 		for (var u = 0; u < 4 && l < c; u++) {
-			var d = Ct.decodeDigit(e, s, l, Ct.L_PATTERNS);
+			var d = B.decodeDigit(e, s, l, B.L_PATTERNS);
 			n += String.fromCharCode(48 + d);
 			try {
 				for (var h = (a = void 0, Ot(s)), g = h.next(); !g.done; g = h.next()) {
@@ -10791,9 +10791,9 @@ var rt = function() {
 			resultString: n
 		};
 	}, t.prototype.getBarcodeFormat = function() {
-		return R.EAN_8;
+		return L.EAN_8;
 	}, t;
-}(Ct), At = (function() {
+}(B), At = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -10815,7 +10815,7 @@ var rt = function() {
 		return t.ean13Reader = new Et(), t;
 	}
 	return t.prototype.getBarcodeFormat = function() {
-		return R.UPC_A;
+		return L.UPC_A;
 	}, t.prototype.decode = function(e, t) {
 		return this.maybeReturnResult(this.ean13Reader.decode(e));
 	}, t.prototype.decodeRow = function(e, t, n) {
@@ -10825,14 +10825,14 @@ var rt = function() {
 	}, t.prototype.maybeReturnResult = function(e) {
 		var t = e.getText();
 		if (t.charAt(0) === "0") {
-			var n = new L(t.substring(1), null, null, e.getResultPoints(), R.UPC_A);
+			var n = new Ee(t.substring(1), null, null, e.getResultPoints(), L.UPC_A);
 			return e.getResultMetadata() != null && n.putAllMetadata(e.getResultMetadata()), n;
 		}
 		throw new I();
 	}, t.prototype.reset = function() {
 		this.ean13Reader.reset();
 	}, t;
-}(Ct), Mt = (function() {
+}(B), Mt = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -10891,7 +10891,7 @@ var rt = function() {
 	}, t.prototype.decodeEnd = function(e, n) {
 		return t.findGuardPatternWithoutCounters(e, n, !0, t.MIDDLE_END_PATTERN);
 	}, t.prototype.checkChecksum = function(e) {
-		return Ct.checkChecksum(t.convertUPCEtoUPCA(e));
+		return B.checkChecksum(t.convertUPCEtoUPCA(e));
 	}, t.determineNumSysAndCheckDigit = function(e, t) {
 		for (var n = 0; n <= 1; n++) for (var r = 0; r < 10; r++) if (t === this.NUMSYS_AND_CHECK_DIGIT_PATTERNS[n][r]) {
 			e.insert(0, "0" + n), e.append("0" + r);
@@ -10899,7 +10899,7 @@ var rt = function() {
 		}
 		throw I.getNotFoundInstance();
 	}, t.prototype.getBarcodeFormat = function() {
-		return R.UPC_E;
+		return L.UPC_E;
 	}, t.convertUPCEtoUPCA = function(e) {
 		var t = e.slice(1, 7).split("").map(function(e) {
 			return e.charCodeAt(0);
@@ -10951,7 +10951,7 @@ var rt = function() {
 		22,
 		1
 	])], t;
-}(Ct), Ft = (function() {
+}(B), Ft = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -10980,7 +10980,7 @@ var rt = function() {
 	Ft(t, e);
 	function t(t) {
 		var n = e.call(this) || this, r = t == null ? null : t.get(j.POSSIBLE_FORMATS), i = [];
-		return r != null && (r.indexOf(R.EAN_13) > -1 && i.push(new Et()), r.indexOf(R.UPC_A) > -1 && i.push(new jt()), r.indexOf(R.EAN_8) > -1 && i.push(new kt()), r.indexOf(R.UPC_E) > -1 && i.push(new Pt())), i.length === 0 && (i.push(new Et()), i.push(new jt()), i.push(new kt()), i.push(new Pt())), n.readers = i, n;
+		return r != null && (r.indexOf(L.EAN_13) > -1 && i.push(new Et()), r.indexOf(L.UPC_A) > -1 && i.push(new jt()), r.indexOf(L.EAN_8) > -1 && i.push(new kt()), r.indexOf(L.UPC_E) > -1 && i.push(new Pt())), i.length === 0 && (i.push(new Et()), i.push(new jt()), i.push(new kt()), i.push(new Pt())), n.readers = i, n;
 	}
 	return t.prototype.decodeRow = function(e, t, n) {
 		var r, i;
@@ -10988,9 +10988,9 @@ var rt = function() {
 			for (var a = It(this.readers), o = a.next(); !o.done; o = a.next()) {
 				var s = o.value;
 				try {
-					var c = s.decodeRow(e, t, n), l = c.getBarcodeFormat() === R.EAN_13 && c.getText().charAt(0) === "0", u = n == null ? null : n.get(j.POSSIBLE_FORMATS), d = u == null || u.includes(R.UPC_A);
+					var c = s.decodeRow(e, t, n), l = c.getBarcodeFormat() === L.EAN_13 && c.getText().charAt(0) === "0", u = n == null ? null : n.get(j.POSSIBLE_FORMATS), d = u == null || u.includes(L.UPC_A);
 					if (l && d) {
-						var f = c.getRawBytes(), p = new L(c.getText().substring(1), f, f ? f.length : null, c.getResultPoints(), R.UPC_A);
+						var f = c.getRawBytes(), p = new Ee(c.getText().substring(1), f, f ? f.length : null, c.getResultPoints(), L.UPC_A);
 						return p.putAllMetadata(c.getResultMetadata()), p;
 					}
 					return c;
@@ -11020,7 +11020,7 @@ var rt = function() {
 			}
 		}
 	}, t;
-}(rt), Rt = (function() {
+}(it), Rt = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -11067,7 +11067,7 @@ var rt = function() {
 		if (!r) throw new I();
 		var i = this.codaBarDecodeRow(r.row);
 		if (!i) throw new I();
-		return new L(i, null, 0, [new B(r.left, e), new B(r.right, e)], R.CODABAR, (/* @__PURE__ */ new Date()).getTime());
+		return new Ee(i, null, 0, [new z(r.left, e), new z(r.right, e)], L.CODABAR, (/* @__PURE__ */ new Date()).getTime());
 	}, t.prototype.getValidRowData = function(e) {
 		var t = e.toArray(), n = t.indexOf(!0);
 		if (n === -1) return null;
@@ -11095,7 +11095,7 @@ var rt = function() {
 	}, t.prototype.validCodaBarString = function(e) {
 		return /^[A-D].{1,}[A-D]$/.test(e);
 	}, t;
-}(rt), Bt = (function() {
+}(it), Bt = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -11149,10 +11149,10 @@ var rt = function() {
 	}, t.prototype.getEvenCounts = function() {
 		return this.evenCounts;
 	}, t.prototype.parseFinderValue = function(e, n) {
-		for (var r = 0; r < n.length; r++) if (rt.patternMatchVariance(e, n[r], t.MAX_INDIVIDUAL_VARIANCE) < t.MAX_AVG_VARIANCE) return r;
+		for (var r = 0; r < n.length; r++) if (it.patternMatchVariance(e, n[r], t.MAX_INDIVIDUAL_VARIANCE) < t.MAX_AVG_VARIANCE) return r;
 		throw new I();
 	}, t.count = function(e) {
-		return z.sum(new Int32Array(e));
+		return R.sum(new Int32Array(e));
 	}, t.increment = function(e, t) {
 		for (var n = 0, r = t[0], i = 1; i < e.length; i++) t[i] > r && (r = t[i], n = i);
 		e[n]++;
@@ -11181,7 +11181,7 @@ var rt = function() {
 		}
 		return !1;
 	}, t.MAX_AVG_VARIANCE = .2, t.MAX_INDIVIDUAL_VARIANCE = .45, t.MIN_FINDER_PATTERN_RATIO = 9.5 / 12, t.MAX_FINDER_PATTERN_RATIO = 12.5 / 14, t;
-}(rt), Ut = function() {
+}(it), Ut = function() {
 	function e(e, t) {
 		this.value = e, this.checksumPortion = t;
 	}
@@ -11200,7 +11200,7 @@ var rt = function() {
 	}, e;
 }(), Wt = function() {
 	function e(e, t, n, r, i) {
-		this.value = e, this.startEnd = t, this.value = e, this.startEnd = t, this.resultPoints = [], this.resultPoints.push(new B(n, i)), this.resultPoints.push(new B(r, i));
+		this.value = e, this.startEnd = t, this.value = e, this.startEnd = t, this.resultPoints = [], this.resultPoints.push(new z(n, i)), this.resultPoints.push(new z(r, i));
 	}
 	return e.prototype.getValue = function() {
 		return this.value;
@@ -11944,7 +11944,7 @@ var rt = function() {
 			case 62:
 				r = "/";
 				break;
-			default: throw new ze("Decoding invalid alphanumeric value: " + n);
+			default: throw new Be("Decoding invalid alphanumeric value: " + n);
 		}
 		return new Zt(e + 6, r);
 	}, e.prototype.isAlphaTo646ToAlphaLatch = function(e) {
@@ -12285,7 +12285,7 @@ function Dn(e) {
 			case 63: return new En(e, "320", "17");
 		}
 	} catch (t) {
-		throw console.log(t), new ze("unknown decoder: " + e);
+		throw console.log(t), new Be("unknown decoder: " + e);
 	}
 }
 // node_modules/@zxing/library/esm/core/oned/rss/expanded/ExpandedPair.js
@@ -12563,12 +12563,12 @@ var On = function() {
 		return this.rows;
 	}, t.constructResult = function(e) {
 		var t = Dn(qt.buildBitArray(e)).parseInformation(), n = e[0].getFinderPattern().getResultPoints(), r = e[e.length - 1].getFinderPattern().getResultPoints();
-		return new L(t, null, null, [
+		return new Ee(t, null, null, [
 			n[0],
 			n[1],
 			r[0],
 			r[1]
-		], R.RSS_EXPANDED, null);
+		], L.RSS_EXPANDED, null);
 	}, t.prototype.checkChecksum = function() {
 		var e = this.pairs.get(0), t = e.getLeftChar(), n = e.getRightChar();
 		if (n === null) return !1;
@@ -12648,7 +12648,7 @@ var On = function() {
 				a[s] = a[c], a[c] = l;
 			}
 		}
-		var u = 17, d = z.sum(new Int32Array(a)) / u, f = (n.getStartEnd()[1] - n.getStartEnd()[0]) / 15;
+		var u = 17, d = R.sum(new Int32Array(a)) / u, f = (n.getStartEnd()[1] - n.getStartEnd()[0]) / 15;
 		if (Math.abs(d - f) / f > .3) throw new I();
 		for (var p = this.getOddCounts(), m = this.getEvenCounts(), h = this.getOddRoundingErrors(), g = this.getEvenRoundingErrors(), s = 0; s < a.length; s++) {
 			var _ = 1 * a[s] / d, v = _ + .5;
@@ -12681,7 +12681,7 @@ var On = function() {
 	}, t.isNotA1left = function(e, t, n) {
 		return !(e.getValue() === 0 && t && n);
 	}, t.prototype.adjustOddEvenCounts = function(e) {
-		var n = z.sum(new Int32Array(this.getOddCounts())), r = z.sum(new Int32Array(this.getEvenCounts())), i = !1, a = !1;
+		var n = R.sum(new Int32Array(this.getOddCounts())), r = R.sum(new Int32Array(this.getEvenCounts())), i = !1, a = !1;
 		n > 13 ? a = !0 : n < 4 && (i = !0);
 		var o = !1, s = !1;
 		r > 13 ? s = !0 : r < 4 && (o = !0);
@@ -13213,12 +13213,12 @@ var On = function() {
 		}
 		o = 10 - o % 10, o === 10 && (o = 0), i.append(o.toString());
 		var c = e.getFinderPattern().getResultPoints(), l = t.getFinderPattern().getResultPoints();
-		return new L(i.toString(), null, 0, [
+		return new Ee(i.toString(), null, 0, [
 			c[0],
 			c[1],
 			l[0],
 			l[1]
-		], R.RSS_14, (/* @__PURE__ */ new Date()).getTime());
+		], L.RSS_14, (/* @__PURE__ */ new Date()).getTime());
 	}, t.checkChecksum = function(e, t) {
 		var n = (e.getChecksumPortion() + 16 * t.getChecksumPortion()) % 79, r = 9 * e.getFinderPattern().getValue() + t.getFinderPattern().getValue();
 		return r > 72 && r--, r > 8 && r--, n === r;
@@ -13227,7 +13227,7 @@ var On = function() {
 			var i = this.findFinderPattern(e, t), a = this.parseFoundFinderPattern(e, n, t, i), o = r == null ? null : r.get(j.NEED_RESULT_POINT_CALLBACK);
 			if (o != null) {
 				var s = (i[0] + i[1]) / 2;
-				t && (s = e.getSize() - 1 - s), o.foundPossibleResultPoint(new B(s, n));
+				t && (s = e.getSize() - 1 - s), o.foundPossibleResultPoint(new z(s, n));
 			}
 			var c = this.decodeDataCharacter(e, a, !0), l = this.decodeDataCharacter(e, a, !1);
 			return new Pn(1597 * c.getValue() + l.getValue(), c.getChecksumPortion() + 4 * l.getChecksumPortion(), a);
@@ -13236,15 +13236,15 @@ var On = function() {
 		}
 	}, t.prototype.decodeDataCharacter = function(e, n, r) {
 		for (var i = this.getDataCharacterCounters(), a = 0; a < i.length; a++) i[a] = 0;
-		if (r) rt.recordPatternInReverse(e, n.getStartEnd()[0], i);
+		if (r) it.recordPatternInReverse(e, n.getStartEnd()[0], i);
 		else {
-			rt.recordPattern(e, n.getStartEnd()[1] + 1, i);
+			it.recordPattern(e, n.getStartEnd()[1] + 1, i);
 			for (var o = 0, s = i.length - 1; o < s; o++, s--) {
 				var c = i[o];
 				i[o] = i[s], i[s] = c;
 			}
 		}
-		for (var l = r ? 16 : 15, u = z.sum(new Int32Array(i)) / l, d = this.getOddCounts(), f = this.getEvenCounts(), p = this.getOddRoundingErrors(), m = this.getEvenRoundingErrors(), o = 0; o < i.length; o++) {
+		for (var l = r ? 16 : 15, u = R.sum(new Int32Array(i)) / l, d = this.getOddCounts(), f = this.getEvenCounts(), p = this.getOddRoundingErrors(), m = this.getEvenRoundingErrors(), o = 0; o < i.length; o++) {
 			var h = i[o] / u, g = Math.floor(h + .5);
 			g < 1 ? g = 1 : g > 8 && (g = 8);
 			var _ = Math.floor(o / 2);
@@ -13283,7 +13283,7 @@ var On = function() {
 		var u = this.parseFinderValue(l, t.FINDER_PATTERNS), d = o, f = i[1];
 		return r && (d = e.getSize() - 1 - d, f = e.getSize() - 1 - f), new Wt(u, [o, i[1]], d, f, n);
 	}, t.prototype.adjustOddEvenCounts = function(e, t) {
-		var n = z.sum(new Int32Array(this.getOddCounts())), r = z.sum(new Int32Array(this.getEvenCounts())), i = !1, a = !1, o = !1, s = !1;
+		var n = R.sum(new Int32Array(this.getOddCounts())), r = R.sum(new Int32Array(this.getEvenCounts())), i = !1, a = !1, o = !1, s = !1;
 		e ? (n > 12 ? a = !0 : n < 4 && (i = !0), r > 12 ? s = !0 : r < 4 && (o = !0)) : (n > 11 ? a = !0 : n < 5 && (i = !0), r > 10 ? s = !0 : r < 4 && (o = !0));
 		var c = n + r - t, l = (n & 1) == +!!e, u = (r & 1) == 1;
 		if (c === 1) {
@@ -13427,7 +13427,7 @@ var On = function() {
 		var n = e.call(this) || this;
 		n.readers = [];
 		var r = t ? t.get(j.POSSIBLE_FORMATS) : null, i = t && t.get(j.ASSUME_CODE_39_CHECK_DIGIT) !== void 0, a = t && t.get(j.ENABLE_CODE_39_EXTENDED_MODE) !== void 0;
-		return r && ((r.includes(R.EAN_13) || r.includes(R.UPC_A) || r.includes(R.EAN_8) || r.includes(R.UPC_E)) && n.readers.push(new Lt(t)), r.includes(R.CODE_39) && n.readers.push(new ct(i, a)), r.includes(R.CODE_93) && n.readers.push(new dt()), r.includes(R.CODE_128) && n.readers.push(new at()), r.includes(R.ITF) && n.readers.push(new mt()), r.includes(R.CODABAR) && n.readers.push(new zt()), r.includes(R.RSS_14) && n.readers.push(new Ln()), r.includes(R.RSS_EXPANDED) && (console.warn("RSS Expanded reader IS NOT ready for production yet! use at your own risk."), n.readers.push(new Mn()))), n.readers.length === 0 && (n.readers.push(new Lt(t)), n.readers.push(new ct()), n.readers.push(new dt()), n.readers.push(new Lt(t)), n.readers.push(new at()), n.readers.push(new mt()), n.readers.push(new Ln())), n;
+		return r && ((r.includes(L.EAN_13) || r.includes(L.UPC_A) || r.includes(L.EAN_8) || r.includes(L.UPC_E)) && n.readers.push(new Lt(t)), r.includes(L.CODE_39) && n.readers.push(new lt(i, a)), r.includes(L.CODE_93) && n.readers.push(new ft()), r.includes(L.CODE_128) && n.readers.push(new ot()), r.includes(L.ITF) && n.readers.push(new ht()), r.includes(L.CODABAR) && n.readers.push(new zt()), r.includes(L.RSS_14) && n.readers.push(new Ln()), r.includes(L.RSS_EXPANDED) && (console.warn("RSS Expanded reader IS NOT ready for production yet! use at your own risk."), n.readers.push(new Mn()))), n.readers.length === 0 && (n.readers.push(new Lt(t)), n.readers.push(new lt()), n.readers.push(new ft()), n.readers.push(new Lt(t)), n.readers.push(new ot()), n.readers.push(new ht()), n.readers.push(new Ln())), n;
 	}
 	return t.prototype.decodeRow = function(e, t, n) {
 		for (var r = 0; r < this.readers.length; r++) try {
@@ -13439,7 +13439,7 @@ var On = function() {
 			return e.reset();
 		});
 	}, t;
-}(rt), Bn = (function() {
+}(it), Bn = (function() {
 	var e = function(t, n) {
 		return e = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
 			e.__proto__ = t;
@@ -13756,7 +13756,7 @@ var Jn = function() {
 				a = qn.ASCII_ENCODE;
 			}
 		while (a !== qn.PAD_ENCODE && t.available() > 0);
-		return r.length() > 0 && n.append(r.toString()), new ke(e, n.toString(), i.length === 0 ? null : i, null);
+		return r.length() > 0 && n.append(r.toString()), new Ae(e, n.toString(), i.length === 0 ? null : i, null);
 	}, e.decodeAsciiSegment = function(e, t, n) {
 		var r = !1;
 		do {
@@ -13934,7 +13934,7 @@ var Jn = function() {
 		try {
 			t.append(le.decode(o, P.ISO88591));
 		} catch (e) {
-			throw new ze("Platform does not support required encoding: " + e.message);
+			throw new Be("Platform does not support required encoding: " + e.message);
 		}
 	}, e.unrandomize255State = function(e, t) {
 		var n = e - (149 * t % 255 + 1);
@@ -13952,7 +13952,7 @@ var Jn = function() {
 	throw TypeError(t ? "Object is not iterable." : "Symbol.iterator is not defined.");
 }, Xn = function() {
 	function e() {
-		this.rsDecoder = new Be(Fe.DATA_MATRIX_FIELD_256);
+		this.rsDecoder = new Ve(Ie.DATA_MATRIX_FIELD_256);
 	}
 	return e.prototype.decode = function(e) {
 		var t, n, r = new Un(e), i = r.getVersion(), a = r.readCodewords(), o = Gn.getDataBlocks(a, i), s = 0;
@@ -13987,14 +13987,14 @@ var Jn = function() {
 	}, e;
 }(), Zn = function() {
 	function e(e) {
-		this.image = e, this.rectangleDetector = new qe(this.image);
+		this.image = e, this.rectangleDetector = new Je(this.image);
 	}
 	return e.prototype.detect = function() {
 		var t = this.rectangleDetector.detect(), n = this.detectSolid1(t);
 		if (n = this.detectSolid2(n), n[3] = this.correctTopRight(n), !n[3]) throw new I();
 		n = this.shiftToModuleCenter(n);
 		var r = n[0], i = n[1], a = n[2], o = n[3], s = this.transitionsBetween(r, o) + 1, c = this.transitionsBetween(a, o) + 1;
-		return (s & 1) == 1 && (s += 1), (c & 1) == 1 && (c += 1), 4 * s < 7 * c && 4 * c < 7 * s && (s = c = Math.max(s, c)), new We(e.sampleGrid(this.image, r, i, a, o, s, c), [
+		return (s & 1) == 1 && (s += 1), (c & 1) == 1 && (c += 1), 4 * s < 7 * c && 4 * c < 7 * s && (s = c = Math.max(s, c)), new Ge(e.sampleGrid(this.image, r, i, a, o, s, c), [
 			r,
 			i,
 			a,
@@ -14002,10 +14002,10 @@ var Jn = function() {
 		]);
 	}, e.shiftPoint = function(e, t, n) {
 		var r = (t.getX() - e.getX()) / (n + 1), i = (t.getY() - e.getY()) / (n + 1);
-		return new B(e.getX() + r, e.getY() + i);
+		return new z(e.getX() + r, e.getY() + i);
 	}, e.moveAway = function(e, t, n) {
 		var r = e.getX(), i = e.getY();
-		return r < t ? --r : r += 1, i < n ? --i : i += 1, new B(r, i);
+		return r < t ? --r : r += 1, i < n ? --i : i += 1, new z(r, i);
 	}, e.prototype.detectSolid1 = function(e) {
 		var t = e[0], n = e[1], r = e[3], i = e[2], a = this.transitionsBetween(t, n), o = this.transitionsBetween(n, r), s = this.transitionsBetween(r, i), c = this.transitionsBetween(i, t), l = a, u = [
 			i,
@@ -14020,7 +14020,7 @@ var Jn = function() {
 	}, e.prototype.correctTopRight = function(t) {
 		var n = t[0], r = t[1], i = t[2], a = t[3], o = this.transitionsBetween(n, a), s = this.transitionsBetween(r, a), c = e.shiftPoint(n, r, (s + 1) * 4), l = e.shiftPoint(i, r, (o + 1) * 4);
 		o = this.transitionsBetween(c, a), s = this.transitionsBetween(l, a);
-		var u = new B(a.getX() + (i.getX() - r.getX()) / (o + 1), a.getY() + (i.getY() - r.getY()) / (o + 1)), d = new B(a.getX() + (n.getX() - r.getX()) / (s + 1), a.getY() + (n.getY() - r.getY()) / (s + 1));
+		var u = new z(a.getX() + (i.getX() - r.getX()) / (o + 1), a.getY() + (i.getY() - r.getY()) / (o + 1)), d = new z(a.getX() + (n.getX() - r.getX()) / (s + 1), a.getY() + (n.getY() - r.getY()) / (s + 1));
 		return this.isValid(u) ? !this.isValid(d) || this.transitionsBetween(c, u) + this.transitionsBetween(l, u) > this.transitionsBetween(c, d) + this.transitionsBetween(l, d) ? u : d : this.isValid(d) ? d : null;
 	}, e.prototype.shiftToModuleCenter = function(t) {
 		var n = t[0], r = t[1], i = t[2], a = t[3], o = this.transitionsBetween(n, a) + 1, s = this.transitionsBetween(i, a) + 1, c = e.shiftPoint(n, r, s * 4), l = e.shiftPoint(i, r, o * 4);
@@ -14037,7 +14037,7 @@ var Jn = function() {
 	}, e.prototype.isValid = function(e) {
 		return e.getX() >= 0 && e.getX() < this.image.getWidth() && e.getY() > 0 && e.getY() < this.image.getHeight();
 	}, e.sampleGrid = function(e, t, n, r, i, a, o) {
-		return Qe.getInstance().sampleGrid(e, a, o, .5, .5, a - .5, .5, a - .5, o - .5, .5, o - .5, t.getX(), t.getY(), i.getX(), i.getY(), r.getX(), r.getY(), n.getX(), n.getY());
+		return $e.getInstance().sampleGrid(e, a, o, .5, .5, a - .5, .5, a - .5, o - .5, .5, o - .5, t.getX(), t.getY(), i.getX(), i.getY(), r.getX(), r.getY(), n.getX(), n.getY());
 	}, e.prototype.transitionsBetween = function(e, t) {
 		var n = Math.trunc(e.getX()), r = Math.trunc(e.getY()), i = Math.trunc(t.getX()), a = Math.trunc(t.getY()), o = Math.abs(a - r) > Math.abs(i - n);
 		if (o) {
@@ -14067,10 +14067,10 @@ var Jn = function() {
 			var o = new Zn(t.getBlackMatrix()).detect();
 			r = this.decoder.decode(o.getBits()), i = o.getPoints();
 		}
-		var s = r.getRawBytes(), c = new L(r.getText(), s, 8 * s.length, i, R.DATA_MATRIX, T.currentTimeMillis()), l = r.getByteSegments();
-		l != null && c.putMetadata(Oe.BYTE_SEGMENTS, l);
+		var s = r.getRawBytes(), c = new Ee(r.getText(), s, 8 * s.length, i, L.DATA_MATRIX, T.currentTimeMillis()), l = r.getByteSegments();
+		l != null && c.putMetadata(ke.BYTE_SEGMENTS, l);
 		var u = r.getECLevel();
-		return u != null && c.putMetadata(Oe.ERROR_CORRECTION_LEVEL, u), c;
+		return u != null && c.putMetadata(ke.ERROR_CORRECTION_LEVEL, u), c;
 	}, e.prototype.reset = function() {}, e.extractPureBits = function(e) {
 		var t = e.getTopLeftOnBit(), n = e.getBottomRightOnBit();
 		if (t == null || n == null) throw new I();
@@ -14879,7 +14879,7 @@ var pr = function() {
 		} catch {
 			throw new M();
 		}
-		return new ke(t, o.toString(), s.length === 0 ? null : s, r === null ? null : r.toString(), c, l);
+		return new Ae(t, o.toString(), s.length === 0 ? null : s, r === null ? null : r.toString(), c, l);
 	}, e.decodeHanziSegment = function(e, t, n) {
 		if (n * 13 > e.available()) throw new M();
 		for (var r = new Uint8Array(2 * n), i = 0; n > 0;) {
@@ -14981,7 +14981,7 @@ var pr = function() {
 	throw TypeError(t ? "Object is not iterable." : "Symbol.iterator is not defined.");
 }, _r = function() {
 	function e() {
-		this.rsDecoder = new Be(Fe.QR_CODE_FIELD_256);
+		this.rsDecoder = new Ve(Ie.QR_CODE_FIELD_256);
 	}
 	return e.prototype.decodeBooleanArray = function(e, t) {
 		return this.decodeBitMatrix(ue.parseFromBooleanArray(e), t);
@@ -15071,7 +15071,7 @@ var pr = function() {
 	}, t.prototype.combineEstimate = function(e, n, r) {
 		return new t((this.getX() + n) / 2, (this.getY() + e) / 2, (this.estimatedModuleSize + r) / 2);
 	}, t;
-}(B), br = function(e) {
+}(z), br = function(e) {
 	var t = typeof Symbol == "function" && Symbol.iterator, n = t && e[t], r = 0;
 	if (n) return n.call(e);
 	if (e && typeof e.length == "number") return { next: function() {
@@ -15186,7 +15186,7 @@ var pr = function() {
 		var i = this.count + 1;
 		return new t((this.count * this.getX() + n) / i, (this.count * this.getY() + e) / i, (this.count * this.estimatedModuleSize + r) / i, i);
 	}, t;
-}(B), wr = function() {
+}(z), wr = function() {
 	function e(e) {
 		this.bottomLeft = e[0], this.topLeft = e[1], this.topRight = e[2];
 	}
@@ -15244,7 +15244,7 @@ var pr = function() {
 			}
 		}
 		var h = this.selectBestPatterns();
-		return B.orderBestPatterns(h), new wr(h);
+		return z.orderBestPatterns(h), new wr(h);
 	}, e.centerFromEnd = function(e, t) {
 		return t - e[4] - e[3] - e[2] / 2;
 	}, e.foundPatternCross = function(e) {
@@ -15461,7 +15461,7 @@ var pr = function() {
 			if (!(e instanceof I)) throw e;
 		}
 		var g = e.createTransform(n, r, i, l, o);
-		return new We(e.sampleGrid(this.image, g, o), l === null ? [
+		return new Ge(e.sampleGrid(this.image, g, o), l === null ? [
 			i,
 			n,
 			r
@@ -15473,11 +15473,11 @@ var pr = function() {
 		]);
 	}, e.createTransform = function(e, t, n, r, i) {
 		var a = i - 3.5, o, s, c, l;
-		return r === null ? (o = t.getX() - e.getX() + n.getX(), s = t.getY() - e.getY() + n.getY(), c = a, l = a) : (o = r.getX(), s = r.getY(), c = a - 3, l = c), Ye.quadrilateralToQuadrilateral(3.5, 3.5, a, 3.5, c, l, 3.5, a, e.getX(), e.getY(), t.getX(), t.getY(), o, s, n.getX(), n.getY());
+		return r === null ? (o = t.getX() - e.getX() + n.getX(), s = t.getY() - e.getY() + n.getY(), c = a, l = a) : (o = r.getX(), s = r.getY(), c = a - 3, l = c), Xe.quadrilateralToQuadrilateral(3.5, 3.5, a, 3.5, c, l, 3.5, a, e.getX(), e.getY(), t.getX(), t.getY(), o, s, n.getX(), n.getY());
 	}, e.sampleGrid = function(e, t, n) {
-		return Qe.getInstance().sampleGridWithTransform(e, n, n, t);
+		return $e.getInstance().sampleGridWithTransform(e, n, n, t);
 	}, e.computeDimension = function(e, t, n, r) {
-		var i = z.round(B.distance(e, t) / r), a = z.round(B.distance(e, n) / r), o = Math.floor((i + a) / 2) + 7;
+		var i = R.round(z.distance(e, t) / r), a = R.round(z.distance(e, n) / r), o = Math.floor((i + a) / 2) + 7;
 		switch (o & 3) {
 			case 0:
 				o++;
@@ -15507,7 +15507,7 @@ var pr = function() {
 		for (var o = Math.abs(n - e), s = Math.abs(r - t), c = -o / 2, l = e < n ? 1 : -1, u = t < r ? 1 : -1, d = 0, f = n + l, p = e, m = t; p !== f; p += l) {
 			var h = i ? m : p, g = i ? p : m;
 			if (d === 1 === this.image.get(h, g)) {
-				if (d === 2) return z.distance(p, m, e, t);
+				if (d === 2) return R.distance(p, m, e, t);
 				d++;
 			}
 			if (c += s, c > 0) {
@@ -15515,7 +15515,7 @@ var pr = function() {
 				m += u, c -= o;
 			}
 		}
-		return d === 2 ? z.distance(n + l, r, e, t) : NaN;
+		return d === 2 ? R.distance(n + l, r, e, t) : NaN;
 	}, e.prototype.findAlignmentInRegion = function(e, t, n, r) {
 		var i = Math.floor(r * e), a = Math.max(0, t - i), o = Math.min(this.image.getWidth() - 1, t + i);
 		if (o - a < e * 3) throw new I("Alignment top exceeds estimated module size.");
@@ -15539,10 +15539,10 @@ var pr = function() {
 			r = this.decoder.decodeBitMatrix(o.getBits(), n), i = o.getPoints();
 		}
 		r.getOther() instanceof hr && r.getOther().applyMirroredCorrection(i);
-		var s = new L(r.getText(), r.getRawBytes(), void 0, i, R.QR_CODE, void 0), c = r.getByteSegments();
-		c !== null && s.putMetadata(Oe.BYTE_SEGMENTS, c);
+		var s = new Ee(r.getText(), r.getRawBytes(), void 0, i, L.QR_CODE, void 0), c = r.getByteSegments();
+		c !== null && s.putMetadata(ke.BYTE_SEGMENTS, c);
 		var l = r.getECLevel();
-		return l !== null && s.putMetadata(Oe.ERROR_CORRECTION_LEVEL, l), r.hasStructuredAppend() && (s.putMetadata(Oe.STRUCTURED_APPEND_SEQUENCE, r.getStructuredAppendSequenceNumber()), s.putMetadata(Oe.STRUCTURED_APPEND_PARITY, r.getStructuredAppendParity())), s;
+		return l !== null && s.putMetadata(ke.ERROR_CORRECTION_LEVEL, l), r.hasStructuredAppend() && (s.putMetadata(ke.STRUCTURED_APPEND_SEQUENCE, r.getStructuredAppendSequenceNumber()), s.putMetadata(ke.STRUCTURED_APPEND_PARITY, r.getStructuredAppendParity())), s;
 	}, e.prototype.reset = function() {}, e.extractPureBits = function(e) {
 		var t = e.getTopLeftOnBit(), n = e.getBottomRightOnBit();
 		if (t === null || n === null) throw new I();
@@ -15588,7 +15588,7 @@ var pr = function() {
 }, G = function() {
 	function e() {}
 	return e.prototype.PDF417Common = function() {}, e.getBitCountSum = function(e) {
-		return z.sum(e);
+		return R.sum(e);
 	}, e.toIntArray = function(t) {
 		var n, r;
 		if (t == null || !t.length) return e.EMPTY_INT_ARRAY;
@@ -21261,7 +21261,7 @@ var pr = function() {
 						break;
 					}
 				}
-				s[0] = new B(u[0], i), s[1] = new B(u[1], i), c = !0;
+				s[0] = new z(u[0], i), s[1] = new z(u[1], i), c = !0;
 				break;
 			}
 		}
@@ -21273,7 +21273,7 @@ var pr = function() {
 				else if (p > e.SKIPPED_ROW_COUNT_MAX) break;
 				else p++;
 			}
-			f -= p + 1, s[2] = new B(d[0], f), s[3] = new B(d[1], f);
+			f -= p + 1, s[2] = new z(d[0], f), s[3] = new z(d[1], f);
 		}
 		return f - i < e.BARCODE_MIN_HEIGHT && k.fill(s, null), s;
 	}, e.findGuardPattern = function(t, n, r, i, a, o, s) {
@@ -21435,7 +21435,7 @@ var pr = function() {
 		if (e === 0) throw new b();
 		return this.logTable[e];
 	}, e.prototype.inverse = function(e) {
-		if (e === 0) throw new Ne();
+		if (e === 0) throw new Pe();
 		return this.expTable[this.modulus - this.logTable[e] - 1];
 	}, e.prototype.multiply = function(e, t) {
 		return e === 0 || t === 0 ? 0 : this.expTable[(this.logTable[e] + this.logTable[t]) % (this.modulus - 1)];
@@ -21557,7 +21557,7 @@ var pr = function() {
 	return e.prototype.constructor_1 = function(e, t, n, r, i) {
 		var a = t == null || n == null, o = r == null || i == null;
 		if (a && o) throw new I();
-		a ? (t = new B(0, r.getY()), n = new B(0, i.getY())) : o && (r = new B(e.getWidth() - 1, t.getY()), i = new B(e.getWidth() - 1, n.getY())), this.image = e, this.topLeft = t, this.bottomLeft = n, this.topRight = r, this.bottomRight = i, this.minX = Math.trunc(Math.min(t.getX(), n.getX())), this.maxX = Math.trunc(Math.max(r.getX(), i.getX())), this.minY = Math.trunc(Math.min(t.getY(), r.getY())), this.maxY = Math.trunc(Math.max(n.getY(), i.getY()));
+		a ? (t = new z(0, r.getY()), n = new z(0, i.getY())) : o && (r = new z(e.getWidth() - 1, t.getY()), i = new z(e.getWidth() - 1, n.getY())), this.image = e, this.topLeft = t, this.bottomLeft = n, this.topRight = r, this.bottomRight = i, this.minX = Math.trunc(Math.min(t.getX(), n.getX())), this.maxX = Math.trunc(Math.max(r.getX(), i.getX())), this.minY = Math.trunc(Math.min(t.getY(), r.getY())), this.maxY = Math.trunc(Math.max(n.getY(), i.getY()));
 	}, e.prototype.constructor_2 = function(e) {
 		this.image = e.image, this.topLeft = e.getTopLeft(), this.bottomLeft = e.getBottomLeft(), this.topRight = e.getTopRight(), this.bottomRight = e.getBottomRight(), this.minX = e.getMinX(), this.maxX = e.getMaxX(), this.minY = e.getMinY(), this.maxY = e.getMaxY();
 	}, e.merge = function(t, n) {
@@ -21567,13 +21567,13 @@ var pr = function() {
 		if (t > 0) {
 			var c = r ? this.topLeft : this.topRight, l = Math.trunc(c.getY() - t);
 			l < 0 && (l = 0);
-			var u = new B(c.getX(), l);
+			var u = new z(c.getX(), l);
 			r ? i = u : o = u;
 		}
 		if (n > 0) {
 			var d = r ? this.bottomLeft : this.bottomRight, f = Math.trunc(d.getY() + n);
 			f >= this.image.getHeight() && (f = this.image.getHeight() - 1);
-			var p = new B(d.getX(), f);
+			var p = new z(d.getX(), f);
 			r ? a = p : s = p;
 		}
 		return new e(this.image, i, a, o, s);
@@ -22054,7 +22054,7 @@ var pr = function() {
 		var n = e.getDecodedCodewordValue(e.sampleBitCounts(t));
 		return n === -1 ? e.getClosestDecodedValue(t) : n;
 	}, e.sampleBitCounts = function(e) {
-		for (var t = z.sum(e), n = new Int32Array(G.BARS_IN_MODULE), r = 0, i = 0, a = 0; a < G.MODULES_IN_CODEWORD; a++) {
+		for (var t = R.sum(e), n = new Int32Array(G.BARS_IN_MODULE), r = 0, i = 0, a = 0; a < G.MODULES_IN_CODEWORD; a++) {
 			var o = t / (2 * G.MODULES_IN_CODEWORD) + a * t / G.MODULES_IN_CODEWORD;
 			i + e[r] <= o && (i += e[r], r++), n[r]++;
 		}
@@ -22066,9 +22066,9 @@ var pr = function() {
 		for (var t = 0, n = 0; n < e.length; n++) for (var r = 0; r < e[n]; r++) t = t << 1 | n % 2 == 0;
 		return Math.trunc(t);
 	}, e.getClosestDecodedValue = function(t) {
-		var n = z.sum(t), r = Array(G.BARS_IN_MODULE);
+		var n = R.sum(t), r = Array(G.BARS_IN_MODULE);
 		if (n > 1) for (var i = 0; i < r.length; i++) r[i] = Math.fround(t[i] / n);
-		var a = Ue.MAX_VALUE, o = -1;
+		var a = We.MAX_VALUE, o = -1;
 		this.bSymbolTableReady || e.initialize();
 		for (var s = 0; s < e.RATIOS_TABLE.length; s++) {
 			for (var c = 0, l = e.RATIOS_TABLE[s], u = 0; u < G.BARS_IN_MODULE; u++) {
@@ -22303,7 +22303,7 @@ var mi = function() {
 			else throw M.getFormatInstance();
 		}
 		if (r.length() === 0) throw M.getFormatInstance();
-		var c = new ke(null, r.toString(), null, n);
+		var c = new Ae(null, r.toString(), null, n);
 		return c.setOther(s), c;
 	}, e.decodeMacroBlock = function(t, n, r) {
 		if (n + e.NUMBER_OF_SEQUENCE_CODEWORDS > t[0]) throw M.getFormatInstance();
@@ -22736,7 +22736,7 @@ var mi = function() {
 		a = e.adjustCodewordStartColumn(t, n, r, i, a, o);
 		var l = e.getModuleBitCount(t, n, r, i, a, o);
 		if (l == null) return null;
-		var u, d = z.sum(l);
+		var u, d = R.sum(l);
 		if (i) u = a + d;
 		else {
 			for (var f = 0; f < l.length / 2; f++) {
@@ -22829,10 +22829,10 @@ var mi = function() {
 		var i, a, o = [], s = Mr.detectMultiple(t, n, r);
 		try {
 			for (var c = _i(s.getPoints()), l = c.next(); !l.done; l = c.next()) {
-				var u = l.value, d = gi.decode(s.getBits(), u[4], u[5], u[6], u[7], e.getMinCodewordWidth(u), e.getMaxCodewordWidth(u)), f = new L(d.getText(), d.getRawBytes(), void 0, u, R.PDF_417);
-				f.putMetadata(Oe.ERROR_CORRECTION_LEVEL, d.getECLevel());
+				var u = l.value, d = gi.decode(s.getBits(), u[4], u[5], u[6], u[7], e.getMinCodewordWidth(u), e.getMaxCodewordWidth(u)), f = new Ee(d.getText(), d.getRawBytes(), void 0, u, L.PDF_417);
+				f.putMetadata(ke.ERROR_CORRECTION_LEVEL, d.getECLevel());
 				var p = d.getOther();
-				p != null && f.putMetadata(Oe.PDF417_EXTRA_METADATA, p), o.push(f);
+				p != null && f.putMetadata(ke.PDF417_EXTRA_METADATA, p), o.push(f);
 			}
 		} catch (e) {
 			i = { error: e };
@@ -22897,11 +22897,11 @@ var mi = function() {
 		var t = e != null && e.get(j.TRY_HARDER) !== void 0, n = e == null ? null : e.get(j.POSSIBLE_FORMATS), r = [];
 		if (n != null) {
 			var i = n.some(function(e) {
-				return e === R.UPC_A || e === R.UPC_E || e === R.EAN_13 || e === R.EAN_8 || e === R.CODABAR || e === R.CODE_39 || e === R.CODE_93 || e === R.CODE_128 || e === R.ITF || e === R.RSS_14 || e === R.RSS_EXPANDED;
+				return e === L.UPC_A || e === L.UPC_E || e === L.EAN_13 || e === L.EAN_8 || e === L.CODABAR || e === L.CODE_39 || e === L.CODE_93 || e === L.CODE_128 || e === L.ITF || e === L.RSS_14 || e === L.RSS_EXPANDED;
 			});
-			i && !t && r.push(new zn(e)), n.includes(R.QR_CODE) && r.push(new Or()), n.includes(R.DATA_MATRIX) && r.push(new Qn()), n.includes(R.AZTEC) && r.push(new tt()), n.includes(R.PDF_417) && r.push(new vi()), i && t && r.push(new zn(e));
+			i && !t && r.push(new zn(e)), n.includes(L.QR_CODE) && r.push(new Or()), n.includes(L.DATA_MATRIX) && r.push(new Qn()), n.includes(L.AZTEC) && r.push(new nt()), n.includes(L.PDF_417) && r.push(new vi()), i && t && r.push(new zn(e));
 		}
-		r.length === 0 && (t || r.push(new zn(e)), r.push(new Or()), r.push(new Qn()), r.push(new tt()), r.push(new vi()), t && r.push(new zn(e))), this.readers = r;
+		r.length === 0 && (t || r.push(new zn(e)), r.push(new Or()), r.push(new Qn()), r.push(new nt()), r.push(new vi()), t && r.push(new zn(e))), this.readers = r;
 	}, e.prototype.reset = function() {
 		var e, t;
 		if (this.readers !== null) try {
@@ -23020,12 +23020,12 @@ var Ei;
 })(Ei ||= {});
 var q = Ei, Di = function() {
 	function e(e) {
-		this.field = e, this.cachedGenerators = [], this.cachedGenerators.push(new je(e, Int32Array.from([1])));
+		this.field = e, this.cachedGenerators = [], this.cachedGenerators.push(new Me(e, Int32Array.from([1])));
 	}
 	return e.prototype.buildGenerator = function(e) {
 		var t = this.cachedGenerators;
 		if (e >= t.length) for (var n = t[t.length - 1], r = this.field, i = t.length; i <= e; i++) {
-			var a = n.multiply(new je(r, Int32Array.from([1, r.exp(i - 1 + r.getGeneratorBase())])));
+			var a = n.multiply(new Me(r, Int32Array.from([1, r.exp(i - 1 + r.getGeneratorBase())])));
 			t.push(a), n = a;
 		}
 		return t[e];
@@ -23035,7 +23035,7 @@ var q = Ei, Di = function() {
 		if (n <= 0) throw new b("No data bytes provided");
 		var r = this.buildGenerator(t), i = new Int32Array(n);
 		T.arraycopy(e, 0, i, 0, n);
-		var a = new je(this.field, i);
+		var a = new Me(this.field, i);
 		a = a.multiplyByMonomial(t, 1);
 		for (var o = a.divide(r)[1].getCoefficients(), s = t - o.length, c = 0; c < s; c++) e[n + c] = 0;
 		T.arraycopy(o, 0, e, n + s, o.length);
@@ -23961,7 +23961,7 @@ var q = Ei, Di = function() {
 		return y;
 	}, e.generateECBytes = function(e, t) {
 		for (var n = e.length, r = new Int32Array(n + t), i = 0; i < n; i++) r[i] = e[i] & 255;
-		new Di(Fe.QR_CODE_FIELD_256).encode(r, t);
+		new Di(Ie.QR_CODE_FIELD_256).encode(r, t);
 		for (var a = new Uint8Array(t), i = 0; i < t; i++) a[i] = r[n + i];
 		return a;
 	}, e.appendModeInfo = function(e, t) {
@@ -24152,7 +24152,7 @@ var q = Ei, Di = function() {
 		e && e.appendChild(a);
 	}, e.prototype.renderResult = function(e, t, n, r) {
 		var i = e.getMatrix();
-		if (i === null) throw new ze();
+		if (i === null) throw new Be();
 		for (var a = i.getWidth(), o = i.getHeight(), s = a + r * 2, c = o + r * 2, l = Math.max(t, s), u = Math.max(n, c), d = Math.min(Math.floor(l / s), Math.floor(u / c)), f = Math.floor((l - a * d) / 2), p = Math.floor((u - o * d) / 2), m = this.createSVGElement(l, u), h = 0, g = p; h < o; h++, g += d) for (var _ = 0, v = f; _ < a; _++, v += d) if (i.get(_, h) === 1) {
 			var y = this.createSvgRectElement(v, g, d, d);
 			m.appendChild(y);
@@ -24171,7 +24171,7 @@ var Ri = function() {
 	function e() {}
 	return e.prototype.encode = function(t, n, r, i, a) {
 		if (t.length === 0) throw new b("Found empty contents");
-		if (n !== R.QR_CODE) throw new b("Can only encode QR_CODE, but got " + n);
+		if (n !== L.QR_CODE) throw new b("Can only encode QR_CODE, but got " + n);
 		if (r < 0 || i < 0) throw new b("Requested dimensions are too small: " + r + "x" + i);
 		var o = tr.L, s = e.QUIET_ZONE_SIZE;
 		a !== null && (a.get(q.ERROR_CORRECTION) !== void 0 && (o = tr.fromString(a.get(q.ERROR_CORRECTION).toString())), a.get(q.MARGIN) !== void 0 && (s = Number.parseInt(a.get(q.MARGIN).toString(), 10)));
@@ -24179,7 +24179,7 @@ var Ri = function() {
 		return e.renderResult(c, r, i, s);
 	}, e.renderResult = function(e, t, n, r) {
 		var i = e.getMatrix();
-		if (i === null) throw new ze();
+		if (i === null) throw new Be();
 		for (var a = i.getWidth(), o = i.getHeight(), s = a + r * 2, c = o + r * 2, l = Math.max(t, s), u = Math.max(n, c), d = Math.min(Math.floor(l / s), Math.floor(u / c)), f = Math.floor((l - a * d) / 2), p = Math.floor((u - o * d) / 2), m = new ue(l, u), h = 0, g = p; h < o; h++, g += d) for (var _ = 0, v = f; _ < a; _++, v += d) i.get(_, h) === 1 && m.setRegion(v, g, d, d);
 		return m;
 	}, e.QUIET_ZONE_SIZE = 4, e;
@@ -24189,7 +24189,7 @@ var Ri = function() {
 	return e.prototype.encode = function(e, t, n, r, i) {
 		var a;
 		switch (t) {
-			case R.QR_CODE:
+			case L.QR_CODE:
 				a = new Ri();
 				break;
 			default: throw new b("No encoder available for format " + t);
@@ -26154,7 +26154,7 @@ var Ca = /* @__PURE__ */ "!\"#$%&'()*+,-./:;<=>?@[\\]^_".split(""), wa = functio
 	function e() {}
 	return e.prototype.encode = function(e, t, n, r, i) {
 		if (i === void 0 && (i = null), e.trim() === "") throw Error("Found empty contents");
-		if (t !== R.DATA_MATRIX) throw Error("Can only encode DATA_MATRIX, but got " + t);
+		if (t !== L.DATA_MATRIX) throw Error("Can only encode DATA_MATRIX, but got " + t);
 		if (n < 0 || r < 0) throw Error("Requested dimensions can't be negative: " + n + "x" + r);
 		var a = 0, o = null, s = null;
 		if (i != null) {
@@ -26693,11 +26693,11 @@ var Ka = Ga(k.createInt32Array(5, 256)), qa = function(e) {
 		return r;
 	}, e.getGF = function(e) {
 		switch (e) {
-			case 4: return Fe.AZTEC_PARAM;
-			case 6: return Fe.AZTEC_DATA_6;
-			case 8: return Fe.AZTEC_DATA_8;
-			case 10: return Fe.AZTEC_DATA_10;
-			case 12: return Fe.AZTEC_DATA_12;
+			case 4: return Ie.AZTEC_PARAM;
+			case 6: return Ie.AZTEC_DATA_6;
+			case 8: return Ie.AZTEC_DATA_8;
+			case 10: return Ie.AZTEC_DATA_10;
+			case 12: return Ie.AZTEC_DATA_12;
 			default: throw new b("Unsupported word size " + e);
 		}
 	}, e.stuffBits = function(e, t) {
@@ -26752,12 +26752,12 @@ var Ka = Ga(k.createInt32Array(5, 256)), qa = function(e) {
 		var o = Ui.ISO_8859_1, s = Xa.DEFAULT_EC_PERCENT, c = Xa.DEFAULT_AZTEC_LAYERS;
 		return a != null && (a.has(q.CHARACTER_SET) && (o = Hi.forName(a.get(q.CHARACTER_SET).toString())), a.has(q.ERROR_CORRECTION) && (s = A.parseInt(a.get(q.ERROR_CORRECTION).toString())), a.has(q.AZTEC_LAYERS) && (c = A.parseInt(a.get(q.AZTEC_LAYERS).toString()))), e.encodeLayers(t, n, r, i, o, s, c);
 	}, e.encodeLayers = function(t, n, r, i, a, o, s) {
-		if (n !== R.AZTEC) throw new b("Can only encode AZTEC, but got " + n);
+		if (n !== L.AZTEC) throw new b("Can only encode AZTEC, but got " + n);
 		var c = Xa.encode(P.getBytes(t, a), o, s);
 		return e.renderResult(c, r, i);
 	}, e.renderResult = function(e, t, n) {
 		var r = e.getMatrix();
-		if (r == null) throw new ze();
+		if (r == null) throw new Be();
 		for (var i = r.getWidth(), a = r.getHeight(), o = Math.max(t, i), s = Math.max(n, a), c = Math.min(o / i, s / a), l = (o - i * c) / 2, u = (s - a * c) / 2, d = new ue(o, s), f = 0, p = u; f < a; f++, p += c) for (var m = 0, h = l; m < i; m++, h += c) r.get(m, f) && d.setRegion(h, p, c, c);
 		return d;
 	}, e;
@@ -27522,7 +27522,7 @@ var no = function() {
 (function(e) {
 	co(t, e);
 	function t(t, n) {
-		return e.call(this, new tt(), t, n) || this;
+		return e.call(this, new nt(), t, n) || this;
 	}
 	return t;
 })(so);
@@ -27692,7 +27692,7 @@ var go = "http://www.w3.org/2000/svg";
 		return Li.encode(t, n, e);
 	}, e.prototype.renderResult = function(e, t, n, r) {
 		var i = e.getMatrix();
-		if (i === null) throw new ze();
+		if (i === null) throw new Be();
 		var a = i.getWidth(), o = i.getHeight(), s = a + r * 2, c = o + r * 2, l = Math.max(t, s), u = Math.max(n, c), d = Math.min(Math.floor(l / s), Math.floor(u / c)), f = Math.floor((l - a * d) / 2), p = Math.floor((u - o * d) / 2), m = this.createSVGElement(l, u), h = this.createSvgPathPlaceholderElement(t, n);
 		m.appendChild(h), this.containerElement.appendChild(m);
 		for (var g = 0, _ = p; g < o; g++, _ += d) for (var v = 0, y = f; v < a; v++, y += d) if (i.get(v, g) === 1) {
@@ -27729,7 +27729,7 @@ var _o = "http://www.w3.org/2000/svg";
 		e instanceof HTMLElement && e.appendChild(o);
 	}, e.prototype.renderResult = function(e, t, n, r) {
 		var i = e.getMatrix();
-		if (i === null) throw new ze();
+		if (i === null) throw new Be();
 		for (var a = i.getWidth(), o = i.getHeight(), s = a + r * 2, c = o + r * 2, l = Math.max(t, s), u = Math.max(n, c), d = Math.min(Math.floor(l / s), Math.floor(u / c)), f = Math.floor((l - a * d) / 2), p = Math.floor((u - o * d) / 2), m = this.createSVGElement(l, u), h = 0, g = p; h < o; h++, g += d) for (var _ = 0, v = f; _ < a; _++, v += d) if (i.get(_, h) === 1) {
 			var y = this.createSvgRectElement(v, g, d, d);
 			m.appendChild(y);
@@ -27848,19 +27848,24 @@ function Fo({ product: e }) {
 	});
 }
 function Io({ hass: e }) {
-	let [t, n] = (0, l.useState)(() => xo(e.config?.time_zone)), [r, i] = (0, l.useState)(null), [a, o] = (0, l.useState)(null), [s, c] = (0, l.useState)([]), [u, d] = (0, l.useState)([]), [f, p] = (0, l.useState)(null), [m, h] = (0, l.useState)(!1), [g, _] = (0, l.useState)(""), [v, y] = (0, l.useState)(""), [b, x] = (0, l.useState)([]), [S, C] = (0, l.useState)(null), [w, T] = (0, l.useState)(""), [E, D] = (0, l.useState)(!1), [ee, O] = (0, l.useState)("servings"), [te, k] = (0, l.useState)("1"), [A, ne] = (0, l.useState)(() => Co(/* @__PURE__ */ new Date(), e.config?.time_zone)), [re, j] = (0, l.useState)(""), [ie, M] = (0, l.useState)(!1), [ae, N] = (0, l.useState)(""), [oe, se] = (0, l.useState)(null), [ce, le] = (0, l.useState)(!1), [P, F] = (0, l.useState)(!1), [ue, de] = (0, l.useState)(!1), [I, fe] = (0, l.useState)(!1), [pe, me] = (0, l.useState)(null), [he, ge] = (0, l.useState)(!1), [_e, ve] = (0, l.useState)("calculated"), [ye, be] = (0, l.useState)("lb"), [xe, Se] = (0, l.useState)(null), [Ce, we] = (0, l.useState)(null), [Te, L] = (0, l.useState)(""), [Ee, R] = (0, l.useState)(!1), [De, Oe] = (0, l.useState)(""), ke = (0, l.useRef)(null), Ae = (e) => {
-		if (e === ye) return;
+	let [t, n] = (0, l.useState)(() => xo(e.config?.time_zone)), [r, i] = (0, l.useState)(null), [a, o] = (0, l.useState)(null), [s, c] = (0, l.useState)([]), [u, d] = (0, l.useState)([]), [f, p] = (0, l.useState)(null), [m, h] = (0, l.useState)(!1), [g, _] = (0, l.useState)(""), [v, y] = (0, l.useState)(""), [b, x] = (0, l.useState)([]), [S, C] = (0, l.useState)(null), [w, T] = (0, l.useState)(""), [E, D] = (0, l.useState)(!1), [ee, O] = (0, l.useState)("servings"), [te, k] = (0, l.useState)("1"), [A, ne] = (0, l.useState)(() => Co(/* @__PURE__ */ new Date(), e.config?.time_zone)), [re, j] = (0, l.useState)(""), [ie, M] = (0, l.useState)(!1), [ae, N] = (0, l.useState)(""), [oe, se] = (0, l.useState)(null), [ce, le] = (0, l.useState)(!1), [P, F] = (0, l.useState)(!1), [ue, de] = (0, l.useState)(!1), [I, fe] = (0, l.useState)(!1), [pe, me] = (0, l.useState)(null), [he, ge] = (0, l.useState)(!1), [_e, ve] = (0, l.useState)(!1), [ye, be] = (0, l.useState)("calculated"), [xe, Se] = (0, l.useState)("lb"), [Ce, we] = (0, l.useState)(null), [Te, Ee] = (0, l.useState)(null), [De, L] = (0, l.useState)(null), [Oe, ke] = (0, l.useState)(null), [Ae, je] = (0, l.useState)(""), [Me, Ne] = (0, l.useState)(""), [Pe, Fe] = (0, l.useState)(!1), [Ie, Le] = (0, l.useState)(""), Re = (0, l.useRef)(null), ze = (0, l.useRef)(null), Be = (e) => {
+		if (e === xe) return;
 		let t = (t) => e === "lb" ? t * jo : t / jo;
-		if (ke.current) for (let e of [
+		if (Re.current) for (let e of [
 			"current_weight",
 			"target_weight",
-			"pace"
+			"pace",
+			"protein_weight"
 		]) {
-			let n = ke.current.elements.namedItem(e);
+			let n = Re.current.elements.namedItem(e);
 			n instanceof HTMLInputElement && n.value && (n.value = t(Number(n.value)).toFixed(1));
 		}
-		De && Oe(t(Number(De)).toFixed(1)), be(e), Se(null), we(null);
-	}, je = (0, l.useCallback)(async () => {
+		if (ze.current) {
+			let e = ze.current.elements.namedItem("protein_weight");
+			e instanceof HTMLInputElement && e.value && (e.value = t(Number(e.value)).toFixed(1));
+		}
+		Ie && Le(t(Number(Ie)).toFixed(1)), Se(e), we(null), Ee(null);
+	}, Ve = (0, l.useCallback)(async () => {
 		try {
 			let [n, r, a, s] = await Promise.all([
 				ko(e, "GET", "me"),
@@ -27883,9 +27888,9 @@ function Io({ hass: e }) {
 		g
 	]);
 	(0, l.useEffect)(() => {
-		je();
-	}, [je]);
-	let Me = (0, l.useCallback)(async (t, n = !1, r = !1) => {
+		Ve();
+	}, [Ve]);
+	let He = (0, l.useCallback)(async (t, n = !1, r = !1) => {
 		M(!0), N("Looking up product…"), se(null), le(!1);
 		try {
 			let i = `products/lookup?upc=${encodeURIComponent(t)}${n ? "&refresh=true" : ""}`, a;
@@ -27915,9 +27920,9 @@ function Io({ hass: e }) {
 		let e = window.setTimeout(() => le(!1), 900);
 		return () => window.clearTimeout(e);
 	}, [ce]);
-	let Ne = (e) => {
-		e.preventDefault(), /^\d{8,14}$/.test(re.trim()) ? Me(re.trim()) : N("Enter a UPC with 8–14 digits.");
-	}, Pe = async (t) => {
+	let Ue = (e) => {
+		e.preventDefault(), /^\d{8,14}$/.test(re.trim()) ? He(re.trim()) : N("Enter a UPC with 8–14 digits.");
+	}, R = async (t) => {
 		t.preventDefault();
 		let n = v.trim();
 		if (n.length < 2) T("Enter at least two characters to search.");
@@ -27932,19 +27937,19 @@ function Io({ hass: e }) {
 				D(!1);
 			}
 		}
-	}, Fe = async (t) => {
+	}, We = async (t) => {
 		M(!0);
 		try {
 			let n = await ko(e, "POST", "products/search/select", t);
-			p(n), h(!1), j(n.upc ?? ""), k("1"), O("servings"), x([]), T(""), C(null), N(`Selected ${n.source.replaceAll("_", " ")}. Default serving: ${n.serving_size || "1 serving"}. Review the portion before logging.`), await je();
+			p(n), h(!1), j(n.upc ?? ""), k("1"), O("servings"), x([]), T(""), C(null), N(`Selected ${n.source.replaceAll("_", " ")}. Default serving: ${n.serving_size || "1 serving"}. Review the portion before logging.`), await Ve();
 		} catch (e) {
 			T(e instanceof Error ? e.message : "Could not select this database food.");
 		} finally {
 			M(!1);
 		}
-	}, Ie = (0, l.useCallback)((e) => {
-		Me(e, !1, !0);
-	}, [Me]), Le = async () => {
+	}, z = (0, l.useCallback)((e) => {
+		He(e, !1, !0);
+	}, [He]), Ge = async () => {
 		if (f) {
 			M(!0);
 			try {
@@ -27953,14 +27958,14 @@ function Io({ hass: e }) {
 					consumed_at: wo(A, e.config?.time_zone),
 					amount_mode: ee,
 					amount: Number(te)
-				}), p(null), j(""), N("Meal logged."), await je();
+				}), p(null), j(""), N("Meal logged."), await Ve();
 			} catch (e) {
 				N(e instanceof Error ? e.message : "Could not log meal.");
 			} finally {
 				M(!1);
 			}
 		}
-	}, Re = async (t) => {
+	}, Ke = async (t) => {
 		try {
 			let n = await ko(e, "POST", "products", {
 				upc: re || null,
@@ -27973,11 +27978,11 @@ function Io({ hass: e }) {
 				carbs_g: t.carbs,
 				fat_g: t.fat
 			});
-			p(n), h(!1), de(!1), N("Label facts extracted locally. Review and confirm the product."), await je();
+			p(n), h(!1), de(!1), N("Label facts extracted locally. Review and confirm the product."), await Ve();
 		} catch (e) {
 			N(e instanceof Error ? e.message : "Could not save label facts.");
 		}
-	}, ze = async (t) => {
+	}, qe = async (t) => {
 		t.preventDefault();
 		let n = new FormData(t.currentTarget);
 		try {
@@ -27989,107 +27994,132 @@ function Io({ hass: e }) {
 				exercise_adjustment_enabled: n.get("exercise_adjustment_enabled") === "on",
 				exercise_burn_entity_id: String(n.get("exercise_burn_entity_id") ?? "") || null
 			});
-			i(t), fe(!1), await je();
+			i(t), fe(!1), await Ve();
 		} catch (e) {
 			N(e instanceof Error ? e.message : "Could not save targets.");
 		}
-	}, Be = () => {
-		let e = ke.current;
+	}, Je = () => {
+		let e = Re.current;
 		if (!e || !e.reportValidity()) return null;
-		let t = new FormData(e), n = (e) => No(String(t.get(e) ?? ""), ye);
+		let t = new FormData(e), n = (e) => No(String(t.get(e) ?? ""), xe);
 		return {
 			current_weight_kg: n("current_weight"),
 			target_weight_kg: n("target_weight"),
 			pace_kg_per_week: n("pace"),
-			method: _e,
-			manual_calorie_target_kcal: _e === "manual" ? Number(t.get("manual_calories")) : null,
-			age_years: _e === "calculated" ? Number(t.get("age_years")) : null,
-			height_cm: _e === "calculated" ? Number(t.get("height_cm")) : null,
-			sex_parameter: _e === "calculated" ? String(t.get("sex_parameter")) : null,
-			activity_level: _e === "calculated" ? Number(t.get("activity_level")) : null,
+			method: ye,
+			manual_calorie_target_kcal: ye === "manual" ? Number(t.get("manual_calories")) : null,
+			age_years: ye === "calculated" ? Number(t.get("age_years")) : null,
+			height_cm: ye === "calculated" ? Number(t.get("height_cm")) : null,
+			sex_parameter: ye === "calculated" ? String(t.get("sex_parameter")) : null,
+			activity_level: ye === "calculated" ? Number(t.get("activity_level")) : null,
 			adult_confirmed: t.get("adult_confirmed") === "on",
 			not_pregnant_or_breastfeeding: t.get("not_pregnant_or_breastfeeding") === "on"
 		};
-	}, Ve = async (t) => {
+	}, Ye = async (t) => {
 		t.preventDefault();
-		let n = Be();
+		let n = Je();
 		if (n) {
-			R(!0), L("");
+			Fe(!0), Ne("");
 			try {
 				let t = await ko(e, "POST", "goals/preview", n);
-				we(n), Se(t);
+				Ee(n), we(t);
 			} catch (e) {
-				Se(null), we(null), L(e instanceof Error ? e.message : "Could not calculate this plan.");
+				we(null), Ee(null), Ne(e instanceof Error ? e.message : "Could not calculate this plan.");
 			} finally {
-				R(!1);
+				Fe(!1);
 			}
 		}
-	}, He = async () => {
-		if (Ce && xe) {
-			R(!0);
+	}, Xe = async () => {
+		if (Te && Ce) {
+			Fe(!0);
 			try {
-				await ko(e, "POST", "goals", Ce), ge(!1), Se(null), we(null), L("Weight-loss goal saved. Review the calorie target before applying it."), await je();
+				await ko(e, "POST", "goals", Te), ge(!1), we(null), Ee(null), Ne("Weight-loss goal saved. Its calorie target is now active; your saved daily targets are preserved."), await Ve();
 			} catch (e) {
-				L(e instanceof Error ? e.message : "Could not save this goal.");
+				Ne(e instanceof Error ? e.message : "Could not save this goal.");
 			} finally {
-				R(!1);
+				Fe(!1);
 			}
 		}
-	}, z = async () => {
-		let t = pe?.latest_plan?.calorie_target_kcal;
-		if (r && t != null) {
-			R(!0);
+	}, Ze = () => {
+		let e = ze.current;
+		if (!e || !e.reportValidity()) return null;
+		let t = new FormData(e);
+		return {
+			goal_type: String(t.get("protein_goal_type")),
+			weight_basis: String(t.get("weight_basis")),
+			weight_kg: No(String(t.get("protein_weight") ?? ""), xe),
+			protein_target_g: null
+		};
+	}, Qe = async (t) => {
+		t.preventDefault();
+		let n = Ze();
+		if (n) {
+			Fe(!0), Ne("");
 			try {
-				let n = await ko(e, "PUT", "me/targets", {
-					calorie_target: t,
-					protein_target_g: r.protein_target_g,
-					carbs_target_g: r.carbs_target_g,
-					fat_target_g: r.fat_target_g
-				});
-				i(n), L("Calorie target applied after your review."), await je();
+				let t = await ko(e, "POST", "goals/protein/preview", n);
+				ke(n), L(t), je(String(t.protein_target_g));
 			} catch (e) {
-				L(e instanceof Error ? e.message : "Could not apply this target.");
+				L(null), ke(null), Ne(e instanceof Error ? e.message : "Could not calculate this protein target.");
 			} finally {
-				R(!1);
+				Fe(!1);
 			}
 		}
-	}, Ue = async (t) => {
-		if (t.preventDefault(), De.trim()) {
-			R(!0);
+	}, $e = async () => {
+		if (!Oe || !De) return;
+		let t = Number(Ae);
+		if (!Number.isFinite(t) || t <= 0) Ne("Enter a positive daily protein target.");
+		else {
+			Fe(!0);
 			try {
-				await ko(e, "PUT", "goals/current/check-ins", {
+				await ko(e, "POST", "goals/protein", {
+					...Oe,
+					protein_target_g: t
+				}), ve(!1), L(null), ke(null), je(""), Ne("Protein goal saved. It now supplies your daily protein target; your saved target is preserved."), await Ve();
+			} catch (e) {
+				Ne(e instanceof Error ? e.message : "Could not save this protein goal.");
+			} finally {
+				Fe(!1);
+			}
+		}
+	}, et = async (t) => {
+		if (t.preventDefault(), !Ie.trim()) return;
+		let n = pe?.goals.find(({ goal: e }) => e.goal_domain === "weight" && e.goal_type === "weight_loss");
+		if (n) {
+			Fe(!0);
+			try {
+				await ko(e, "PUT", `goals/${n.goal.id}/check-ins`, {
 					measured_on: xo(e.config?.time_zone),
-					weight_kg: No(De, ye)
-				}), Oe(""), L("Weekly weight check-in saved. Review any updated suggestion below."), await je();
+					weight_kg: No(Ie, xe)
+				}), Le(""), Ne("Weight check-in saved. The goal’s latest calorie target now guides your budget."), await Ve();
 			} catch (e) {
-				L(e instanceof Error ? e.message : "Could not save your check-in.");
+				Ne(e instanceof Error ? e.message : "Could not save your check-in.");
 			} finally {
-				R(!1);
+				Fe(!1);
 			}
 		}
-	}, B = async () => {
+	}, tt = async (t) => {
 		if (window.confirm("Cancel this goal? Its history and weigh-ins will be kept.")) {
-			R(!0);
+			Fe(!0);
 			try {
-				await ko(e, "DELETE", "goals/current"), L("Goal cancelled. You can create another goal now."), await je();
+				await ko(e, "DELETE", `goals/${t}`), Ne("Goal cancelled. You can create another goal now."), await Ve();
 			} catch (e) {
-				L(e instanceof Error ? e.message : "Could not cancel this goal.");
+				Ne(e instanceof Error ? e.message : "Could not cancel this goal.");
 			} finally {
-				R(!1);
+				Fe(!1);
 			}
 		}
-	}, We = async () => {
+	}, nt = async (t) => {
 		if (window.confirm("Mark this goal complete? Its history and weigh-ins will be kept.")) {
-			R(!0);
+			Fe(!0);
 			try {
-				await ko(e, "POST", "goals/current/complete"), L("Goal completed. You can create another goal now."), await je();
+				await ko(e, "POST", `goals/${t}/complete`), Ne("Goal completed. You can create another goal now."), await Ve();
 			} catch (e) {
-				L(e instanceof Error ? e.message : "Could not complete this goal.");
+				Ne(e instanceof Error ? e.message : "Could not complete this goal.");
 			} finally {
-				R(!1);
+				Fe(!1);
 			}
 		}
-	}, Ge = async (t) => {
+	}, rt = async (t) => {
 		if (t.preventDefault(), !f) return;
 		let n = new FormData(t.currentTarget), r = (e) => {
 			let t = String(n.get(e) ?? "").trim();
@@ -28106,61 +28136,62 @@ function Io({ hass: e }) {
 				carbs_g: r("carbs_g"),
 				fat_g: r("fat_g")
 			});
-			p(t), h(!1), N("Product facts saved to your catalog."), await je();
+			p(t), h(!1), N("Product facts saved to your catalog."), await Ve();
 		} catch (e) {
 			N(e instanceof Error ? e.message : "Could not update product facts.");
 		}
-	}, Ke = (t) => {
+	}, it = (t) => {
 		p(t), h(!1), j(t.upc ?? ""), k("1"), O("servings"), ne(Co(/* @__PURE__ */ new Date(), e.config?.time_zone));
-	}, qe = async (t) => {
+	}, at = async (t) => {
 		let n = window.prompt("Amount consumed:", String(t.amount));
 		if (n === null || !Number.isFinite(Number(n)) || Number(n) <= 0) return;
 		let r = window.prompt("Local date and time (YYYY-MM-DDTHH:mm):", Co(new Date(t.consumed_at), e.config?.time_zone));
 		r !== null && (await ko(e, "PATCH", `meals/${t.id}`, {
 			amount: Number(n),
 			consumed_at: wo(r, e.config?.time_zone)
-		}), await je());
-	}, Je = async (t) => {
-		window.confirm(`Delete ${t.product.name} from this day?`) && (await ko(e, "DELETE", `meals/${t.id}`), await je());
-	}, Ye = pe?.goal?.goal_type === "weight_loss" ? pe.goal : null, Xe = Ye?.goal_data, Ze = Object.entries(e.states ?? {}).filter(([e, t]) => Do(e, t)).map(([e, t]) => ({
+		}), await Ve());
+	}, ot = async (t) => {
+		window.confirm(`Delete ${t.product.name} from this day?`) && (await ko(e, "DELETE", `meals/${t.id}`), await Ve());
+	}, st = pe?.goals.find(({ goal: e }) => e.goal_domain === "weight" && e.goal_type === "weight_loss") ?? null, ct = st?.goal ?? null, lt = ct?.goal_data, ut = (pe?.goals.find(({ goal: e }) => e.goal_domain === "protein") ?? null)?.goal ?? null, dt = ut?.goal_data, ft = dt?.protein_target_g ?? r?.protein_target_g ?? 0, pt = Object.entries(e.states ?? {}).filter(([e, t]) => Do(e, t)).map(([e, t]) => ({
 		entityId: e,
 		label: typeof t.attributes?.friendly_name == "string" ? t.attributes.friendly_name : e
-	})).sort((e, t) => e.label.localeCompare(t.label)), Qe = r?.exercise_burn_entity_id ?? "", $e = Qe ? e.states?.[Qe] : void 0;
-	Qe && !Ze.some(({ entityId: e }) => e === Qe) && Ze.push({
-		entityId: Qe,
-		label: `${Qe} (not currently a cumulative kcal sensor)`
+	})).sort((e, t) => e.label.localeCompare(t.label)), mt = r?.exercise_burn_entity_id ?? "", ht = mt ? e.states?.[mt] : void 0;
+	mt && !pt.some(({ entityId: e }) => e === mt) && pt.push({
+		entityId: mt,
+		label: `${mt} (not currently a cumulative kcal sensor)`
 	});
-	let et = 0, tt = null;
+	let gt = 0, _t = null;
 	if (r?.exercise_adjustment_enabled) {
-		if (t !== xo(e.config?.time_zone)) tt = "Exercise adjustment is available for today only.";
-		else if (!Ye || Xe?.method !== "calculated" || pe?.baseline_maintenance_kcal == null) tt = "Exercise adjustment needs an active calculated weight-loss goal.";
-		else if (!Qe) tt = "Choose a cumulative daily-total sensor in Daily targets.";
-		else if (!Do(Qe, $e)) tt = "The selected sensor is unavailable or does not report a cumulative kcal total.";
+		if (t !== xo(e.config?.time_zone)) _t = "Exercise adjustment is available for today only.";
+		else if (!ct || lt?.method !== "calculated" || st?.baseline_maintenance_kcal == null) _t = "Exercise adjustment needs an active calculated weight-loss goal.";
+		else if (!mt) _t = "Choose a cumulative daily-total sensor in Daily targets.";
+		else if (!Do(mt, ht)) _t = "The selected sensor is unavailable or does not report a cumulative kcal total.";
 		else {
-			let n = Number($e?.state);
-			if (!Number.isFinite(n) || n < 0) tt = "The selected sensor has no numeric reading.";
-			else if (!$e || Oo($e, e.config?.time_zone) !== t) tt = "The selected sensor has no current-day reading; using the base budget.";
+			let n = Number(ht?.state);
+			if (!Number.isFinite(n) || n < 0) _t = "The selected sensor has no numeric reading.";
+			else if (!ht || Oo(ht, e.config?.time_zone) !== t) _t = "The selected sensor has no current-day reading; using the base budget.";
 			else {
-				let r = pe.baseline_maintenance_kcal * Eo(t, e.config?.time_zone);
-				et = Math.min(300, Math.max(0, n - r) * .5);
+				let r = st.baseline_maintenance_kcal * Eo(t, e.config?.time_zone);
+				gt = Math.min(300, Math.max(0, n - r) * .5);
 			}
 		}
 	}
-	let nt = (r?.calorie_target ?? 0) + et, rt = (0, l.useMemo)(() => !a || !r ? [
+	let vt = ((ct && st?.latest_plan?.calorie_target_kcal != null ? st.latest_plan.calorie_target_kcal : null) ?? r?.calorie_target ?? 0) + gt, yt = (0, l.useMemo)(() => !a || !r ? [
 		0,
 		0,
 		0,
 		0
 	] : [
-		a.calories / nt * 100,
-		a.protein_g / r.protein_target_g * 100,
+		a.calories / vt * 100,
+		a.protein_g / ft * 100,
 		a.carbs_g / r.carbs_target_g * 100,
 		a.fat_g / r.fat_target_g * 100
 	].map((e) => Math.min(100, Math.max(0, e))), [
-		nt,
+		vt,
+		ft,
 		r,
 		a
-	]), it = Math.max(0, nt - (a?.calories ?? 0)), at = f !== null && f.calories !== null && f.protein_g !== null && f.carbs_g !== null && f.fat_g !== null, ot = pe?.check_ins[0]?.weight_kg ?? Xe?.current_weight_kg ?? null, st = Xe && ot !== null ? Math.min(100, Math.max(0, (Xe.current_weight_kg - ot) / (Xe.current_weight_kg - Xe.target_weight_kg) * 100)) : 0;
+	]), bt = Math.max(0, vt - (a?.calories ?? 0)), xt = f !== null && f.calories !== null && f.protein_g !== null && f.carbs_g !== null && f.fat_g !== null, St = st?.check_ins[0]?.weight_kg ?? lt?.current_weight_kg ?? null, Ct = lt?.target_weight_kg ?? null, B = lt && St !== null ? Math.min(100, Math.max(0, (lt.current_weight_kg - St) / (lt.current_weight_kg - lt.target_weight_kg) * 100)) : 0;
 	return /* @__PURE__ */ (0, Z.jsxs)("main", {
 		className: "tracker",
 		children: [
@@ -28220,30 +28251,30 @@ function Io({ hass: e }) {
 					})
 				]
 			}),
-			pe && /* @__PURE__ */ (0, Z.jsxs)("section", {
+			ct && lt && st && /* @__PURE__ */ (0, Z.jsxs)("section", {
 				className: "goal-card",
-				"aria-label": "Your current goal",
-				children: [Ye && Xe ? /* @__PURE__ */ (0, Z.jsxs)(Z.Fragment, { children: [
+				"aria-label": "Weight goal",
+				children: [
 					/* @__PURE__ */ (0, Z.jsxs)("div", {
 						className: "section-heading",
 						children: [/* @__PURE__ */ (0, Z.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, Z.jsx)("p", {
 								className: "eyebrow",
-								children: "ONE ACTIVE GOAL"
+								children: "WEIGHT GOAL · ACTIVE"
 							}),
 							/* @__PURE__ */ (0, Z.jsx)("h2", { children: "Weight loss" }),
 							/* @__PURE__ */ (0, Z.jsxs)("p", {
 								className: "muted",
 								children: [
-									Mo(Xe.current_weight_kg, ye),
+									Mo(lt.current_weight_kg, xe),
 									" to",
 									" ",
-									Mo(Xe.target_weight_kg, ye),
+									Mo(lt.target_weight_kg, xe),
 									" · about",
 									" ",
-									(Xe.pace_kg_per_week * (ye === "lb" ? jo : 1)).toFixed(1),
+									(lt.pace_kg_per_week * (xe === "lb" ? jo : 1)).toFixed(1),
 									" ",
-									ye,
+									xe,
 									"/week"
 								]
 							})
@@ -28252,78 +28283,72 @@ function Io({ hass: e }) {
 							children: [/* @__PURE__ */ (0, Z.jsx)("button", {
 								className: "text-button",
 								type: "button",
-								onClick: () => void We(),
-								disabled: Ee,
+								onClick: () => void nt(ct.id),
+								disabled: Pe,
 								children: "Complete"
 							}), /* @__PURE__ */ (0, Z.jsx)("button", {
 								className: "text-button",
 								type: "button",
-								onClick: () => void B(),
-								disabled: Ee,
+								onClick: () => void tt(ct.id),
+								disabled: Pe,
 								children: "Cancel"
 							})]
 						})]
 					}),
 					/* @__PURE__ */ (0, Z.jsxs)("div", {
 						className: "goal-progress-label",
-						children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: "Progress toward your target" }), /* @__PURE__ */ (0, Z.jsx)("strong", { children: ot === null ? "No check-in yet" : Mo(ot, ye) })]
+						children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: "Progress toward your target" }), /* @__PURE__ */ (0, Z.jsx)("strong", { children: St === null ? "No check-in yet" : Mo(St, xe) })]
 					}),
 					/* @__PURE__ */ (0, Z.jsx)("div", {
 						className: "goal-progress-track",
-						"aria-label": `${Math.round(st)}% complete`,
+						"aria-label": `${Math.round(B)}% complete`,
 						children: /* @__PURE__ */ (0, Z.jsx)("div", {
 							className: "goal-progress-fill",
-							style: { width: `${st}%` }
+							style: { width: `${B}%` }
 						})
 					}),
-					pe.plan_error && /* @__PURE__ */ (0, Z.jsx)("p", {
+					st.plan_error && /* @__PURE__ */ (0, Z.jsx)("p", {
 						className: "goal-warning",
 						role: "status",
-						children: pe.plan_error
+						children: st.plan_error
 					}),
-					pe.latest_plan && /* @__PURE__ */ (0, Z.jsxs)("div", {
+					st.latest_plan && /* @__PURE__ */ (0, Z.jsxs)("div", {
 						className: "goal-plan",
-						children: [
-							/* @__PURE__ */ (0, Z.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, Z.jsx)("p", {
-									className: "eyebrow",
-									children: pe.latest_plan.method === "calculated" ? "CALORIE ESTIMATE TO REVIEW" : "YOUR MANUAL CALORIE TARGET"
-								}),
-								pe.latest_plan.calorie_target_kcal !== null && /* @__PURE__ */ (0, Z.jsxs)("strong", {
-									className: "goal-calorie-number",
-									children: [Ao(pe.latest_plan.calorie_target_kcal), " kcal/day"]
-								}),
-								/* @__PURE__ */ (0, Z.jsxs)("p", {
-									className: "muted",
-									children: [
-										"Pace schedule ends around",
-										" ",
-										new Intl.DateTimeFormat(void 0, { dateStyle: "medium" }).format(/* @__PURE__ */ new Date(`${pe.latest_plan.estimated_end_date}T12:00:00`)),
-										". This is an estimate, not a promise."
-									]
-								})
-							] }),
-							pe.latest_plan.calorie_target_kcal !== null && pe.latest_plan.calorie_target_kcal !== r?.calorie_target && /* @__PURE__ */ (0, Z.jsx)("button", {
-								type: "button",
-								className: "secondary-button goal-apply-button",
-								onClick: () => void z(),
-								disabled: Ee || !r,
-								children: "Review & apply"
+						children: [/* @__PURE__ */ (0, Z.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, Z.jsx)("p", {
+								className: "eyebrow",
+								children: "CALORIE BUDGET WHILE GOAL IS ACTIVE"
+							}),
+							st.latest_plan.calorie_target_kcal !== null && /* @__PURE__ */ (0, Z.jsxs)("strong", {
+								className: "goal-calorie-number",
+								children: [Ao(st.latest_plan.calorie_target_kcal), " kcal/day"]
+							}),
+							st.latest_plan.calorie_target_kcal !== null && /* @__PURE__ */ (0, Z.jsx)("p", {
+								className: "muted",
+								children: "This goal target is the active calorie budget. Your saved daily calorie target returns when the goal ends; protein and other macro targets stay as set unless a Protein goal is active."
 							}),
 							/* @__PURE__ */ (0, Z.jsxs)("p", {
-								className: "goal-model-note",
-								children: [pe.latest_plan.model_note, pe.latest_plan.source && /* @__PURE__ */ (0, Z.jsxs)(Z.Fragment, { children: [" ", /* @__PURE__ */ (0, Z.jsx)("a", {
-									href: "https://pubmed.ncbi.nlm.nih.gov/21872751/",
-									target: "_blank",
-									rel: "noreferrer",
-									children: "Research"
-								})] })]
+								className: "muted",
+								children: [
+									"Pace schedule ends around",
+									" ",
+									new Intl.DateTimeFormat(void 0, { dateStyle: "medium" }).format(/* @__PURE__ */ new Date(`${st.latest_plan.estimated_end_date}T12:00:00`)),
+									". This is an estimate, not a promise."
+								]
 							})
-						]
+						] }), /* @__PURE__ */ (0, Z.jsxs)("p", {
+							className: "goal-model-note",
+							children: [st.latest_plan.model_note, st.latest_plan.source && /* @__PURE__ */ (0, Z.jsxs)(Z.Fragment, { children: [" ", /* @__PURE__ */ (0, Z.jsx)("a", {
+								href: "https://pubmed.ncbi.nlm.nih.gov/21872751/",
+								target: "_blank",
+								rel: "noreferrer",
+								children: "Research"
+							})] })]
+						})]
 					}),
 					/* @__PURE__ */ (0, Z.jsx)("form", {
 						className: "checkin-form",
-						onSubmit: (e) => void Ue(e),
+						onSubmit: (e) => void et(e),
 						children: /* @__PURE__ */ (0, Z.jsxs)("label", { children: ["Weekly weight check-in", /* @__PURE__ */ (0, Z.jsxs)("span", {
 							className: "checkin-input-row",
 							children: [
@@ -28333,14 +28358,14 @@ function Io({ hass: e }) {
 									max: "1100",
 									step: "0.1",
 									inputMode: "decimal",
-									value: De,
-									onChange: (e) => Oe(e.target.value),
+									value: Ie,
+									onChange: (e) => Le(e.target.value),
 									placeholder: "Weight",
 									required: !0
 								}),
 								/* @__PURE__ */ (0, Z.jsxs)("select", {
-									value: ye,
-									onChange: (e) => Ae(e.target.value),
+									value: xe,
+									onChange: (e) => Be(e.target.value),
 									"aria-label": "Weight unit",
 									children: [/* @__PURE__ */ (0, Z.jsx)("option", {
 										value: "lb",
@@ -28353,40 +28378,104 @@ function Io({ hass: e }) {
 								/* @__PURE__ */ (0, Z.jsx)("button", {
 									className: "secondary-button",
 									type: "submit",
-									disabled: Ee,
+									disabled: Pe,
 									children: "Save"
 								})
 							]
 						})] })
 					}),
-					pe.check_ins.length > 0 && /* @__PURE__ */ (0, Z.jsx)("ul", {
+					st.check_ins.length > 0 && /* @__PURE__ */ (0, Z.jsx)("ul", {
 						className: "checkin-list",
 						"aria-label": "Recent weight check-ins",
-						children: pe.check_ins.slice(0, 4).map((e) => /* @__PURE__ */ (0, Z.jsxs)("li", { children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: new Intl.DateTimeFormat(void 0, { dateStyle: "medium" }).format(/* @__PURE__ */ new Date(`${e.measured_on}T12:00:00`)) }), /* @__PURE__ */ (0, Z.jsx)("strong", { children: Mo(e.weight_kg, ye) })] }, e.id))
+						children: st.check_ins.slice(0, 4).map((e) => /* @__PURE__ */ (0, Z.jsxs)("li", { children: [/* @__PURE__ */ (0, Z.jsx)("span", { children: new Intl.DateTimeFormat(void 0, { dateStyle: "medium" }).format(/* @__PURE__ */ new Date(`${e.measured_on}T12:00:00`)) }), /* @__PURE__ */ (0, Z.jsx)("strong", { children: Mo(e.weight_kg, xe) })] }, e.id))
 					})
-				] }) : /* @__PURE__ */ (0, Z.jsxs)(Z.Fragment, { children: [
+				]
+			}),
+			ut && dt && /* @__PURE__ */ (0, Z.jsxs)("section", {
+				className: "goal-card",
+				"aria-label": "Protein goal",
+				children: [/* @__PURE__ */ (0, Z.jsxs)("div", {
+					className: "section-heading",
+					children: [/* @__PURE__ */ (0, Z.jsxs)("div", { children: [/* @__PURE__ */ (0, Z.jsx)("p", {
+						className: "eyebrow",
+						children: "PROTEIN GOAL · ACTIVE"
+					}), /* @__PURE__ */ (0, Z.jsx)("h2", { children: ut.goal_type === "build_muscle" ? "Build muscle" : "Retain muscle" })] }), /* @__PURE__ */ (0, Z.jsxs)("div", {
+						className: "goal-actions",
+						children: [/* @__PURE__ */ (0, Z.jsx)("button", {
+							className: "text-button",
+							type: "button",
+							onClick: () => void nt(ut.id),
+							disabled: Pe,
+							children: "Complete"
+						}), /* @__PURE__ */ (0, Z.jsx)("button", {
+							className: "text-button",
+							type: "button",
+							onClick: () => void tt(ut.id),
+							disabled: Pe,
+							children: "Cancel"
+						})]
+					})]
+				}), /* @__PURE__ */ (0, Z.jsx)("div", {
+					className: "goal-plan",
+					children: /* @__PURE__ */ (0, Z.jsxs)("div", { children: [
+						/* @__PURE__ */ (0, Z.jsx)("p", {
+							className: "eyebrow",
+							children: "DAILY PROTEIN SUPPORT TARGET"
+						}),
+						/* @__PURE__ */ (0, Z.jsxs)("strong", {
+							className: "goal-calorie-number",
+							children: [Ao(dt.protein_target_g), " g/day"]
+						}),
+						/* @__PURE__ */ (0, Z.jsxs)("p", {
+							className: "muted",
+							children: [
+								"Based on ",
+								Ao(dt.weight_kg),
+								" kg (",
+								dt.weight_basis.replace("_", " "),
+								" weight) at 1.6 g/kg/day. This tracks protein intake only; it does not measure or guarantee muscle change."
+							]
+						})
+					] })
+				})]
+			}),
+			pe && /* @__PURE__ */ (0, Z.jsxs)("section", {
+				className: "goal-card",
+				"aria-label": "Goal setup",
+				children: [
 					/* @__PURE__ */ (0, Z.jsx)("p", {
 						className: "eyebrow",
-						children: "YOUR GOALS"
+						children: "GOALS"
 					}),
-					/* @__PURE__ */ (0, Z.jsx)("h2", { children: "One goal at a time" }),
+					/* @__PURE__ */ (0, Z.jsx)("h2", { children: "Your goals" }),
 					/* @__PURE__ */ (0, Z.jsx)("p", {
 						className: "muted",
-						children: "Set a weight-loss goal and check in weekly to see your progress."
+						children: "One Weight goal and one Protein goal can run together. Saved daily targets return when their goal ends."
 					}),
-					/* @__PURE__ */ (0, Z.jsx)("button", {
-						className: "primary-button goal-start-button",
-						type: "button",
-						onClick: () => {
-							ve("calculated"), be("lb"), Se(null), we(null), L(""), ge(!0);
-						},
-						children: "Create a weight-loss goal"
+					/* @__PURE__ */ (0, Z.jsxs)("div", {
+						className: "goal-start-actions",
+						children: [!ct && /* @__PURE__ */ (0, Z.jsx)("button", {
+							className: "primary-button",
+							type: "button",
+							onClick: () => {
+								be("calculated"), Se("lb"), we(null), Ee(null), Ne(""), ge(!0);
+							},
+							children: "Create a weight-loss goal"
+						}), !ut && /* @__PURE__ */ (0, Z.jsx)("button", {
+							className: "secondary-button",
+							type: "button",
+							onClick: () => {
+								Se("lb"), L(null), ke(null), je(""), Ne(""), ve(!0);
+							},
+							children: "Create a protein goal"
+						})]
+					}),
+					Me && /* @__PURE__ */ (0, Z.jsx)("p", {
+						className: "goal-message",
+						role: "status",
+						children: Me
 					})
-				] }), Te && /* @__PURE__ */ (0, Z.jsx)("p", {
-					className: "goal-message",
-					role: "status",
-					children: Te
-				})]
+				]
 			}),
 			/* @__PURE__ */ (0, Z.jsxs)("section", {
 				className: "summary-card",
@@ -28415,11 +28504,11 @@ function Io({ hass: e }) {
 							className: "goal-copy",
 							children: [
 								"of ",
-								Ao(nt),
+								Ao(vt),
 								" kcal budget",
-								et > 0 && /* @__PURE__ */ (0, Z.jsxs)("small", { children: [
+								gt > 0 && /* @__PURE__ */ (0, Z.jsxs)("small", { children: [
 									" (+",
-									Ao(et),
+									Ao(gt),
 									" exercise)"
 								] })
 							]
@@ -28428,8 +28517,8 @@ function Io({ hass: e }) {
 					/* @__PURE__ */ (0, Z.jsx)(Lo, {
 						label: "Calories",
 						current: a?.calories ?? 0,
-						target: nt,
-						percent: rt[0] ?? 0
+						target: vt,
+						percent: yt[0] ?? 0
 					}),
 					/* @__PURE__ */ (0, Z.jsxs)("div", {
 						className: "macro-grid",
@@ -28437,34 +28526,34 @@ function Io({ hass: e }) {
 							/* @__PURE__ */ (0, Z.jsx)(Lo, {
 								label: "Protein",
 								current: a?.protein_g ?? 0,
-								target: r?.protein_target_g ?? 0,
-								percent: rt[1] ?? 0,
+								target: ft,
+								percent: yt[1] ?? 0,
 								unit: "g"
 							}),
 							/* @__PURE__ */ (0, Z.jsx)(Lo, {
 								label: "Carbs",
 								current: a?.carbs_g ?? 0,
 								target: r?.carbs_target_g ?? 0,
-								percent: rt[2] ?? 0,
+								percent: yt[2] ?? 0,
 								unit: "g"
 							}),
 							/* @__PURE__ */ (0, Z.jsx)(Lo, {
 								label: "Fat",
 								current: a?.fat_g ?? 0,
 								target: r?.fat_target_g ?? 0,
-								percent: rt[3] ?? 0,
+								percent: yt[3] ?? 0,
 								unit: "g"
 							})
 						]
 					}),
 					/* @__PURE__ */ (0, Z.jsxs)("p", {
 						className: "remaining-copy",
-						children: [Ao(it), " kcal remaining today"]
+						children: [Ao(bt), " kcal remaining today"]
 					}),
-					tt && /* @__PURE__ */ (0, Z.jsx)("p", {
+					_t && /* @__PURE__ */ (0, Z.jsx)("p", {
 						className: "exercise-adjustment-note",
 						role: "status",
-						children: tt
+						children: _t
 					})
 				]
 			}),
@@ -28496,7 +28585,7 @@ function Io({ hass: e }) {
 					}),
 					/* @__PURE__ */ (0, Z.jsxs)("form", {
 						className: "manual-upc",
-						onSubmit: Ne,
+						onSubmit: Ue,
 						children: [/* @__PURE__ */ (0, Z.jsx)("input", {
 							inputMode: "numeric",
 							pattern: "[0-9]*",
@@ -28527,7 +28616,7 @@ function Io({ hass: e }) {
 					}),
 					!f && /^\d{8,14}$/.test(re) && /* @__PURE__ */ (0, Z.jsx)("button", {
 						className: "text-button",
-						onClick: () => void Me(re, !0),
+						onClick: () => void He(re, !0),
 						disabled: ie,
 						children: "Retry UPC lookup"
 					}),
@@ -28562,7 +28651,7 @@ function Io({ hass: e }) {
 					}),
 					/* @__PURE__ */ (0, Z.jsxs)("form", {
 						className: "food-search-form",
-						onSubmit: (e) => void Pe(e),
+						onSubmit: (e) => void R(e),
 						children: [/* @__PURE__ */ (0, Z.jsx)("input", {
 							value: v,
 							onChange: (e) => {
@@ -28592,13 +28681,17 @@ function Io({ hass: e }) {
 						"aria-label": "Database food results",
 						children: b.map((e) => /* @__PURE__ */ (0, Z.jsxs)("button", {
 							className: "food-result",
-							onClick: () => void Fe(e),
+							onClick: () => void We(e),
 							disabled: ie,
 							children: [/* @__PURE__ */ (0, Z.jsxs)("span", {
 								className: "food-result-details",
 								children: [
 									/* @__PURE__ */ (0, Z.jsx)("strong", { children: e.name }),
-									/* @__PURE__ */ (0, Z.jsxs)("small", { children: [e.source === "usda" ? "USDA FoodData Central" : "Open Food Facts", e.brand ? ` · ${e.brand}` : ""] }),
+									/* @__PURE__ */ (0, Z.jsxs)("small", { children: [
+										e.source === "usda" ? "USDA FoodData Central" : "Open Food Facts",
+										e.brand ? ` · ${e.brand}` : "",
+										e.source === "open_food_facts" ? ` · Country: ${e.country || "not listed"}` : ""
+									] }),
 									/* @__PURE__ */ (0, Z.jsx)("small", { children: e.serving_size || "Database serving not specified" })
 								]
 							}), /* @__PURE__ */ (0, Z.jsxs)("span", {
@@ -28636,7 +28729,7 @@ function Io({ hass: e }) {
 						})]
 					}),
 					/* @__PURE__ */ (0, Z.jsx)(Fo, { product: f }),
-					!at && /* @__PURE__ */ (0, Z.jsx)("p", {
+					!xt && /* @__PURE__ */ (0, Z.jsx)("p", {
 						className: "error-message",
 						children: "Fill in all four nutrition values before logging this product."
 					}),
@@ -28648,14 +28741,14 @@ function Io({ hass: e }) {
 							children: m ? "Cancel fact edits" : "Edit product facts"
 						}), f.upc && /* @__PURE__ */ (0, Z.jsx)("button", {
 							className: "text-button inline-button",
-							onClick: () => void Me(f.upc ?? "", !0),
+							onClick: () => void He(f.upc ?? "", !0),
 							disabled: ie,
 							children: "Refresh lookup"
 						})]
 					}),
 					m && /* @__PURE__ */ (0, Z.jsxs)("form", {
 						className: "product-edit-form",
-						onSubmit: (e) => void Ge(e),
+						onSubmit: (e) => void rt(e),
 						children: [
 							/* @__PURE__ */ (0, Z.jsxs)("label", { children: ["Product name", /* @__PURE__ */ (0, Z.jsx)("input", {
 								name: "product_name",
@@ -28762,8 +28855,8 @@ function Io({ hass: e }) {
 					}),
 					/* @__PURE__ */ (0, Z.jsx)("button", {
 						className: "primary-button",
-						onClick: () => void Le(),
-						disabled: ie || !at,
+						onClick: () => void Ge(),
+						disabled: ie || !xt,
 						children: "Add to daily log"
 					})
 				]
@@ -28796,7 +28889,7 @@ function Io({ hass: e }) {
 						className: "product-list",
 						children: [u.map((e) => /* @__PURE__ */ (0, Z.jsxs)("button", {
 							className: "product-row",
-							onClick: () => Ke(e),
+							onClick: () => it(e),
 							children: [
 								/* @__PURE__ */ (0, Z.jsxs)("span", { children: [/* @__PURE__ */ (0, Z.jsx)("strong", { children: e.name }), /* @__PURE__ */ (0, Z.jsx)("small", { children: e.serving_size || "Serving details unavailable" })] }),
 								/* @__PURE__ */ (0, Z.jsx)(Fo, { product: e }),
@@ -28861,13 +28954,13 @@ function Io({ hass: e }) {
 						}),
 						/* @__PURE__ */ (0, Z.jsx)("button", {
 							className: "small-button",
-							onClick: () => void qe(t),
+							onClick: () => void at(t),
 							"aria-label": `Edit ${t.product.name}`,
 							children: "Edit"
 						}),
 						/* @__PURE__ */ (0, Z.jsx)("button", {
 							className: "small-button danger",
-							onClick: () => void Je(t),
+							onClick: () => void ot(t),
 							"aria-label": `Delete ${t.product.name}`,
 							children: "×"
 						})
@@ -28876,19 +28969,23 @@ function Io({ hass: e }) {
 			}),
 			P && /* @__PURE__ */ (0, Z.jsx)(Ho, {
 				onClose: () => F(!1),
-				onScan: Ie
+				onScan: z
 			}),
 			ue && /* @__PURE__ */ (0, Z.jsx)(Go, {
 				onClose: () => de(!1),
-				onExtract: (e) => void Re(e)
+				onExtract: (e) => void Ke(e)
 			}),
 			I && r && /* @__PURE__ */ (0, Z.jsx)("div", {
 				className: "modal-backdrop",
 				children: /* @__PURE__ */ (0, Z.jsxs)("form", {
 					className: "modal-card",
-					onSubmit: (e) => void ze(e),
+					onSubmit: (e) => void qe(e),
 					children: [
 						/* @__PURE__ */ (0, Z.jsx)("h2", { children: "Daily targets" }),
+						/* @__PURE__ */ (0, Z.jsx)("p", {
+							className: "muted",
+							children: ct || ut ? "Active goals temporarily set the calorie and/or protein target. Your saved daily targets are preserved and return when those goals end." : "This saved calorie target sets your budget when no weight goal is active. Protein, carbs, and fat remain your manual targets."
+						}),
 						/* @__PURE__ */ (0, Z.jsx)(Ro, {
 							label: "Calories",
 							name: "calories",
@@ -28931,7 +29028,7 @@ function Io({ hass: e }) {
 									children: [/* @__PURE__ */ (0, Z.jsx)("option", {
 										value: "",
 										children: "Select a cumulative kcal sensor"
-									}), Ze.map(({ entityId: e, label: t }) => /* @__PURE__ */ (0, Z.jsxs)("option", {
+									}), pt.map(({ entityId: e, label: t }) => /* @__PURE__ */ (0, Z.jsxs)("option", {
 										value: e,
 										children: [
 											t,
@@ -28967,11 +29064,11 @@ function Io({ hass: e }) {
 				className: "modal-backdrop",
 				role: "presentation",
 				children: /* @__PURE__ */ (0, Z.jsxs)("form", {
-					ref: ke,
+					ref: Re,
 					className: "modal-card goal-modal",
-					onSubmit: (e) => void Ve(e),
+					onSubmit: (e) => void Ye(e),
 					onChange: () => {
-						Se(null), we(null);
+						we(null), Ee(null);
 					},
 					"aria-labelledby": "weight-goal-title",
 					children: [
@@ -28994,8 +29091,8 @@ function Io({ hass: e }) {
 						/* @__PURE__ */ (0, Z.jsxs)("label", {
 							className: "goal-unit-control",
 							children: ["Weight units", /* @__PURE__ */ (0, Z.jsxs)("select", {
-								value: ye,
-								onChange: (e) => Ae(e.target.value),
+								value: xe,
+								onChange: (e) => Be(e.target.value),
 								children: [/* @__PURE__ */ (0, Z.jsx)("option", {
 									value: "lb",
 									children: "Pounds (lb)"
@@ -29010,7 +29107,7 @@ function Io({ hass: e }) {
 							children: [
 								/* @__PURE__ */ (0, Z.jsxs)("label", { children: [
 									"Starting weight (",
-									ye,
+									xe,
 									")",
 									/* @__PURE__ */ (0, Z.jsx)("input", {
 										name: "current_weight",
@@ -29023,7 +29120,7 @@ function Io({ hass: e }) {
 								] }),
 								/* @__PURE__ */ (0, Z.jsxs)("label", { children: [
 									"Target weight (",
-									ye,
+									xe,
 									")",
 									/* @__PURE__ */ (0, Z.jsx)("input", {
 										name: "target_weight",
@@ -29038,7 +29135,7 @@ function Io({ hass: e }) {
 									className: "wide-field",
 									children: [
 										"Desired loss pace (",
-										ye,
+										xe,
 										"/week)",
 										/* @__PURE__ */ (0, Z.jsx)("input", {
 											name: "pace",
@@ -29056,9 +29153,9 @@ function Io({ hass: e }) {
 						/* @__PURE__ */ (0, Z.jsxs)("label", {
 							className: "goal-method-field",
 							children: ["Calorie target", /* @__PURE__ */ (0, Z.jsxs)("select", {
-								value: _e,
+								value: ye,
 								onChange: (e) => {
-									ve(e.target.value), Se(null), we(null);
+									be(e.target.value), we(null), Ee(null);
 								},
 								children: [/* @__PURE__ */ (0, Z.jsx)("option", {
 									value: "calculated",
@@ -29069,7 +29166,7 @@ function Io({ hass: e }) {
 								})]
 							})]
 						}),
-						_e === "calculated" ? /* @__PURE__ */ (0, Z.jsxs)(Z.Fragment, { children: [/* @__PURE__ */ (0, Z.jsx)("p", {
+						ye === "calculated" ? /* @__PURE__ */ (0, Z.jsxs)(Z.Fragment, { children: [/* @__PURE__ */ (0, Z.jsx)("p", {
 							className: "goal-science-note",
 							children: "This estimate uses the published dynamic body-weight model. Its equation requires age, height, activity level and a male/female parameter for the baseline estimate. If you don’t want to use that parameter, choose manual entry instead."
 						}), /* @__PURE__ */ (0, Z.jsxs)("div", {
@@ -29167,33 +29264,34 @@ function Io({ hass: e }) {
 							className: "goal-disclaimer",
 							children: "Automated weight-loss estimates are not available for minors, pregnancy or breastfeeding. Pregnancy and lactation goals are planned as separate goal types. Estimates are not medical advice."
 						}),
-						Te && /* @__PURE__ */ (0, Z.jsx)("p", {
+						Me && /* @__PURE__ */ (0, Z.jsx)("p", {
 							className: "goal-warning",
 							role: "status",
-							children: Te
+							children: Me
 						}),
-						xe && /* @__PURE__ */ (0, Z.jsxs)("div", {
+						Ce && /* @__PURE__ */ (0, Z.jsxs)("div", {
 							className: "goal-preview",
 							role: "status",
 							children: [
 								/* @__PURE__ */ (0, Z.jsx)("p", {
 									className: "eyebrow",
-									children: xe.method === "calculated" ? "MODEL ESTIMATE — REVIEW BEFORE APPLYING" : "MANUAL TARGET — REVIEW BEFORE APPLYING"
+									children: Ce.method === "calculated" ? "MODEL ESTIMATE — REVIEW BEFORE STARTING" : "MANUAL TARGET — REVIEW BEFORE STARTING"
 								}),
-								xe.calorie_target_kcal !== null && /* @__PURE__ */ (0, Z.jsxs)("strong", { children: [Ao(xe.calorie_target_kcal), " kcal/day"] }),
+								Ce.calorie_target_kcal !== null && /* @__PURE__ */ (0, Z.jsxs)("strong", { children: [Ao(Ce.calorie_target_kcal), " kcal/day"] }),
 								/* @__PURE__ */ (0, Z.jsxs)("p", { children: [
 									"Target pace schedule: ",
-									Math.ceil(xe.duration_days / 7),
+									Math.ceil(Ce.duration_days / 7),
 									" weeks, ending around",
 									" ",
-									new Intl.DateTimeFormat(void 0, { dateStyle: "medium" }).format(/* @__PURE__ */ new Date(`${xe.estimated_end_date}T12:00:00`)),
+									new Intl.DateTimeFormat(void 0, { dateStyle: "medium" }).format(/* @__PURE__ */ new Date(`${Ce.estimated_end_date}T12:00:00`)),
 									"."
 								] }),
+								/* @__PURE__ */ (0, Z.jsx)("p", { children: "Starting this goal makes its calorie target the daily budget while it is active. Your saved daily targets are preserved, and macro targets stay unchanged." }),
 								/* @__PURE__ */ (0, Z.jsx)("p", {
 									className: "goal-model-note",
-									children: xe.model_note
+									children: Ce.model_note
 								}),
-								xe.source && /* @__PURE__ */ (0, Z.jsx)("a", {
+								Ce.source && /* @__PURE__ */ (0, Z.jsx)("a", {
 									href: "https://pubmed.ncbi.nlm.nih.gov/21872751/",
 									target: "_blank",
 									rel: "noreferrer",
@@ -29207,19 +29305,195 @@ function Io({ hass: e }) {
 								type: "button",
 								className: "secondary-button",
 								onClick: () => ge(!1),
-								disabled: Ee,
+								disabled: Pe,
 								children: "Cancel"
-							}), xe ? /* @__PURE__ */ (0, Z.jsx)("button", {
+							}), Ce ? /* @__PURE__ */ (0, Z.jsx)("button", {
 								type: "button",
 								className: "primary-button",
-								onClick: () => void He(),
-								disabled: Ee,
+								onClick: () => void Xe(),
+								disabled: Pe,
 								children: "Start goal"
 							}) : /* @__PURE__ */ (0, Z.jsx)("button", {
 								className: "primary-button",
 								type: "submit",
-								disabled: Ee,
-								children: Ee ? "Calculating…" : "Preview plan"
+								disabled: Pe,
+								children: Pe ? "Calculating…" : "Preview plan"
+							})]
+						})
+					]
+				})
+			}),
+			_e && /* @__PURE__ */ (0, Z.jsx)("div", {
+				className: "modal-backdrop",
+				role: "presentation",
+				children: /* @__PURE__ */ (0, Z.jsxs)("form", {
+					ref: ze,
+					className: "modal-card goal-modal",
+					onSubmit: (e) => void Qe(e),
+					onChange: () => {
+						L(null), ke(null);
+					},
+					"aria-labelledby": "protein-goal-title",
+					children: [
+						/* @__PURE__ */ (0, Z.jsxs)("div", {
+							className: "section-heading",
+							children: [/* @__PURE__ */ (0, Z.jsxs)("div", { children: [/* @__PURE__ */ (0, Z.jsx)("p", {
+								className: "eyebrow",
+								children: "PROTEIN SUPPORT"
+							}), /* @__PURE__ */ (0, Z.jsx)("h2", {
+								id: "protein-goal-title",
+								children: "Create a protein goal"
+							})] }), /* @__PURE__ */ (0, Z.jsx)("button", {
+								type: "button",
+								className: "close-button",
+								onClick: () => ve(!1),
+								"aria-label": "Close protein goal setup",
+								children: "×"
+							})]
+						}),
+						/* @__PURE__ */ (0, Z.jsxs)("label", {
+							className: "goal-method-field",
+							children: ["Protein goal", /* @__PURE__ */ (0, Z.jsxs)("select", {
+								name: "protein_goal_type",
+								defaultValue: "build_muscle",
+								children: [/* @__PURE__ */ (0, Z.jsx)("option", {
+									value: "build_muscle",
+									children: "Build muscle"
+								}), /* @__PURE__ */ (0, Z.jsx)("option", {
+									value: "retain_muscle",
+									children: "Retain muscle"
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, Z.jsxs)("label", {
+							className: "goal-method-field",
+							children: ["Weight basis for the estimate", /* @__PURE__ */ (0, Z.jsxs)("select", {
+								name: "weight_basis",
+								defaultValue: "current",
+								onChange: (e) => {
+									let t = e.target.value, n = ze.current?.elements.namedItem("protein_weight"), r = t === "current" ? St : t === "goal_reference" ? Ct : null;
+									n instanceof HTMLInputElement && r !== null && (n.value = (xe === "lb" ? r * jo : r).toFixed(1));
+								},
+								children: [
+									/* @__PURE__ */ (0, Z.jsx)("option", {
+										value: "current",
+										children: "Current weight"
+									}),
+									/* @__PURE__ */ (0, Z.jsx)("option", {
+										value: "goal_reference",
+										children: "Goal/reference weight"
+									}),
+									/* @__PURE__ */ (0, Z.jsx)("option", {
+										value: "custom",
+										children: "Custom weight"
+									})
+								]
+							})]
+						}),
+						/* @__PURE__ */ (0, Z.jsxs)("label", {
+							className: "goal-unit-control",
+							children: ["Weight units", /* @__PURE__ */ (0, Z.jsxs)("select", {
+								value: xe,
+								onChange: (e) => Be(e.target.value),
+								children: [/* @__PURE__ */ (0, Z.jsx)("option", {
+									value: "lb",
+									children: "Pounds (lb)"
+								}), /* @__PURE__ */ (0, Z.jsx)("option", {
+									value: "kg",
+									children: "Kilograms (kg)"
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, Z.jsxs)("label", {
+							className: "protein-weight-field",
+							children: [
+								"Enter the selected basis weight (",
+								xe,
+								")",
+								/* @__PURE__ */ (0, Z.jsx)("input", {
+									name: "protein_weight",
+									type: "number",
+									min: "1",
+									max: "1100",
+									step: "0.1",
+									inputMode: "decimal",
+									defaultValue: St === null ? "" : (xe === "lb" ? St * jo : St).toFixed(1),
+									required: !0
+								}),
+								/* @__PURE__ */ (0, Z.jsx)("small", { children: "If you have an active Weight goal, Current weight uses its latest check-in (or starting weight), and Goal/reference uses its target weight. Otherwise, enter the weight for the selected basis." })
+							]
+						}),
+						/* @__PURE__ */ (0, Z.jsx)("p", {
+							className: "goal-science-note",
+							children: "The suggested starting estimate is 1.6 g/kg/day for both goal types. This is an editable protein-support target, not a measurement or guarantee of muscle gain or retention. Individual needs vary."
+						}),
+						Me && /* @__PURE__ */ (0, Z.jsx)("p", {
+							className: "goal-warning",
+							role: "status",
+							children: Me
+						}),
+						De && /* @__PURE__ */ (0, Z.jsxs)("div", {
+							className: "goal-preview",
+							role: "status",
+							children: [
+								/* @__PURE__ */ (0, Z.jsx)("p", {
+									className: "eyebrow",
+									children: "REVIEW YOUR DAILY TARGET"
+								}),
+								/* @__PURE__ */ (0, Z.jsxs)("p", { children: [
+									"Estimate: ",
+									De.calculated_target_g,
+									" g/day from",
+									" ",
+									Ao(De.weight_kg),
+									" kg ×",
+									" ",
+									De.formula_g_per_kg,
+									" g/kg."
+								] }),
+								/* @__PURE__ */ (0, Z.jsxs)("label", {
+									className: "goal-method-field",
+									children: ["Daily protein target (g)", /* @__PURE__ */ (0, Z.jsx)("input", {
+										type: "number",
+										min: "1",
+										max: "1000",
+										step: "1",
+										value: Ae,
+										onChange: (e) => je(e.target.value),
+										required: !0
+									})]
+								}),
+								/* @__PURE__ */ (0, Z.jsx)("p", {
+									className: "goal-model-note",
+									children: De.model_note
+								}),
+								/* @__PURE__ */ (0, Z.jsx)("a", {
+									href: "https://pubmed.ncbi.nlm.nih.gov/28698222/",
+									target: "_blank",
+									rel: "noreferrer",
+									children: "Morton et al. (2018), research citation"
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, Z.jsxs)("div", {
+							className: "modal-actions",
+							children: [/* @__PURE__ */ (0, Z.jsx)("button", {
+								type: "button",
+								className: "secondary-button",
+								onClick: () => ve(!1),
+								disabled: Pe,
+								children: "Cancel"
+							}), De ? /* @__PURE__ */ (0, Z.jsx)("button", {
+								type: "button",
+								className: "primary-button",
+								onClick: () => void $e(),
+								disabled: Pe,
+								children: "Start protein goal"
+							}) : /* @__PURE__ */ (0, Z.jsx)("button", {
+								className: "primary-button",
+								type: "submit",
+								disabled: Pe,
+								children: Pe ? "Calculating…" : "Preview target"
 							})]
 						})
 					]
@@ -29572,7 +29846,7 @@ function Go({ onExtract: t, onClose: n }) {
 	});
 }
 // src/panel.tsx
-var Ko = "/calorie-tracker-assets/ha-calorie-tracker-frontend.css?v=0.2.4", qo = class extends HTMLElement {
+var Ko = "/calorie-tracker-assets/ha-calorie-tracker-frontend.css?v=0.2.6", qo = class extends HTMLElement {
 	root;
 	appRoot;
 	currentHass;

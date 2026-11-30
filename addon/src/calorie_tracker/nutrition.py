@@ -496,8 +496,67 @@ def _open_food_facts_serving_is_usable(
     return quantity > 0 and not isclose(quantity, 100.0, abs_tol=0.01)
 
 
+def has_usable_database_serving(
+    serving_size: str | None, serving_weight_g: float | None
+) -> bool:
+    """Check that a database serving is more useful than a bare 100-g basis."""
+    return bool(
+        serving_size
+        and _open_food_facts_serving_is_usable(serving_size, serving_weight_g)
+    )
+
+
+def _open_food_facts_country(product: dict[str, Any]) -> str | None:
+    """Return a human-readable market label when OFF has recorded one."""
+    countries = product.get("countries")
+    if isinstance(countries, str) and countries.strip():
+        return countries.strip()
+    if isinstance(countries, list):
+        names = [str(country).strip() for country in countries if str(country).strip()]
+        if names:
+            return ", ".join(names)
+
+    tags = product.get("countries_tags")
+    if not isinstance(tags, list):
+        return None
+    names = []
+    for value in tags:
+        tag = str(value).strip()
+        if tag.lower().startswith("en:"):
+            names.append(tag[3:].replace("-", " ").title())
+        elif ":" not in tag and tag:
+            names.append(tag)
+    return ", ".join(dict.fromkeys(names)) or None
+
+
+def _open_food_facts_product_details(code: str) -> dict[str, Any] | None:
+    """Fetch the full OFF record when its search index omits nutrition facts."""
+    response = httpx.get(
+        f"https://world.openfoodfacts.org/api/v3/product/{code}.json",
+        params={
+            "fields": (
+                "code,product_name,brands,countries,countries_tags,serving_size,"
+                "serving_quantity,serving_quantity_unit,nutriments"
+            )
+        },
+        headers={"User-Agent": "HA-Calorie-Tracker (self-hosted Home Assistant app)"},
+        timeout=12,
+    )
+    if response.status_code == 404:
+        return None
+    response.raise_for_status()
+    payload = response.json()
+    if not isinstance(payload, dict):
+        raise ValueError("Open Food Facts product response was not an object")
+    if payload.get("status") not in {"success", "success_with_warnings"}:
+        return None
+    product = payload.get("product")
+    return product if isinstance(product, dict) else None
+
+
 def _open_food_facts_search_candidate(
     hit: dict[str, Any],
+    details_cache: dict[str, dict[str, Any] | None] | None = None,
 ) -> dict[str, Any] | None:
     """Convert one Open Food Facts search hit to complete serving facts."""
     product = hit.get("_source", hit)
@@ -505,7 +564,23 @@ def _open_food_facts_search_candidate(
         return None
     code = str(product.get("code", "")).strip()
     nutriments = product.get("nutriments")
-    if not code or not isinstance(nutriments, dict):
+    if not code:
+        return None
+    if not isinstance(nutriments, dict) or not nutriments:
+        if details_cache is not None and code in details_cache:
+            details = details_cache[code]
+        else:
+            details = _open_food_facts_product_details(code)
+            if details_cache is not None:
+                details_cache[code] = details
+        if details is None:
+            return None
+        product = {
+            **product,
+            **{key: value for key, value in details.items() if value is not None},
+        }
+        nutriments = product.get("nutriments")
+    if not isinstance(nutriments, dict):
         return None
 
     serving_size = str(product.get("serving_size") or "").strip()
@@ -545,7 +620,7 @@ def _open_food_facts_search_candidate(
 
     brands = product.get("brands")
     brand = ", ".join(str(value) for value in brands) if isinstance(brands, list) else brands
-    return {
+    candidate = {
         "source_record_id": code,
         "upc": code if re.fullmatch(r"\d{8,14}", code) else None,
         "name": product.get("product_name") or f"Open Food Facts item {code}",
@@ -555,6 +630,10 @@ def _open_food_facts_search_candidate(
         "serving_weight_g": serving_weight_g,
         **macros,
     }
+    country = _open_food_facts_country(product)
+    if country:
+        candidate["country"] = country
+    return candidate
 
 
 def search_food_databases(query: str) -> FoodSearchResult:
@@ -603,6 +682,8 @@ def search_food_databases(query: str) -> FoodSearchResult:
 
     try:
         candidates = []
+        details_unavailable = False
+        details_cache: dict[str, dict[str, Any] | None] = {}
         for query_variant in _open_food_facts_queries(search_query):
             response = httpx.post(
                 "https://search.openfoodfacts.org/search",
@@ -623,6 +704,8 @@ def search_food_databases(query: str) -> FoodSearchResult:
                         "serving_quantity",
                         "serving_quantity_unit",
                         "nutriments",
+                        "countries",
+                        "countries_tags",
                     ],
                 },
                 timeout=12,
@@ -634,15 +717,26 @@ def search_food_databases(query: str) -> FoodSearchResult:
                 hits = []
             if isinstance(payload, dict) and payload.get("errors"):
                 raise ValueError("Open Food Facts search returned an error")
-            candidates = [
-                candidate
-                for hit in hits
-                if isinstance(hit, dict)
-                if (candidate := _open_food_facts_search_candidate(hit)) is not None
-            ]
+            candidates = []
+            for hit in hits:
+                if not isinstance(hit, dict):
+                    continue
+                try:
+                    candidate = _open_food_facts_search_candidate(hit, details_cache)
+                except (httpx.HTTPError, ValueError):
+                    details_unavailable = True
+                    continue
+                if candidate is not None:
+                    candidates.append(candidate)
             if candidates:
                 break
-        providers["open_food_facts"] = "found" if candidates else "not_found"
+        providers["open_food_facts"] = (
+            "found"
+            if candidates
+            else "unavailable"
+            if details_unavailable
+            else "not_found"
+        )
     except (httpx.HTTPError, ValueError):
         providers["open_food_facts"] = "unavailable"
         candidates = []

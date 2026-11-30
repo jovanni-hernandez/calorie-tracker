@@ -42,13 +42,14 @@ class Profile(Base):
 
 
 class Goal(Base):
-    """One active, extensible goal belonging to a Home Assistant profile."""
+    """A typed goal belonging to a Home Assistant profile."""
 
     __tablename__ = "goals"
     __table_args__ = (
         Index(
-            "uq_goals_active_profile",
+            "uq_goals_active_profile_domain",
             "profile_id",
+            "goal_domain",
             unique=True,
             sqlite_where=text("status = 'active'"),
             postgresql_where=text("status = 'active'"),
@@ -57,6 +58,9 @@ class Goal(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     profile_id: Mapped[int] = mapped_column(ForeignKey("profiles.id"), index=True)
+    goal_domain: Mapped[str] = mapped_column(
+        String(24), default="weight", server_default="weight"
+    )
     goal_type: Mapped[str] = mapped_column(String(48))
     status: Mapped[str] = mapped_column(String(16), default="active")
     goal_data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)

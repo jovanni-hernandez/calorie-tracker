@@ -247,6 +247,107 @@ def test_selected_search_result_is_saved_and_reused(client: TestClient) -> None:
     assert [product["name"] for product in catalog.json()] == ["Plain yogurt"]
 
 
+def test_selected_search_refreshes_stale_100g_product_without_changing_meal(
+    client: TestClient,
+) -> None:
+    """A new whole-serving record refreshes the catalog, not logged nutrition."""
+    source_record_id = "mcdouble-record-1"
+    original = {
+        "source_record_id": source_record_id,
+        "upc": "012345678905",
+        "name": "McDouble",
+        "brand": "McDonald's",
+        "source": "open_food_facts",
+        "country": "United States",
+        "serving_size": "100 g",
+        "serving_weight_g": 100,
+        "calories": 250,
+        "protein_g": 12,
+        "carbs_g": 30,
+        "fat_g": 10,
+    }
+    first = client.post(
+        "/api/v1/products/search/select", headers=auth(), json=original
+    )
+    assert first.status_code == 200
+    product_id = first.json()["id"]
+
+    meal = client.post(
+        "/api/v1/meals",
+        headers=auth(),
+        json={
+            "product_id": product_id,
+            "consumed_at": datetime.now(UTC).isoformat(),
+            "amount_mode": "servings",
+            "amount": 1,
+        },
+    )
+    assert meal.status_code == 201
+    assert meal.json()["calories"] == 250
+
+    still_stale = client.post(
+        "/api/v1/products/search/select",
+        headers=auth(),
+        json={**original, "calories": 999},
+    )
+    assert still_stale.status_code == 200
+    assert still_stale.json()["serving_size"] == "100 g"
+    assert still_stale.json()["calories"] == 250
+
+    refreshed = {
+        **original,
+        "serving_size": "1 sandwich (167 g)",
+        "serving_weight_g": 167,
+        "calories": 400,
+        "protein_g": 22,
+        "carbs_g": 34,
+        "fat_g": 20,
+    }
+    selected_again = client.post(
+        "/api/v1/products/search/select", headers=auth(), json=refreshed
+    )
+    assert selected_again.status_code == 200
+    assert selected_again.json()["id"] == product_id
+    assert selected_again.json()["serving_size"] == "1 sandwich (167 g)"
+    assert selected_again.json()["calories"] == 400
+
+    meals = client.get(
+        f"/api/v1/meals?date={datetime.now(UTC).date().isoformat()}",
+        headers=auth(),
+    )
+    assert meals.status_code == 200
+    assert meals.json()[0]["calories"] == 250
+
+
+def test_selected_search_does_not_refresh_non_100g_product(client: TestClient) -> None:
+    """Only the known bare-100-g stale case is eligible for catalog refresh."""
+    original = {
+        "source_record_id": "whole-serving-record",
+        "upc": None,
+        "name": "McDouble",
+        "brand": "McDonald's",
+        "source": "open_food_facts",
+        "serving_size": "1 sandwich (167 g)",
+        "serving_weight_g": 167,
+        "calories": 400,
+        "protein_g": 22,
+        "carbs_g": 34,
+        "fat_g": 20,
+    }
+    first = client.post(
+        "/api/v1/products/search/select", headers=auth(), json=original
+    )
+    changed = client.post(
+        "/api/v1/products/search/select",
+        headers=auth(),
+        json={**original, "serving_size": "1 sandwich (170 g)", "calories": 420},
+    )
+
+    assert first.status_code == changed.status_code == 200
+    assert changed.json()["serving_size"] == "1 sandwich (167 g)"
+    assert changed.json()["calories"] == 400
+
+
 def test_tokenless_mode_accepts_local_requests(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
